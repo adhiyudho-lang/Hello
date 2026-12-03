@@ -1,13 +1,13 @@
 {
  "kind": "daily",
- "period": "Rabu, 2 Desember 2026",
- "date": "2026-12-02",
- "snapshot": "Rabu, 2 Des 2026 · 07:04 WIB",
- "source": "Harga & EMA: OKX candle harian (close 2026-12-01 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
+ "period": "Kamis, 3 Desember 2026",
+ "date": "2026-12-03",
+ "snapshot": "Kamis, 3 Des 2026 · 07:04 WIB",
+ "source": "Harga & EMA: OKX candle harian (close 2026-12-02 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
  "bias": {
-  "score": -52,
+  "score": -56,
   "label": "Risk-off",
-  "note": "BTC pulih dari low ±57,8k ke 60–61k, tapi ETF BTC outflow sembilan sesi (30 Nov −$423,5 juta); November −$6,2 miliar, rekor. JOLTS 7,74 juta di atas perkiraan; ISM 55,4. Fear & Greed 12. Konfirmasi tetap close > 62,2k; NFP Jumat 20:30 WIB."
+  "note": "Pantulan ke 61,4k gagal; BTC kembali ±59k. ETF BTC outflow 10 hari beruntun (1 Des −$314 juta), total streak ±$4,2 miliar. ADP November +76 ribu (sesuai perkiraan). Put 58k jatuh tempo Jumat bersamaan NFP 20:30 WIB. Dekat batas mingguan 58,5k; tetap tanpa ADD."
  },
  "coins": {
   "BTC": {
@@ -48,35 +48,22 @@
  },
  "summary": [
   {
-   "tone": "swing",
-   "title": "Pantulan dari 57,8k",
-   "text": "Selasa BTC naik ±2,6% ke ±61,1k setelah low overnight ±57,8k; November −23%, terburuk sejak Juni 2022. Open interest put 58k (4 Des) turun >50% ke 3.216 BTC. Analis melihat klaster likuidasi short 60,5–61k; resistance 62k, lalu 65k dan 70k. Break 57,8k membuka low November."
+   "tone": "down",
+   "title": "Pantulan memudar, 60k gagal",
+   "text": "Selasa BTC sempat ke 61,4k, Rabu kembali ±59,6k (−2,4% sehari). CoinDesk: streak outflow ETF berlanjut setiap kali harga melewati 60k. Empat dari enam opsi BTC paling aktif adalah put, dipimpin put 58k jatuh tempo 4 Des. Fear & Greed 11."
   },
   {
    "tone": "down",
-   "title": "ETF: rekor −$6,2 miliar di November",
-   "text": "Senin 30 Nov ETF BTC −$423,5 juta (IBIT −$410 juta), outflow sembilan sesi beruntun. November ±−$6,2 miliar, jauh melampaui rekor Juni $4,51 miliar. Aset bersih ETF BTC ±$68,95 miliar. ETF ETH −$107,3 juta (30 Nov)."
+   "title": "ETF: outflow 10 hari, ±$4,2 miliar",
+   "text": "SoSoValue: ETF BTC −$314 juta pada 1 Des, outflow kesepuluh hari beruntun; total streak ±$4,2 miliar, melampaui streak 13 hari Juni ($4,4 miliar) dari sisi intensitas. November −$6,2 miliar (rekor). ETF ETH hampir datar (1 Des −$0,5 juta)."
   },
   {
-   "tone": "down",
-   "title": "Data kerja masih kuat",
-   "text": "JOLTS Oktober 7,74 juta (perkiraan ±7,49 juta), hires 5,4 juta. ISM manufaktur 55,4 (perkiraan 55,2); new orders 56,9, harga turun ke 70,2, ketenagakerjaan 54,2. Data kuat mempertahankan ekspektasi hike; NFP Jumat konsensus ±92 ribu."
+   "tone": "flat",
+   "title": "ADP sesuai harapan, NFP Jumat",
+   "text": "ADP November +76 ribu (konsensus ±75 ribu), Oktober direvisi turun ke 67 ribu; upah dasar +3,3% YoY. NFP Jumat 20:30 WIB: konsensus 86–92 ribu, pengangguran 4,1%. Hari ini klaim pengangguran dan ISM jasa."
   }
  ],
  "events": [
-  {
-   "day": "2026-12-02",
-   "short": "ADP",
-   "icon": "chart",
-   "date": "Rab 2 Des",
-   "time": "20:15",
-   "scope": "Makro AS",
-   "tone": "flat",
-   "title": "ADP November",
-   "detail": "Rilis 8:15 ET (20:15 WIB). Konsensus 80 ribu (sebelumnya 86 ribu).",
-   "up": "ADP lemah.",
-   "down": "ADP kuat."
-  },
   {
    "day": "2026-12-03",
    "short": "ISM jasa",
@@ -86,8 +73,8 @@
    "scope": "Makro AS",
    "tone": "flat",
    "title": "ISM jasa November dan klaim pengangguran",
-   "detail": "Klaim 8:30 ET (20:30 WIB), konsensus 188 ribu; ISM jasa 10:00 ET (22:00 WIB), konsensus 54,5.",
-   "up": "Jasa melambat.",
+   "detail": "Klaim 8:30 ET (20:30 WIB), konsensus 188 ribu; ISM jasa 10:00 ET (22:00 WIB), konsensus 54,5; indeks harga sebelumnya 73,0.",
+   "up": "Jasa dan harga melambat.",
    "down": "Jasa dan harga kuat."
   },
   {
@@ -98,10 +85,10 @@
    "time": "20:30",
    "scope": "Makro AS",
    "tone": "swing",
-   "title": "Nonfarm payrolls November",
-   "detail": "Rilis 8:30 ET (20:30 WIB). Konsensus ±92 ribu (sebelumnya 165 ribu), pengangguran 4,1%, upah +0,3% MoM.",
-   "up": "NFP lemah: tekanan hike berkurang, peluang tembus 62k.",
-   "down": "NFP kuat: ekspektasi hike 2027 naik, uji ulang 57,8k."
+   "title": "Nonfarm payrolls November + expiry put 58k",
+   "detail": "Rilis 8:30 ET (20:30 WIB). Konsensus 86–92 ribu (sebelumnya 165 ribu), pengangguran 4,1%, upah +0,3% MoM. Michigan 10:00 ET.",
+   "up": "NFP lemah: tekanan hike berkurang, peluang kembali ke 60–61,4k.",
+   "down": "NFP kuat: uji 57,3–57,8k, close mingguan < 58,5k memicu trim."
   },
   {
    "day": "2026-12-10",
@@ -117,20 +104,20 @@
    "down": "Sinyal hike lanjutan 2027."
   }
  ],
- "eventsNote": "Michigan sentiment Jumat 4 Des 10:00 ET. JOLTS berikutnya 5 Januari 2027.",
+ "eventsNote": "Tidak ada rilis besar 5–8 Des menurut FedRateCalc.",
  "reminders": [
   {
    "title": "NFP November rilis 20:30",
    "when": "Jum 4 Des 2026",
    "alert": "20:00 WIB",
-   "note": "Data tenaga kerja terakhir sebelum FOMC.",
+   "note": "Bersamaan expiry put 58k; tidak ada ADD.",
    "siri": "Ingatkan saya hari Jumat 4 Desember jam 8 malam: data tenaga kerja Amerika rilis"
   },
   {
    "title": "Review posisi mingguan",
    "when": "Sen 7 Des 2026",
    "alert": "07:00 WIB",
-   "note": "Close mingguan < 58,5k: kurangi 20% lagi; > 62,2k: rencana re-entry bertahap.",
+   "note": "Close mingguan < 58,5k: kurangi 20% lagi.",
    "siri": "Ingatkan saya hari Senin 7 Desember jam 7 pagi: review posisi kripto mingguan"
   },
   {
@@ -142,9 +129,9 @@
   }
  ],
  "btc": {
-  "price": 59690.4,
-  "d7": -0.23,
-  "d30": -23.81,
+  "price": 58934.2,
+  "d7": -2.52,
+  "d30": -23.27,
   "hi50": 84899.6,
   "lo50": 55134,
   "range": [
@@ -164,97 +151,97 @@
     "lo": 57300,
     "hi": 57800,
     "label": "S2",
-    "basis": "Higher low 25 Nov · low overnight 1 Des ±57,8k"
+    "basis": "Higher low 25 Nov · low 1 Des ±57,8k"
    },
    {
     "side": "up",
-    "lo": 58500,
-    "hi": 59128,
+    "lo": 58000,
+    "hi": 58500,
     "label": "S1",
-    "basis": "Batas mingguan 58,5k · Fib ext 2,272"
+    "basis": "Strike put 58k (4 Des) · batas mingguan 58,5k"
    },
    {
     "side": "down",
-    "lo": 59840,
-    "hi": 61000,
+    "lo": 59128,
+    "hi": 59540,
     "label": "R1",
-    "basis": "EMA5 · klaster short 60,5–61k"
+    "basis": "Fib ext 2,272 · EMA5"
+   },
+   {
+    "side": "down",
+    "lo": 60000,
+    "hi": 61400,
+    "label": "R2",
+    "basis": "Level 60k · high pantulan 1 Des ±61,4k"
    },
    {
     "side": "down",
     "lo": 62000,
     "hi": 62510,
-    "label": "R2",
-    "basis": "Resistance 62k · swing high 27 Nov · Fib 2,0"
-   },
-   {
-    "side": "down",
-    "lo": 64570,
-    "hi": 65000,
     "label": "R3",
-    "basis": "EMA25 · resistance 65k"
+    "basis": "Resistance 62k · Fib 2,0 · call Jan 62k"
    },
    {
     "side": "down",
-    "lo": 69900,
-    "hi": 70100,
+    "lo": 64140,
+    "hi": 64600,
     "label": "R4",
-    "basis": "Resistance 70k"
+    "basis": "EMA25 · swing high 23 Nov"
    }
   ],
   "ema": [
    {
     "name": "EMA5",
-    "value": "59.838",
+    "value": "59.537",
     "tone": "down",
-    "status": "Menurun tipis, harga sedikit di bawah"
+    "status": "Menurun, harga di bawah"
    },
    {
     "name": "EMA25",
-    "value": "64.572",
+    "value": "64.138",
     "tone": "down",
     "status": "Menurun, resistance menengah"
    },
    {
     "name": "EMA99",
-    "value": "72.356",
+    "value": "72.079",
     "tone": "down",
     "status": "Menurun, di atas EMA25"
    }
   ],
-  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; harga berimpit dengan EMA5 hampir dua minggu. Momentum turun melambat, tren belum berbalik.",
+  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; harga kembali di bawah EMA5 setelah gagal di 61,4k.",
   "main": {
-   "title": "Skenario utama: range 57,8–62,2k sampai FOMC",
-   "tone": "swing",
+   "title": "Skenario utama: uji 57,3–58k sekitar NFP",
+   "tone": "down",
    "path": [
     0,
+    0.3,
+    0.15,
     0.35,
     0.15,
-    0.45,
-    0.3,
-    0.35
+    0.1
    ],
    "items": [
-    "Sisi bawah ditahan higher low 57,3–57,8k; sisi atas ditahan outflow ETF.",
-    "NFP Jumat dan FOMC 9 Des menentukan arah keluar range.",
-    "Break 57,8k membuka uji ulang low 55k."
+    "Pantulan gagal di 61,4k; outflow ETF 10 hari menekan setiap kenaikan di atas 60k.",
+    "Expiry put 58k dan NFP Jumat bisa menarik harga ke 57,3–58k.",
+    "Close mingguan < 58,5k memicu trim 20%; break 57,3k membuka 55k."
    ]
   },
   "alt": {
-   "title": "Skenario alternatif: short squeeze ke 62–65k",
+   "title": "Skenario alternatif: higher low bertahan, kembali ke 61–62k",
    "tone": "up",
    "path": [
     0,
     0.15,
     0.05,
-    0.5,
-    0.4,
-    0.85
+    0.45,
+    0.35,
+    0.7
    ],
    "items": [
-    "Klaster short di 60,5–61k dan put 58k yang menyusut bisa memicu squeeze.",
-    "Syarat: close di atas 62,2k dengan ETF berhenti outflow.",
-    "Target: EMA25 ±64,6k lalu 65k; tetap zona jual sebagian."
+    "Higher low 57,3k masih utuh; put 58k yang menyusut mengurangi tekanan setelah expiry.",
+    "Syarat: NFP lemah dan close kembali di atas 60k.",
+    "Target: 61,4k lalu 62–62,5k; konfirmasi tren hanya di atas 62,2k."
    ]
   },
   "fib": [
@@ -262,13 +249,13 @@
     "name": "Ext 2,0",
     "lv": "62.511",
     "role": "down",
-    "fn": "Resistance (zona R2)"
+    "fn": "Resistance (zona R3)"
    },
    {
     "name": "Ext 2,272",
     "lv": "59.128",
-    "role": "up",
-    "fn": "Support dekat (zona S1)"
+    "role": "down",
+    "fn": "Resistance dekat (zona R1)"
    },
    {
     "name": "Ext 2,618",
@@ -282,100 +269,100 @@
   {
    "sym": "ETH",
    "bucket": "Core",
-   "price": "1.663",
-   "p": 1663.36,
+   "price": "1.647",
+   "p": 1647.02,
    "lo50": 1536.59,
-   "hi50": 2538.65,
-   "d7": -1,
-   "d30": -26.89,
-   "sup": "1.537",
-   "res": "1.666 · 1.823–2.126",
+   "hi50": 2530.51,
+   "d7": -2.7,
+   "d30": -26.91,
+   "sup": "1.600 · 1.537",
+   "res": "1.660 · 1.810–2.116",
    "tone": "down",
-   "trend": "Bearish (5: 1.666 < 25: 1.823)"
+   "trend": "Bearish (5: 1.660 < 25: 1.810)"
   },
   {
    "sym": "SOL",
    "bucket": "Core",
-   "price": "72,480",
-   "p": 72.48,
+   "price": "70,550",
+   "p": 70.55,
    "lo50": 64.84,
    "hi50": 109.22,
-   "d7": 3.99,
-   "d30": -23.33,
-   "sup": "71,9 · 67,4",
-   "res": "76,5 · 89,3",
+   "d7": 0.1,
+   "d30": -23.31,
+   "sup": "67,4 · 64,8",
+   "res": "71,4 · 76,1",
    "tone": "down",
-   "trend": "Bearish (5: 71,879 < 25: 76,523)"
+   "trend": "Bearish (5: 71,436 < 25: 76,064)"
   },
   {
    "sym": "HYPE",
    "bucket": "Satellite",
-   "price": "67,790",
-   "p": 67.79,
+   "price": "64,272",
+   "p": 64.272,
    "lo50": 55.832,
    "hi50": 97.088,
-   "d7": 13.07,
-   "d30": -22.85,
-   "sup": "66,1 · 55,8",
-   "res": "68,0 · 74,0",
+   "d7": 4.13,
+   "d30": -23.57,
+   "sup": "55,8",
+   "res": "65,5 · 67,8",
    "tone": "down",
-   "trend": "Bearish (5: 66,078 < 25: 68,049)"
+   "trend": "Bearish (5: 65,476 < 25: 67,758)"
   },
   {
    "sym": "LINK",
    "bucket": "Satellite",
-   "price": "8,912",
-   "p": 8.912,
+   "price": "8,852",
+   "p": 8.852,
    "lo50": 7.969,
-   "hi50": 13.193,
-   "d7": 0.68,
-   "d30": -21.78,
+   "hi50": 13.102,
+   "d7": -2.23,
+   "d30": -20.42,
    "sup": "8,57 · 7,97",
-   "res": "9,08 · 9,53",
+   "res": "9,00 · 9,48",
    "tone": "down",
-   "trend": "Bearish (5: 9,078 < 25: 9,531)"
+   "trend": "Bearish (5: 9,003 < 25: 9,479)"
   },
   {
    "sym": "PENDLE",
    "bucket": "10x",
-   "price": "1,194",
-   "p": 1.194,
+   "price": "1,176",
+   "p": 1.176,
    "lo50": 1.11,
    "hi50": 2.235,
-   "d7": -4.33,
-   "d30": -35.42,
+   "d7": -5.16,
+   "d30": -33.18,
    "sup": "1,11",
-   "res": "1,20 · 1,38–1,72",
+   "res": "1,19 · 1,37–1,71",
    "tone": "down",
-   "trend": "Bearish (5: 1,199 < 25: 1,382)"
+   "trend": "Bearish (5: 1,192 < 25: 1,366)"
   },
   {
    "sym": "INJ",
    "bucket": "10x",
-   "price": "6,069",
-   "p": 6.069,
+   "price": "6,024",
+   "p": 6.024,
    "lo50": 5.556,
    "hi50": 9.414,
-   "d7": 3.64,
-   "d30": -15.58,
+   "d7": 1.24,
+   "d30": -13.75,
    "sup": "5,84 · 5,56",
-   "res": "6,13 · 6,67–6,80",
+   "res": "6,10 · 6,62–6,79",
    "tone": "down",
-   "trend": "Bearish (5: 6,131 < 25: 6,674)"
+   "trend": "Bearish (5: 6,096 < 25: 6,624)"
   },
   {
    "sym": "TAO",
    "bucket": "10x",
-   "price": "181,85",
-   "p": 181.85,
+   "price": "181,54",
+   "p": 181.54,
    "lo50": 165.62,
    "hi50": 291.5,
-   "d7": 0.33,
-   "d30": -22.21,
+   "d7": -0.14,
+   "d30": -18.74,
    "sup": "165,6",
-   "res": "183,5 · 197,5–226,6",
+   "res": "182,8 · 196,3–225,7",
    "tone": "down",
-   "trend": "Bearish (5: 183,48 < 25: 197,49)"
+   "trend": "Bearish (5: 182,83 < 25: 196,27)"
   }
  ],
  "actions": [
@@ -383,8 +370,8 @@
    "bucket": "Core",
    "sym": "BTC",
    "action": "HOLD sisa · WAIT",
-   "tone": "swing",
-   "long": "Tidak ada ADD sebelum close > 62,2k; setelah itu re-entry bertahap 20% per tahap",
+   "tone": "down",
+   "long": "Tidak ada ADD sebelum close > 62,2k",
    "trim": "Kurangi lagi 20% bila close mingguan < 58,5k",
    "inval": "< 58.500"
   },
@@ -393,15 +380,15 @@
    "sym": "ETH",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "ETF ETH masih outflow; tidak ada ADD sampai close > 1.823 (EMA25)",
+   "long": "Tidak ada ADD sampai close > 1.810 (EMA25)",
    "inval": "< 1.537"
   },
   {
    "bucket": "Core",
    "sym": "SOL",
-   "action": "HOLD sisa",
+   "action": "HOLD sisa · WAIT",
    "tone": "flat",
-   "long": "Di atas EMA5 yang naik; ADD hanya bila close > 76,5 (EMA25)",
+   "long": "Kembali di bawah EMA5; tunggu close > 71,4",
    "inval": "< 67,4"
   },
   {
@@ -409,7 +396,7 @@
    "sym": "HYPE",
    "action": "HOLD sisa",
    "tone": "flat",
-   "long": "Terkuat (+13% 7 hari) tapi tertahan EMA25 ±68,0; ADD kecil hanya setelah close di atasnya",
+   "long": "Gagal di EMA25 ±67,8; tidak ada ADD",
    "inval": "< 55,8"
   },
   {
@@ -417,7 +404,7 @@
    "sym": "LINK",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Kembali di bawah EMA5; tidak ada ADD",
+   "long": "Tidak ada ADD",
    "inval": "< 8,57"
   },
   {
@@ -425,7 +412,7 @@
    "sym": "PENDLE",
    "action": "EXIT · WAIT",
    "tone": "down",
-   "long": "Posisi sudah keluar. Pantau ulang hanya bila close > 1,38 (EMA25)",
+   "long": "Posisi sudah keluar. Pantau ulang hanya bila close > 1,37 (EMA25)",
    "inval": "—"
   },
   {
@@ -442,33 +429,25 @@
    "sym": "TAO",
    "action": "EXIT · WAIT",
    "tone": "down",
-   "long": "Posisi sudah keluar. Pantau ulang hanya bila close > 197 (EMA25)",
+   "long": "Posisi sudah keluar. Pantau ulang hanya bila close > 196 (EMA25)",
    "inval": "—"
   }
  ],
  "risk": [
   "Spot saja, tanpa leverage; risiko 1% per trade.",
-  "ETF BTC outflow sembilan sesi dan rekor bulanan; pantulan tanpa inflow mudah gagal.",
-  "Data kerja kuat (JOLTS) bisa menaikkan ekspektasi hike 2027.",
-  "Likuiditas musim libur tipis: rawan aksi jual tajam.",
+  "ETF BTC outflow 10 hari beruntun; setiap kenaikan di atas 60k dijual.",
+  "NFP Jumat bersamaan expiry put 58k: volatilitas tinggi di sekitar batas mingguan.",
+  "FOMC 9 Des dan CPI 10 Des: risiko sinyal hike lanjutan.",
   "Jangan ADD sebelum close > 62,2k."
  ],
  "sources": [
   [
-   "CoinDesk: BTC memantul ke 61k, outflow ETF hari kesembilan",
-   "https://www.coindesk.com/markets/2026/12/01/bitcoin-bounces-above-usd61-000-after-worst-month-since-2022-as-etf-outflows-hit-ninth-day"
+   "CoinDesk: Outflow ETF 10 hari, pantulan memudar",
+   "https://www.coindesk.com/markets/2026/12/02/spot-bitcoin-etf-outflow-streak-hits-10-days-as-price-rebound-fades"
   ],
   [
-   "crypto.news: BTC kembali di atas 60k meski outflow $6,2 miliar",
-   "https://crypto.news/bitcoin-price-etf-outflows-short-squeeze-recovery/"
-  ],
-  [
-   "BLS: JOLTS Oktober 2026",
-   "https://www.bls.gov/news.release/jolts.htm"
-  ],
-  [
-   "ISM (PR Newswire): PMI manufaktur November 55,4",
-   "https://www.prnewswire.com/news-releases/manufacturing-pmi-at-55-4-november-2026-ism-manufacturing-pmi-report-302952974.html"
+   "CNBC: ADP November +76 ribu",
+   "https://www.cnbc.com/2026/12/02/private-companies-added-76000-jobs-in-november-close-to-expectations.html"
   ],
   [
    "Investing.com: Data ekonomi 30 Nov–4 Des 2026",
@@ -479,5 +458,5 @@
    "https://fedratecalc.com/us-economic-calendar/december-2026/"
   ]
  ],
- "syncedAt": "2026-12-02T00:04:28.940Z"
+ "syncedAt": "2026-12-03T00:04:27.492Z"
 }
