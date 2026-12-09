@@ -1,13 +1,13 @@
 {
  "kind": "daily",
- "period": "Selasa, 8 Desember 2026",
- "date": "2026-12-08",
- "snapshot": "Selasa, 8 Des 2026 · 07:03 WIB",
- "source": "Harga & EMA: OKX candle harian (close 2026-12-07 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
+ "period": "Rabu, 9 Desember 2026",
+ "date": "2026-12-09",
+ "snapshot": "Rabu, 9 Des 2026 · 07:03 WIB",
+ "source": "Harga & EMA: OKX candle harian (close 2026-12-08 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
  "bias": {
-  "score": -78,
+  "score": -72,
   "label": "Risk-off",
-  "note": "BTC memantul ±8,6% dari low akhir pekan ±41,3k ke ±47,8k setelah Saylor dan Musk meredam ketakutan kuantum. Tapi ETF BTC −$1,8 miliar sepekan (terbesar kedua dalam sejarah) dan FOMC besok hampir pasti hike 25 bp. Pantulan bukan pembalikan; tetap tanpa ADD."
+  "note": "BTC konsolidasi 46–48k menjelang FOMC; ETF BTC kembali inflow +$214 juta (7 Des, dipimpin FBTC) tapi Desember masih ±−$1,2 miliar. Fear & Greed 4, skew opsi di puncak 2026. Hike 25 bp ±95–97% diperhitungkan; keputusan Kamis 02:00 WIB, CPI Kamis 20:30 WIB. Tetap tanpa ADD."
  },
  "coins": {
   "BTC": {
@@ -48,19 +48,19 @@
  },
  "summary": [
   {
+   "tone": "flat",
+   "title": "ETF kembali inflow, tapi bukan IBIT",
+   "text": "Farside: ETF BTC +$214 juta pada 7 Des, inflow pertama sejak Rabu; FBTC +$340,4 juta, IBIT −$119,6 juta. Desember masih ±−$1,2 miliar. BTC naik ±17% dari low ±40,8k dan bertahan di 46–48k."
+  },
+  {
+   "tone": "down",
+   "title": "Opsi: rasa takut masih tinggi",
+   "text": "Skew 25-delta BTC dan ETH kembali ke puncak 2026 (put lebih mahal); implied vol jangka dekat >80% vs ±60–63% untuk Maret–September, struktur terbalik. Put 35–45k aktif diperdagangkan. Fear & Greed 4. Level: resistance 48,5–50k; kehilangan 46,5k membuka 44k."
+  },
+  {
    "tone": "swing",
-   "title": "Pantulan setelah panik kuantum",
-   "text": "BTC naik 8,6% dalam 24 jam ke ±47,8k (CoinGecko), ±16% di atas low akhir pekan ±41,3k; ETH +7,2%. Saylor: Bitcoin tetap aman, opsi pasca-kuantum perlu dibangun sebelum dibutuhkan, tanpa tenggat. Musk: pemegang 'tidak perlu khawatir', masih ada banyak waktu. Trader memantau support ±45k."
-  },
-  {
-   "tone": "down",
-   "title": "ETF: outflow mingguan terbesar kedua",
-   "text": "SoSoValue: ETF BTC −$1,8 miliar sepekan, terbesar kedua dalam sejarah; Kamis −$715,6 juta. IBIT −$1,54 miliar, rekor mingguannya. ETF ETH −$364,6 juta. Kamis ada dengar pendapat DPR AS soal ancaman AI terhadap kriptografi."
-  },
-  {
-   "tone": "down",
-   "title": "FOMC besok: hike 25 bp hampir pasti",
-   "text": "Ekspektasi hike 25 bp ke 4,00–4,25% (CME 4 Des: 94,6%, 50 bp 5,4%); semua 93 ekonom Reuters memperkirakan +25 bp. Fokus pada median dot plot 2027 (September 4,1%); lebih dari dua hike tambahan di 2027 akan dibaca hawkish. NFP November −6 ribu."
+   "title": "FOMC malam ini, CPI besok",
+   "text": "Hike 25 bp ke 4,00–4,25% diperhitungkan ±95% (futures) hingga 97,4% (Polymarket). Pernyataan 2:00 PM ET (Kamis 02:00 WIB), konferensi pers 2:30 PM ET. CPI November Kamis 8:30 ET (20:30 WIB). Kenaikan berkelanjutan di atas 52–54k baru menjadi bukti pemulihan."
   }
  ],
  "events": [
@@ -73,22 +73,22 @@
    "scope": "Fed",
    "tone": "swing",
    "title": "Keputusan FOMC dan dot plot",
-   "detail": "Rabu 9 Des 2:00 PM ET (Kamis 02:00 WIB); konferensi pers Warsh diperkirakan 2:30 PM ET (02:30 WIB).",
-   "up": "Dot 2027 datar / nada sabar: relief ke 50–52k.",
-   "down": "Dot 2027 menunjukkan >2 hike: tekanan ke 45k lalu 41k."
+   "detail": "Rabu 9 Des 2:00 PM ET (Kamis 02:00 WIB); konferensi pers 2:30 PM ET (02:30 WIB). Hike 25 bp ke 4,00–4,25% hampir pasti.",
+   "up": "Dot 2027 datar / nada sabar: relief ke 48,5–50k.",
+   "down": "Sinyal hike lanjutan: uji 46,5k lalu 44k."
   },
   {
    "day": "2026-12-10",
-   "short": "CPI + sidang",
+   "short": "CPI Nov",
    "icon": "chart",
    "date": "Kam 10 Des",
    "time": "20:30",
    "scope": "Makro AS",
    "tone": "swing",
-   "title": "CPI November dan sidang DPR soal AI vs kriptografi",
-   "detail": "CPI 8:30 ET (20:30 WIB). Pada hari yang sama, DPR AS menggelar dengar pendapat soal ancaman AI terhadap kriptografi.",
-   "up": "CPI melandai; sidang meredakan kekhawatiran.",
-   "down": "CPI panas atau sidang memperbesar ketakutan kuantum."
+   "title": "CPI November",
+   "detail": "Rilis 8:30 ET (20:30 WIB).",
+   "up": "CPI melandai: tekanan hike 2027 berkurang.",
+   "down": "CPI panas: hike lanjutan makin mungkin."
   },
   {
    "day": "2026-12-15",
@@ -99,12 +99,12 @@
    "scope": "Makro AS",
    "tone": "flat",
    "title": "PPI November",
-   "detail": "Rilis 8:30 ET (20:30 WIB). Retail sales 16 Des 8:30 ET.",
+   "detail": "Rilis 8:30 ET (20:30 WIB). Retail sales Rabu 16 Des 8:30 ET (20:30 WIB).",
    "up": "PPI melandai.",
    "down": "PPI panas."
   }
  ],
- "eventsNote": "Retail sales November Rabu 16 Des 20:30 WIB. GDP dan PCE 23 Des.",
+ "eventsNote": "Tidak ada rilis besar 11–14 Des menurut FedRateCalc.",
  "reminders": [
   {
    "title": "Keputusan FOMC 02:00",
@@ -117,7 +117,7 @@
    "title": "CPI November 20:30",
    "when": "Kam 10 Des 2026",
    "alert": "20:00 WIB",
-   "note": "Bersamaan sidang DPR soal AI dan kriptografi.",
+   "note": "Data inflasi pertama setelah FOMC.",
    "siri": "Ingatkan saya hari Kamis 10 Desember jam 8 malam: CPI Amerika rilis"
   },
   {
@@ -129,9 +129,9 @@
   }
  ],
  "btc": {
-  "price": 47425.9,
-  "d7": -20.45,
-  "d30": -37.49,
+  "price": 47329.6,
+  "d7": -20.71,
+  "d30": -36.76,
   "hi50": 84899.6,
   "lo50": 40787.1,
   "range": [
@@ -143,105 +143,112 @@
     "side": "up",
     "lo": 34686,
     "hi": 35000,
-    "label": "S3",
-    "basis": "Fib ext 4,236 ±34,7k"
+    "label": "S4",
+    "basis": "Fib ext 4,236 · risiko ke 'high 30-an'"
    },
    {
     "side": "up",
     "lo": 40787,
-    "hi": 41300,
-    "label": "S2",
-    "basis": "Low 50 hari / low akhir pekan ±41,3k"
+    "hi": 40800,
+    "label": "S3",
+    "basis": "Low 5 Des / low 50 hari"
    },
    {
     "side": "up",
-    "lo": 45000,
-    "hi": 45500,
+    "lo": 44000,
+    "hi": 45000,
+    "label": "S2",
+    "basis": "Target bila 46,5k tembus"
+   },
+   {
+    "side": "up",
+    "lo": 46270,
+    "hi": 46500,
     "label": "S1",
-    "basis": "Support 45k"
+    "basis": "Low 8 Des · support 46,5k"
    },
    {
     "side": "down",
-    "lo": 47800,
-    "hi": 48321,
+    "lo": 47990,
+    "hi": 48500,
     "label": "R1",
-    "basis": "High pantulan ±47,8k · EMA5"
+    "basis": "EMA5 · resistance 48,5k"
    },
    {
     "side": "down",
-    "lo": 50067,
-    "hi": 50847,
+    "lo": 50000,
+    "hi": 50067,
     "label": "R2",
-    "basis": "Fib ext 3,0 · low 3 Des"
+    "basis": "Level psikologis 50k · Fib 3,0"
    },
    {
     "side": "down",
-    "lo": 52200,
-    "hi": 52761,
+    "lo": 52000,
+    "hi": 54821,
     "label": "R3",
-    "basis": "Low sesi 3 Des · close 4 Des"
+    "basis": "Zona konfirmasi pemulihan 52–54k · Fib 2,618"
    },
    {
     "side": "down",
-    "lo": 54821,
-    "hi": 58456,
+    "lo": 57600,
+    "hi": 58000,
     "label": "R4",
-    "basis": "Fib 2,618 · EMA25"
+    "basis": "EMA25"
    }
   ],
   "ema": [
    {
     "name": "EMA5",
-    "value": "48.321",
+    "value": "47.991",
     "tone": "down",
-    "status": "Menurun, harga sedikit di bawah"
+    "status": "Menurun, harga tepat di bawah"
    },
    {
     "name": "EMA25",
-    "value": "58.456",
+    "value": "57.600",
     "tone": "down",
     "status": "Menurun, jauh di atas harga"
    },
    {
     "name": "EMA99",
-    "value": "69.666",
+    "value": "69.226",
     "tone": "down",
     "status": "Menurun, jauh di atas harga"
    }
   ],
-  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; harga mendekati EMA5 setelah pantulan. Tren turun kuat tetap berlaku.",
+  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; harga berimpit dengan EMA5 setelah pantulan dari 40,8k. Tren turun kuat tetap berlaku.",
   "main": {
-   "title": "Skenario utama: pantulan gelombang 4 gagal di 48–50k",
+   "title": "Skenario utama: konsolidasi 44–50k, bias turun",
    "tone": "down",
    "path": [
     0,
-    0.3,
-    0.05,
-    0.4,
+    0.35,
+    0.15,
+    0.45,
     0.25,
-    0.1
+    0.15
    ],
    "items": [
-    "Pantulan dari 41,3k dibaca korektif; outflow ETF rekor tanpa jeda.",
-    "FOMC hawkish atau CPI panas bisa menekan kembali ke 45k lalu 41k.",
-    "Break 40,8k membuka Fib 4,236 ±34,7k."
+    "Pantulan 17% dibaca gelombang 4; resistance 48,5–50k.",
+    "FOMC/CPI hawkish bisa memicu uji 46,5k lalu 44k.",
+    "Break 40,8k membuka 'high 30-an' / Fib 4,236."
    ]
   },
   "alt": {
-   "title": "Skenario alternatif: dasar 41k, relief ke 52–55k",
+   "title": "Skenario alternatif: relief ke 52–54k",
    "tone": "up",
    "path": [
     0,
-    0.1,
-    0,
+    0.15,
+    0.05,
     0.5,
     0.4,
-    0.8
+    0.85
    ],
    "items": [
-    "Panik kuantum mereda (Saylor, Musk, rencana post-quantum opsional).",
-    "Syarat: close di atas 50,1k (Fib 3,0) dan ETF berhenti outflow.",
-    "Target relief: 52,2–52,8k lalu 54,8k; tetap zona jual."
+    "ETF kembali inflow dan Fear & Greed 4 mendukung pantulan lanjutan.",
+    "Syarat: FOMC/CPI tanpa kejutan dan close di atas 50k.",
+    "Target: 52–54k; baru di atas itu pemulihan lebih meyakinkan."
    ]
   },
   "fib": [
@@ -249,7 +256,7 @@
     "name": "Ext 2,618",
     "lv": "54.821",
     "role": "down",
-    "fn": "Resistance (zona R4)"
+    "fn": "Resistance (zona R3)"
    },
    {
     "name": "Ext 3,0",
@@ -267,7 +274,7 @@
     "name": "Ext 4,236",
     "lv": "34.686",
     "role": "up",
-    "fn": "Target lanjutan (zona S3)"
+    "fn": "Target lanjutan (zona S4)"
    }
   ]
  },
@@ -275,100 +282,100 @@
   {
    "sym": "ETH",
    "bucket": "Core",
-   "price": "1.443",
-   "p": 1442.88,
+   "price": "1.429",
+   "p": 1429.31,
    "lo50": 1243,
    "hi50": 2526.4,
-   "d7": -13.37,
-   "d30": -35.59,
+   "d7": -14.07,
+   "d30": -32.81,
    "sup": "1.243",
-   "res": "1.461 · 1.688–2.052",
+   "res": "1.450 · 1.668–2.039",
    "tone": "down",
-   "trend": "Bearish (5: 1.461 < 25: 1.688)"
+   "trend": "Bearish (5: 1.450 < 25: 1.668)"
   },
   {
    "sym": "SOL",
    "bucket": "Core",
-   "price": "59,150",
-   "p": 59.15,
+   "price": "59,700",
+   "p": 59.7,
    "lo50": 51.9,
    "hi50": 109.22,
-   "d7": -18.48,
-   "d30": -34.15,
+   "d7": -17.63,
+   "d30": -31.01,
    "sup": "51,9",
-   "res": "61,3 · 70,9",
+   "res": "60,8 · 70,0",
    "tone": "down",
-   "trend": "Bearish (5: 61,328 < 25: 70,909)"
+   "trend": "Bearish (5: 60,786 < 25: 70,046)"
   },
   {
    "sym": "HYPE",
    "bucket": "Satellite",
-   "price": "57,816",
-   "p": 57.816,
+   "price": "59,344",
+   "p": 59.344,
    "lo50": 54.553,
    "hi50": 97.088,
-   "d7": -15.05,
-   "d30": -25.73,
+   "d7": -12.46,
+   "d30": -20.42,
    "sup": "55,8 · 54,6",
-   "res": "60,9 · 65,5",
+   "res": "60,4 · 65,0",
    "tone": "down",
-   "trend": "Bearish (5: 60,881 < 25: 65,525)"
+   "trend": "Bearish (5: 60,369 < 25: 65,049)"
   },
   {
    "sym": "LINK",
    "bucket": "Satellite",
-   "price": "7,419",
-   "p": 7.419,
+   "price": "7,276",
+   "p": 7.276,
    "lo50": 6.865,
    "hi50": 12.807,
-   "d7": -19.46,
-   "d30": -31.53,
+   "d7": -18.36,
+   "d30": -30.13,
    "sup": "6,87",
-   "res": "7,73 · 8,87",
+   "res": "7,58 · 8,75",
    "tone": "down",
-   "trend": "Bearish (5: 7,729 < 25: 8,875)"
+   "trend": "Bearish (5: 7,578 < 25: 8,752)"
   },
   {
    "sym": "PENDLE",
    "bucket": "10x",
-   "price": "0,9310",
-   "p": 0.931,
+   "price": "0,9550",
+   "p": 0.955,
    "lo50": 0.865,
    "hi50": 2.222,
-   "d7": -22.61,
-   "d30": -43.27,
+   "d7": -20.02,
+   "d30": -38.74,
    "sup": "0,865",
-   "res": "0,99 · 1,24",
+   "res": "0,98 · 1,22",
    "tone": "down",
-   "trend": "Bearish (5: 0,9937 < 25: 1,240)"
+   "trend": "Bearish (5: 0,9808 < 25: 1,218)"
   },
   {
    "sym": "INJ",
    "bucket": "10x",
-   "price": "5,302",
-   "p": 5.302,
+   "price": "5,066",
+   "p": 5.066,
    "lo50": 4.416,
    "hi50": 9.414,
-   "d7": -13.05,
-   "d30": -35.91,
+   "d7": -16.53,
+   "d30": -37.03,
    "sup": "4,42",
-   "res": "5,40 · 6,21",
+   "res": "5,29 · 6,12",
    "tone": "down",
-   "trend": "Bearish (5: 5,396 < 25: 6,206)"
+   "trend": "Bearish (5: 5,286 < 25: 6,118)"
   },
   {
    "sym": "TAO",
    "bucket": "10x",
-   "price": "152,67",
-   "p": 152.67,
+   "price": "149,79",
+   "p": 149.79,
    "lo50": 131.27,
    "hi50": 281.4,
-   "d7": -16.77,
-   "d30": -31.76,
+   "d7": -17.63,
+   "d30": -31.02,
    "sup": "131,3",
-   "res": "156,6 · 182,3",
+   "res": "154,3 · 179,8",
    "tone": "down",
-   "trend": "Bearish (5: 156,61 < 25: 182,26)"
+   "trend": "Bearish (5: 154,34 < 25: 179,76)"
   }
  ],
  "actions": [
@@ -377,7 +384,7 @@
    "sym": "BTC",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Trim 20% sudah dijalankan. Tidak ada ADD sampai close > 50,1k",
+   "long": "Tidak ada ADD sebelum FOMC/CPI dan close > 50k",
    "trim": "Kurangi lagi 20% bila close mingguan < 40,8k",
    "inval": "< 40.800 (mingguan)"
   },
@@ -386,7 +393,7 @@
    "sym": "ETH",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Trim 20% sudah dijalankan; tidak ada ADD",
+   "long": "Tidak ada ADD sampai close > 1.668 (EMA25)",
    "inval": "< 1.243"
   },
   {
@@ -394,7 +401,7 @@
    "sym": "SOL",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Trim 20% sudah dijalankan; tidak ada ADD",
+   "long": "Tidak ada ADD",
    "inval": "< 51,9"
   },
   {
@@ -402,7 +409,7 @@
    "sym": "HYPE",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Melemah (−15% 7 hari), dekat batas 55,8; tidak ada ADD",
+   "long": "Tidak ada ADD",
    "trim": "Kurangi 20% bila close < 55,8",
    "inval": "< 55,8"
   },
@@ -411,7 +418,7 @@
    "sym": "LINK",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Trim 20% sudah dijalankan; tidak ada ADD",
+   "long": "Tidak ada ADD",
    "inval": "< 6,87"
   },
   {
@@ -441,24 +448,28 @@
  ],
  "risk": [
   "Spot saja, tanpa leverage; risiko 1% per trade.",
-  "FOMC (dot plot 2027) dan CPI dalam 24 jam: volatilitas sangat tinggi.",
-  "Narasi kuantum belum selesai; sidang DPR Kamis bisa memicu gelombang baru.",
-  "ETF BTC outflow mingguan terbesar kedua; pantulan tanpa inflow rapuh.",
-  "Jangan mengejar pantulan; ADD hanya setelah close > 50,1k."
+  "FOMC dan CPI dalam 24 jam; implied vol >80%.",
+  "Inflow ETF satu hari belum pembalikan; IBIT masih outflow.",
+  "Opsi put 35–45k aktif: pasar masih melindungi diri dari penurunan lanjutan.",
+  "Jangan ADD sebelum close > 50k."
  ],
  "sources": [
   [
-   "Blockonomi: BTC +8,6% setelah Saylor dan Musk tepis ancaman kuantum",
-   "https://blockonomi.com/bitcoin-btc-price-jumps-8-6-as-saylor-and-musk-dismiss-quantum-threat-fears/"
+   "CoinDesk: ETF kembali inflow, opsi masih takut",
+   "https://www.coindesk.com/markets/2026/12/08/bitcoin-little-changed-as-etf-inflows-return-and-fear-lingers-in-options-before-fed-decision"
   ],
   [
-   "Admiral Markets: Preview FOMC 9 Des 2026",
-   "https://admiralmarkets.com/analytics/traders-blog/fed-rate-decision-december-2026-preview"
+   "crypto.news: Peluang hike Fed 97%",
+   "https://crypto.news/bitcoin-fed-rate-hike-preview/"
+  ],
+  [
+   "Bitcoin.com: BTC pulih 17% menjelang Fed dan CPI",
+   "https://news.bitcoin.com/market-updates/bitcoin-price-rebounds-17-as-traders-brace-for-fed-decision-and-inflation-data/"
   ],
   [
    "FedRateCalc: Kalender Desember 2026",
    "https://fedratecalc.com/us-economic-calendar/december-2026/"
   ]
  ],
- "syncedAt": "2026-12-08T00:03:56.037Z"
+ "syncedAt": "2026-12-09T00:03:47.991Z"
 }
