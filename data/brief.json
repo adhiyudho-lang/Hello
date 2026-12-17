@@ -1,13 +1,13 @@
 {
  "kind": "daily",
- "period": "Rabu, 16 Desember 2026",
- "date": "2026-12-16",
- "snapshot": "Rabu, 16 Des 2026 · 07:03 WIB",
- "source": "Harga & EMA: OKX candle harian (close 2026-12-15 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
+ "period": "Kamis, 17 Desember 2026",
+ "date": "2026-12-17",
+ "snapshot": "Kamis, 17 Des 2026 · 07:04 WIB",
+ "source": "Harga & EMA: OKX candle harian (close 2026-12-16 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
  "bias": {
-  "score": -78,
+  "score": -80,
   "label": "Risk-off",
-  "note": "BTC sempat ke ±43,7k sebelum PPI, lalu turun lagi ke ±44,3k. PPI November −0,1% MoM tapi core +0,4% (dua kali konsensus). ETF BTC kembali outflow pada Senin. Fear & Greed 5. Tanpa ADD; acuan tetap low 40,8k."
+  "note": "BTC sempat ke ±42,5k (Bitstamp) dan kini ±44k. ETF BTC outflow empat sesi beruntun ±$778 juta. ECB, BoE dan BoJ diperkirakan hike minggu ini; Fear & Greed 6. Tanpa ADD; acuan tetap low 40,8k."
  },
  "coins": {
   "BTC": {
@@ -49,34 +49,21 @@
  "summary": [
   {
    "tone": "down",
-   "title": "PPI: headline turun, core panas",
-   "text": "PPI final demand November −0,1% MoM (energi −6,8%), YoY 5,7% dari 6,3%. Core (tanpa makanan, energi, trade) +0,4% MoM, YoY 4,9% (BLS); konsensus core 0,2% (FinanceFeeds). BTC nyaris tidak bereaksi saat rilis."
+   "title": "BTC dekat low Desember",
+   "text": "BTC sempat di bawah 43k pada Rabu (−4,39%, Decrypt) dengan low intraday $42.491 (Bitstamp). Likuidasi kripto >$485 juta, >$380 juta di antaranya long (Bitcoin.com). Dolar mendekati tertinggi 21 bulan; yield 10 tahun ±4,86%."
   },
   {
    "tone": "down",
-   "title": "Tech sell-off & dolar kuat",
-   "text": "Nasdaq −1,2% dan Nvidia −3,1% pada Senin; dolar di level tertinggi 21 bulan (The Company Chronicle). BTC low Selasa ±43,6k; likuidasi $646–729 juta/24 jam; Fear & Greed 5 (FinanceFeeds)."
+   "title": "ETF BTC: 4 sesi outflow",
+   "text": "Outflow ETF BTC Selasa $250,8 juta, total ±$778 juta dalam empat sesi (Decrypt). Data ETF: ETH +$14 juta Selasa, SOL datar."
   },
   {
-   "tone": "down",
-   "title": "ETF BTC kembali outflow",
-   "text": "Data ETF: BTC −$129,5 juta, ETH −$36,4 juta, SOL datar pada Senin 14 Des. FinanceFeeds (SoSoValue/Farside) mencatat outflow BTC lebih besar, −$288,9 juta. Strategy membeli 500 BTC (8-K Senin)."
+   "tone": "swing",
+   "title": "Retail sales datar, control group kuat",
+   "text": "Retail sales November 0,0% MoM sesuai konsensus, +6,2% YoY; tanpa SPBU +0,5%. Control group +0,7% vs perkiraan 0,4% (Breitbart). Pasar memprakirakan peluang 77–85% hike 25 bp di FOMC 26–27 Jan (Investing.com)."
   }
  ],
  "events": [
-  {
-   "day": "2026-12-16",
-   "short": "Retail",
-   "icon": "cpi",
-   "date": "Rab 16 Des",
-   "time": "—",
-   "scope": "US",
-   "tone": "swing",
-   "title": "Retail sales November",
-   "detail": "Data konsumsi November (FinanceFeeds); waktu tidak dicantumkan sumber hari ini.",
-   "up": "Konsumsi melambat wajar: tekanan hike mereda.",
-   "down": "Konsumsi kuat + core PPI panas: Fed tetap ketat."
-  },
   {
    "day": "2026-12-17",
    "short": "ECB",
@@ -86,52 +73,65 @@
    "scope": "Global",
    "tone": "down",
    "title": "Keputusan ECB",
-   "detail": "Pasar memperkirakan ECB menaikkan suku bunga (FinanceFeeds).",
-   "up": "ECB lebih lunak dari perkiraan.",
-   "down": "Hike ECB menambah pengetatan global."
+   "detail": "ECB diperkirakan menaikkan deposit rate (Investing.com). BoE dan BoJ juga diperkirakan hike minggu ini (Decrypt).",
+   "up": "ECB lebih lunak dari perkiraan: tekanan dolar reda.",
+   "down": "Hike serentak bank sentral menekan aset berisiko."
   },
   {
-   "day": "2026-12-18",
-   "short": "BoJ",
+   "day": "2026-12-21",
+   "short": "Review",
    "icon": "chart",
-   "date": "Jum 18 Des",
+   "date": "Sen 21 Des",
+   "time": "07:00",
+   "scope": "BTC",
+   "tone": "swing",
+   "title": "Close mingguan BTC",
+   "detail": "Trim 20% bila close mingguan < 40,8k; re-entry kecil hanya bila > 51,6k.",
+   "up": "Close > EMA5: tekanan jual mereda.",
+   "down": "Close < 40,8k: trim sesuai rencana."
+  },
+  {
+   "day": "2027-01-27",
+   "short": "FOMC",
+   "icon": "cpi",
+   "date": "Rab 27 Jan",
    "time": "—",
-   "scope": "Global",
+   "scope": "US",
    "tone": "down",
-   "title": "Keputusan Bank of Japan",
-   "detail": "Hike BoJ juga diperkirakan (FinanceFeeds). Pembicaraan Trump–Xi di G20 soal perpanjangan gencatan dagang (berakhir 10 Jan) juga dalam agenda (The Company Chronicle).",
-   "up": "BoJ menahan / gencatan dagang diperpanjang.",
-   "down": "BoJ hike: risiko carry unwind."
+   "title": "FOMC 26–27 Januari",
+   "detail": "Pasar memprakirakan peluang 77–85% hike 25 bp (Investing.com).",
+   "up": "Fed menahan: relief aset berisiko.",
+   "down": "Hike lagi: tekanan berlanjut."
   }
  ],
- "eventsNote": "Waktu WIB = ET + 12 jam. PPI berikutnya 14 Jan 2027 8:30 ET (BLS).",
+ "eventsNote": "Waktu WIB = ET + 12 jam. Jam keputusan ECB/BoE/BoJ tidak dicantumkan sumber hari ini.",
  "reminders": [
   {
-   "title": "Retail sales November",
-   "when": "Rab 16 Des 2026",
-   "alert": "20:00 WIB",
-   "note": "Data konsumsi November.",
-   "siri": "Ingatkan saya hari Rabu 16 Desember jam 8 malam: retail sales Amerika rilis"
-  },
-  {
    "title": "Cek LINK close harian",
-   "when": "Kam 17 Des 2026",
+   "when": "Jum 18 Des 2026",
    "alert": "07:00 WIB",
    "note": "Close harian < 6,87: keluar sisa LINK.",
-   "siri": "Ingatkan saya hari Kamis 17 Desember jam 7 pagi: cek close harian LINK"
+   "siri": "Ingatkan saya hari Jumat 18 Desember jam 7 pagi: cek close harian LINK"
   },
   {
-   "title": "Keputusan BoJ",
+   "title": "Cek HYPE vs EMA25",
    "when": "Jum 18 Des 2026",
-   "alert": "09:00 WIB",
-   "note": "Risiko volatilitas bila BoJ hike.",
-   "siri": "Ingatkan saya hari Jumat 18 Desember jam 9 pagi: keputusan Bank of Japan"
+   "alert": "07:00 WIB",
+   "note": "Dua close berturut di atas EMA25 baru dianggap konfirmasi.",
+   "siri": "Ingatkan saya hari Jumat 18 Desember jam 7 pagi: cek HYPE terhadap EMA25"
+  },
+  {
+   "title": "Review posisi mingguan",
+   "when": "Sen 21 Des 2026",
+   "alert": "07:00 WIB",
+   "note": "Close mingguan < 40,8k: kurangi 20% BTC.",
+   "siri": "Ingatkan saya hari Senin 21 Desember jam 7 pagi: review posisi kripto mingguan"
   }
  ],
  "btc": {
-  "price": 44304,
-  "d7": -6.39,
-  "d30": -32.2,
+  "price": 44040.3,
+  "d7": -12.68,
+  "d30": -32.12,
   "hi50": 81970.4,
   "lo50": 40787.1,
   "range": [
@@ -148,70 +148,70 @@
    },
    {
     "side": "up",
-    "lo": 40787,
-    "hi": 41000,
+    "lo": 40000,
+    "hi": 40787,
     "label": "S3",
-    "basis": "Low 5 Des / low 50 hari · level 41k"
+    "basis": "Support 40k · low 5 Des / low 50 hari"
    },
    {
     "side": "up",
-    "lo": 42000,
+    "lo": 41000,
     "hi": 42377,
     "label": "S2",
-    "basis": "Fib ext 3,618"
+    "basis": "Support 41k · Fib 3,618"
    },
    {
     "side": "up",
-    "lo": 43400,
-    "hi": 43655,
+    "lo": 42491,
+    "hi": 43000,
     "label": "S1",
-    "basis": "Low Selasa ±43,6k · level analis 43,4k"
+    "basis": "Low intraday Rabu · 43k"
    },
    {
     "side": "down",
-    "lo": 45884,
-    "hi": 46125,
+    "lo": 45000,
+    "hi": 45430,
     "label": "R1",
-    "basis": "High Selasa · EMA5"
+    "basis": "Level 45k · EMA5"
    },
    {
     "side": "down",
-    "lo": 50067,
-    "hi": 51100,
+    "lo": 47500,
+    "hi": 50067,
     "label": "R2",
-    "basis": "Fib 3,0 · swing high 9 Des"
+    "basis": "Level 47,5k · Fib 3,0"
    },
    {
     "side": "down",
-    "lo": 52991,
-    "hi": 54821,
+    "lo": 51100,
+    "hi": 52303,
     "label": "R3",
-    "basis": "EMA25 · Fib 2,618"
+    "basis": "Swing high 9 Des · EMA25"
    }
   ],
   "ema": [
    {
     "name": "EMA5",
-    "value": "46.125",
+    "value": "45.430",
     "tone": "down",
     "status": "Harga di bawah EMA5 yang menurun"
    },
    {
     "name": "EMA25",
-    "value": "52.991",
+    "value": "52.303",
     "tone": "down",
     "status": "Di bawah EMA25 yang menurun"
    },
    {
     "name": "EMA99",
-    "value": "66.242",
+    "value": "65.757",
     "tone": "down",
     "status": "Jauh di bawah EMA99 yang menurun"
    }
   ],
-  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; harga tertekan di bawah EMA5.",
+  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Ketiga EMA menurun; Decrypt mencatat death cross dan RSI ±26 (jenuh jual).",
   "main": {
-   "title": "Skenario utama: uji 41–43k",
+   "title": "Skenario utama: uji ulang 40–41k",
    "tone": "down",
    "path": [
     0,
@@ -222,26 +222,26 @@
     0
    ],
    "items": [
-    "Gelombang turun dari ±51k berlanjut; target Fib 3,618 (±42,4k) dan level 41k.",
-    "Core PPI panas plus potensi hike ECB/BoJ menekan aset berisiko.",
-    "Break 40,8k: trim 20% BTC sesuai rencana."
+    "Gelombang turun dari ±51k berlanjut menuju 41k dan low 40,8k.",
+    "Outflow ETF dan hike serentak bank sentral menekan.",
+    "Close mingguan < 40,8k: trim 20% BTC sesuai rencana."
    ]
   },
   "alt": {
-   "title": "Skenario alternatif: dasar 43,6k bertahan",
+   "title": "Skenario alternatif: double bottom di atas 40,8k",
    "tone": "swing",
    "path": [
     0,
     0.2,
     0.05,
-    0.3,
+    0.25,
     0.15,
-    0.3
+    0.35
    ],
    "items": [
-    "Fear & Greed 5 menunjukkan jenuh jual ekstrem.",
-    "Syarat: 43,6k bertahan dan close kembali > EMA5.",
-    "Target: 46–51k; re-entry tetap hanya bila close mingguan > 51,6k."
+    "RSI jenuh jual dan Fear & Greed 6 membuka peluang pantulan.",
+    "Syarat: 42,5k bertahan dan close kembali > 45k (EMA5).",
+    "Target: 47,5k; re-entry tetap hanya bila close mingguan > 51,6k."
    ]
   },
   "fib": [
@@ -249,7 +249,7 @@
     "name": "Ext 2,618",
     "lv": "54.821",
     "role": "down",
-    "fn": "Resistance (zona R3)"
+    "fn": "Resistance"
    },
    {
     "name": "Ext 3,0",
@@ -275,100 +275,100 @@
   {
    "sym": "ETH",
    "bucket": "Core",
-   "price": "1.381",
-   "p": 1381.38,
+   "price": "1.361",
+   "p": 1360.59,
    "lo50": 1243,
    "hi50": 2450.79,
-   "d7": -3.35,
-   "d30": -24.74,
+   "d7": -9.91,
+   "d30": -25.27,
    "sup": "1.243",
-   "res": "1.418 · 1.569",
+   "res": "1.399 · 1.553",
    "tone": "down",
-   "trend": "Bearish (5: 1.418 < 25: 1.569)"
+   "trend": "Bearish (5: 1.399 < 25: 1.553)"
   },
   {
    "sym": "SOL",
    "bucket": "Core",
-   "price": "54,910",
-   "p": 54.91,
+   "price": "54,220",
+   "p": 54.22,
    "lo50": 51.9,
    "hi50": 103.86,
-   "d7": -8.02,
-   "d30": -24.54,
+   "d7": -13.05,
+   "d30": -24.23,
    "sup": "51,9",
-   "res": "56,6 · 64,6",
+   "res": "55,8 · 63,8",
    "tone": "down",
-   "trend": "Bearish (5: 56,578 < 25: 64,571)"
+   "trend": "Bearish (5: 55,792 < 25: 63,775)"
   },
   {
    "sym": "HYPE",
    "bucket": "Satellite",
-   "price": "62,124",
-   "p": 62.124,
+   "price": "63,620",
+   "p": 63.62,
    "lo50": 54.553,
    "hi50": 97.088,
-   "d7": 4.68,
-   "d30": -8.85,
-   "sup": "55,8 · 54,6",
-   "res": "63,4",
+   "d7": -1.22,
+   "d30": -8.86,
+   "sup": "62,0 · 55,8",
+   "res": "63,4 · 71,2",
    "tone": "down",
-   "trend": "Bearish (5: 61,227 < 25: 63,386)"
+   "trend": "Bearish (5: 62,024 < 25: 63,404)"
   },
   {
    "sym": "LINK",
    "bucket": "Satellite",
-   "price": "6,932",
-   "p": 6.932,
-   "lo50": 6.738,
+   "price": "6,964",
+   "p": 6.964,
+   "lo50": 6.712,
    "hi50": 12.023,
-   "d7": -4.73,
-   "d30": -25.44,
-   "sup": "6,87 · 6,74",
-   "res": "7,07 · 8,06",
+   "d7": -7.87,
+   "d30": -23.82,
+   "sup": "6,87 · 6,71",
+   "res": "7,03 · 7,97",
    "tone": "down",
-   "trend": "Bearish (5: 7,070 < 25: 8,058)"
+   "trend": "Bearish (5: 7,035 < 25: 7,974)"
   },
   {
    "sym": "PENDLE",
    "bucket": "10x",
-   "price": "0,8418",
-   "p": 0.8418,
-   "lo50": 0.8398,
+   "price": "0,8156",
+   "p": 0.8156,
+   "lo50": 0.8012,
    "hi50": 2.04,
-   "d7": -11.85,
-   "d30": -42.5,
-   "sup": "0,840",
-   "res": "0,901 · 1,09",
+   "d7": -17.53,
+   "d30": -43.24,
+   "sup": "0,801",
+   "res": "0,872 · 1,07",
    "tone": "down",
-   "trend": "Bearish (5: 0,9009 < 25: 1,089)"
+   "trend": "Bearish (5: 0,8724 < 25: 1,068)"
   },
   {
    "sym": "INJ",
    "bucket": "10x",
-   "price": "4,685",
-   "p": 4.685,
+   "price": "4,736",
+   "p": 4.736,
    "lo50": 4.416,
    "hi50": 8.594,
-   "d7": -7.52,
-   "d30": -33.02,
+   "d7": -10.56,
+   "d30": -31.42,
    "sup": "4,42",
-   "res": "4,80 · 5,58",
+   "res": "4,78 · 5,51",
    "tone": "down",
-   "trend": "Bearish (5: 4,796 < 25: 5,579)"
+   "trend": "Bearish (5: 4,776 < 25: 5,514)"
   },
   {
    "sym": "TAO",
    "bucket": "10x",
-   "price": "144,69",
-   "p": 144.69,
+   "price": "151,10",
+   "p": 151.1,
    "lo50": 131.27,
    "hi50": 262.48,
-   "d7": -3.4,
-   "d30": -25.8,
-   "sup": "131,3",
-   "res": "146,4 · 165,5",
+   "d7": 0.69,
+   "d30": -21.26,
+   "sup": "131,3 · 147,9",
+   "res": "164,4",
    "tone": "down",
-   "trend": "Bearish (5: 146,35 < 25: 165,51)"
+   "trend": "Bearish (5: 147,94 < 25: 164,40)"
   }
  ],
  "actions": [
@@ -386,7 +386,7 @@
    "sym": "ETH",
    "action": "HOLD sisa · WAIT",
    "tone": "down",
-   "long": "Di bawah EMA5; ETF ETH outflow. Tidak ada ADD",
+   "long": "Di bawah EMA5 yang menurun. Tidak ada ADD",
    "inval": "< 1.243"
   },
   {
@@ -401,8 +401,8 @@
    "bucket": "Satellite",
    "sym": "HYPE",
    "action": "HOLD sisa · WAIT",
-   "tone": "flat",
-   "long": "Satu-satunya di atas EMA5 yang naik; tetap tanpa ADD sampai close > 63,4 (EMA25)",
+   "tone": "swing",
+   "long": "Close pertama tipis di atas EMA25; tunggu konfirmasi close kedua sebelum ADD kecil (spot, risiko 1%)",
    "trim": "Kurangi 20% bila close < 55,8",
    "inval": "< 55,8"
   },
@@ -411,7 +411,7 @@
    "sym": "LINK",
    "action": "HOLD sisa · WATCH",
    "tone": "down",
-   "long": "Dua hari tembus 6,87 intraday tapi close harian tetap di atasnya. Tidak ada ADD",
+   "long": "Tiga hari tembus 6,87 intraday, close harian tetap di atasnya. Tidak ada ADD",
    "trim": "Keluar sisa bila close harian < 6,87",
    "inval": "< 6,87 (close harian)"
   },
@@ -420,7 +420,7 @@
    "sym": "PENDLE",
    "action": "EXIT · WAIT",
    "tone": "down",
-   "long": "Posisi sudah keluar; low 50 hari baru",
+   "long": "Posisi sudah keluar; terus mencetak low 50 hari baru",
    "inval": "—"
   },
   {
@@ -435,36 +435,36 @@
    "bucket": "10x",
    "sym": "TAO",
    "action": "EXIT · WAIT",
-   "tone": "down",
-   "long": "Posisi sudah keluar",
+   "tone": "flat",
+   "long": "Posisi sudah keluar; di atas EMA5 tapi tidak ada re-entry di pasar risk-off",
    "inval": "—"
   }
  ],
  "risk": [
   "Spot saja, tanpa leverage; risiko 1% per trade.",
-  "Core PPI panas memperkuat narasi Fed ketat; ECB dan BoJ juga diperkirakan hike minggu ini.",
-  "Likuidasi besar dan Fear & Greed 5: volatilitas dua arah tinggi, jangan kejar pantulan.",
-  "ETF BTC dan ETH kembali outflow; inflow minggu lalu tidak berlanjut.",
+  "ECB, BoE dan BoJ diperkirakan hike minggu ini; FOMC Januari juga diprakirakan hike.",
+  "ETF BTC outflow empat sesi beruntun; jangan jadikan pantulan sebagai alasan ADD.",
+  "Tax-loss harvesting akhir tahun bisa menambah tekanan jual.",
   "LINK dan SOL dekat invalidasi; disiplin pada close harian.",
   "Jangan menangkap pisau jatuh; tunggu close mingguan > 51,6k."
  ],
  "sources": [
   [
-   "BLS – Producer Price Index News Release, November 2026",
-   "https://www.bls.gov/news.release/ppi.nr0.htm"
+   "Decrypt – Bitcoin Keeps Sliding as Extreme Fear Grips Crypto Market",
+   "https://decrypt.co/385229/bitcoin-price-sliding-extreme-fear-crypto-market"
   ],
   [
-   "TT News (AP) – Producer prices drop 0.1% on plunging energy prices",
-   "https://www.ttnews.com/articles/ppi-november%202026"
+   "Bitcoin.com – Bitcoin Price Slides Toward $42K",
+   "https://news.bitcoin.com/market-updates/bitcoin-price-slides-toward-42k-485-million-crypto-bets-wiped-out/"
   ],
   [
-   "FinanceFeeds – BTC rebounds from $43,655 low after PPI",
-   "https://financefeeds.com/bitcoin-price-45800-tuesday-rebounds-from-43655-low-after-ppi-bull-51000-bear-41000/"
+   "Breitbart – Core Retail Sales Much Stronger Than Expected in November",
+   "https://www.breitbart.com/economy/2026/12/16/retail-sales-november-2026/"
   ],
   [
-   "The Company Chronicle – crypto prices Dec. 15",
-   "https://thecompanychronicle.com/story/crypto-prices-today-december-15-2026"
+   "Investing.com – November Retail Sales Preview",
+   "https://www.investing.com/analysis/november-retail-sales-preview-flat-read-tests-fed-hike-case-200693677"
   ]
  ],
- "syncedAt": "2026-12-16T00:03:57.170Z"
+ "syncedAt": "2026-12-17T00:04:08.608Z"
 }
