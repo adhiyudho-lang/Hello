@@ -1,13 +1,13 @@
 {
  "kind": "daily",
- "period": "Senin, 21 Desember 2026",
- "date": "2026-12-21",
- "snapshot": "Senin, 21 Des 2026 · 07:04 WIB",
- "source": "Harga & EMA: OKX candle harian (close 2026-12-20 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
+ "period": "Selasa, 22 Desember 2026",
+ "date": "2026-12-22",
+ "snapshot": "Selasa, 22 Des 2026 · 07:03 WIB",
+ "source": "Harga & EMA: OKX candle harian (close 2026-12-21 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
  "bias": {
-  "score": -55,
+  "score": -60,
   "label": "Risk-off",
-  "note": "Close mingguan ±46,4k: tidak < 40,8k (tanpa trim) dan tidak > 51,6k (tanpa re-entry). BTC memantul setelah hike BoJ ke 1,50%; EMA5 mulai naik, EMA25/99 masih turun. ETF BTC −$902 juta sepekan, Fear & Greed keluar dari satu digit (12–13). Minggu pendek Natal: PCE + GDP Rabu, expiry opsi ±$10 miliar 25 Des."
+  "note": "Pantulan akhir pekan memudar: BTC kembali ±45k, di bawah EMA5 (yang masih naik). ETF BTC −$902 juta sepekan lalu dan Desember s.d. kini ±−$1,71 miliar. Indikator on-chain di zona kapitulasi (MVRV 0,83, NUPL −0,21). PCE + GDP Rabu dan expiry opsi Natal jadi penentu; tanpa ADD baru."
  },
  "coins": {
   "BTC": {
@@ -48,19 +48,19 @@
  },
  "summary": [
   {
-   "tone": "up",
-   "title": "Pantulan ke ±47,3k",
-   "text": "BTC naik 7,4% dalam 24 jam ke $47.322 pada Sabtu, setelah BoJ menaikkan suku bunga 25 bp ke 1,50% (Bitcoin.com). Fear & Greed 12, mengakhiri rekor 14 hari di satu digit; Minggu 13 (Eurasia Business News)."
+   "tone": "down",
+   "title": "Pantulan memudar ke ±45k",
+   "text": "BTC $45.502 pada 21 Des (−2,26% 24 jam) setelah range $45.457–47.280; support ±45,26k, resistance 47,28k (crypto.news). Ada peringatan analis soal potensi penurunan lagi minggu ini."
   },
   {
    "tone": "down",
-   "title": "Tekanan jual masih ada",
-   "text": "SOPR di bawah 1 selama 18 hari; inflow BTC ke exchange rata-rata 60.574 BTC/hari, +68,5% vs November (CryptoQuant via Bitcoin.com). ETF BTC −$902,4 juta untuk 14–18 Des meski Jumat +$12,55 juta. ETF ETH +$47,7 juta sepekan."
+   "title": "ETF BTC: Desember tetap negatif",
+   "text": "Outflow 14–18 Des −$902,4 juta (IBIT + FBTC $827,9 juta); Jumat +$12,6 juta mengakhiri enam sesi outflow. Kumulatif Desember ±−$1,71 miliar (SoSoValue/Farside via crypto.news)."
   },
   {
    "tone": "swing",
-   "title": "Minggu Natal: PCE, GDP, expiry opsi",
-   "text": "PCE November dan GDP Q3 (estimasi ketiga) Rabu 8:30 ET; NYSE tutup 13:00 ET 24 Des, libur 25 Des (Vanderbilt Report). Expiry opsi BTC Deribit ±$10 miliar notional pada 25 Des 08:00 UTC, put/call ±0,73 (The Coin Republic)."
+   "title": "On-chain jenuh jual",
+   "text": "P/L margin −46%, NUPL −0,21, MVRV 0,83, harga di bawah model CVDD ±53,7k; whale menambah 45.931 BTC dalam lima hari (crypto.news). Sinyal dasar jangka panjang, tapi bukan pemicu entry jangka pendek."
   }
  ],
  "events": [
@@ -73,7 +73,7 @@
    "scope": "US",
    "tone": "flat",
    "title": "Consumer confidence Desember",
-   "detail": "Conference Board 10:00 ET = 22:00 WIB; November 103,3 (The Coin Republic).",
+   "detail": "Conference Board + Richmond Fed 10:00 ET = 22:00 WIB; November 103,3 (The Coin Republic, Vanderbilt Report).",
    "up": "Keyakinan stabil: risk-on ringan.",
    "down": "Turun tajam: kekhawatiran resesi."
   },
@@ -86,9 +86,9 @@
    "scope": "US",
    "tone": "swing",
    "title": "PCE November + GDP Q3 + durable goods",
-   "detail": "8:30 ET = 20:30 WIB (Vanderbilt Report). PCE Oktober 3,8% YoY, core 3,3%; GDP Q3 sebelumnya 4,3% (The Coin Republic).",
-   "up": "PCE lunak: tekanan hike Januari mereda.",
-   "down": "PCE panas: ekspektasi hike FOMC 26–27 Jan menguat."
+   "detail": "8:30 ET = 20:30 WIB (Vanderbilt Report). PCE Oktober 3,8% YoY, core 3,3%; GDP Q3 estimasi kedua 4,3% (The Coin Republic).",
+   "up": "PCE lunak: tekanan hike FOMC Januari mereda.",
+   "down": "PCE panas: ekspektasi hike menguat."
   },
   {
    "day": "2026-12-24",
@@ -99,7 +99,7 @@
    "scope": "US",
    "tone": "flat",
    "title": "Jobless claims + pasar tutup awal",
-   "detail": "Claims 8:30 ET (jadwal bisa maju karena kantor federal tutup); NYSE tutup 13:00 ET = 01:00 WIB. Futures/opsi BTC CME Desember berhenti diperdagangkan (Vanderbilt Report).",
+   "detail": "Claims 8:30 ET (bisa maju; kantor federal tutup). NYSE/Nasdaq dan ETF kripto tutup 13:00 ET = 01:00 WIB; hari terakhir futures/opsi BTC CME Desember (Vanderbilt Report).",
    "up": "Klaim naik: pasar kerja melunak.",
    "down": "Likuiditas tipis memperbesar ayunan."
   },
@@ -112,12 +112,12 @@
    "scope": "BTC",
    "tone": "swing",
    "title": "Expiry opsi BTC Deribit ±$10 miliar",
-   "detail": "Expiry 08:00 UTC = 15:00 WIB (Vanderbilt Report); ±$10 miliar notional, put/call ±0,73 (The Coin Republic). Pasar AS tutup Natal.",
+   "detail": "Settle 08:00 UTC = 15:00 WIB (Vanderbilt Report); ±$10 miliar notional, put/call ±0,73 (The Coin Republic). Pasar AS tutup Natal.",
    "up": "Setelah expiry, tekanan pin harga hilang.",
    "down": "Volatilitas tajam di sekitar expiry."
   }
  ],
- "eventsNote": "Waktu WIB = ET + 12 jam (UTC + 7). Minggu pendek karena Natal; ETF spot tidak diperdagangkan 25 Des.",
+ "eventsNote": "Waktu WIB = ET + 12 jam (UTC + 7). ETF spot tidak diperdagangkan 25 Des.",
  "reminders": [
   {
    "title": "PCE + GDP 20:30",
@@ -134,17 +134,17 @@
    "siri": "Ingatkan saya hari Jumat 25 Desember jam setengah tiga sore: expiry opsi Bitcoin"
   },
   {
-   "title": "Review posisi mingguan",
-   "when": "Sen 28 Des 2026",
+   "title": "Cek HYPE vs EMA25",
+   "when": "Rab 23 Des 2026",
    "alert": "07:00 WIB",
-   "note": "Close mingguan < 40,8k: kurangi 20% BTC; > 51,6k: re-entry kecil.",
-   "siri": "Ingatkan saya hari Senin 28 Desember jam 7 pagi: review posisi kripto mingguan"
+   "note": "Close < EMA25: lepas porsi ADD.",
+   "siri": "Ingatkan saya hari Rabu 23 Desember jam 7 pagi: cek HYPE terhadap EMA25"
   }
  ],
  "btc": {
-  "price": 46447.5,
-  "d7": -2.42,
-  "d30": -21.21,
+  "price": 45047.6,
+  "d7": -1.52,
+  "d30": -25.19,
   "hi50": 81200,
   "lo50": 40787.1,
   "range": [
@@ -156,104 +156,97 @@
     "side": "up",
     "lo": 34686,
     "hi": 35000,
-    "label": "S4",
+    "label": "S3",
     "basis": "Fib ext 4,236"
    },
    {
     "side": "up",
     "lo": 40787,
     "hi": 40800,
-    "label": "S3",
+    "label": "S2",
     "basis": "Low 5 Des / low 50 hari"
    },
    {
     "side": "up",
     "lo": 42377,
     "hi": 42512,
-    "label": "S2",
+    "label": "S1",
     "basis": "Fib 3,618 · swing low 16 Des"
    },
    {
-    "side": "up",
-    "lo": 45714,
-    "hi": 46123,
-    "label": "S1",
-    "basis": "Low 19–20 Des · EMA5"
-   },
-   {
     "side": "down",
-    "lo": 47478,
-    "hi": 48000,
+    "lo": 45765,
+    "hi": 47280,
     "label": "R1",
-    "basis": "High 19 Des · level 48k"
+    "basis": "EMA5 · high 24 jam 21 Des"
    },
    {
     "side": "down",
-    "lo": 48720,
-    "hi": 50067,
+    "lo": 50000,
+    "hi": 50173,
     "label": "R2",
-    "basis": "High 13 Des · Fib 3,0"
+    "basis": "Psikologis 50k · EMA25"
    },
    {
     "side": "down",
-    "lo": 50600,
-    "hi": 51100,
+    "lo": 51100,
+    "hi": 54821,
     "label": "R3",
-    "basis": "EMA25 · swing high 9 Des"
+    "basis": "Swing high 9 Des · Fib 2,618"
    }
   ],
   "ema": [
    {
     "name": "EMA5",
-    "value": "46.123",
+    "value": "45.765",
     "tone": "up",
-    "status": "Harga di atas EMA5 yang mulai naik"
+    "status": "Harga di bawah EMA5 yang masih naik"
    },
    {
     "name": "EMA25",
-    "value": "50.600",
+    "value": "50.173",
     "tone": "down",
     "status": "Di bawah EMA25 yang menurun"
    },
    {
     "name": "EMA99",
-    "value": "64.048",
+    "value": "63.665",
     "tone": "down",
     "status": "Jauh di bawah EMA99 yang menurun"
    }
   ],
-  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). EMA5 berbalik naik untuk pertama kali sejak relief 9 Des; EMA25 dan EMA99 masih menurun.",
+  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Harga kembali di bawah EMA5 meski kemiringannya masih naik; EMA25/99 menurun.",
   "main": {
-   "title": "Skenario utama: range 42,5–51k",
+   "title": "Skenario utama: range 42,5–47,3k",
    "tone": "swing",
    "path": [
     0,
     0.2,
+    0.05,
+    0.3,
     0.1,
-    0.35,
-    0.2,
-    0.3
+    0.2
    ],
    "items": [
-    "Low 16 Des (42,5k) di atas low 5 Des (40,8k) membentuk higher low.",
-    "Resistance 48–48,7k dan EMA25 ±50,6k membatasi.",
+    "Higher low 42,5k (16 Des) di atas 40,8k masih berlaku.",
+    "Resistance 47,28k lalu 50k/EMA25 membatasi pantulan.",
     "Re-entry BTC hanya bila close mingguan > 51,6k."
    ]
   },
   "alt": {
-   "title": "Skenario alternatif: gagal di 48k, uji ulang 42,5k",
+   "title": "Skenario alternatif: uji ulang 42,5k",
    "tone": "down",
    "path": [
     0,
-    0.25,
-    0.15,
-    0.3,
+    0.2,
     0.1,
+    0.25,
+    0.05,
     0
    ],
    "items": [
-    "SOPR < 1 dan inflow exchange tinggi menandakan distribusi.",
-    "PCE panas atau volatilitas expiry Natal memicu penurunan.",
+    "Outflow ETF berlanjut dan PCE panas.",
+    "Volatilitas expiry Natal menembus support 45,26k.",
     "Close mingguan < 40,8k: trim 20% BTC sesuai rencana."
    ]
   },
@@ -262,25 +255,25 @@
     "name": "Ext 2,618",
     "lv": "54.821",
     "role": "down",
-    "fn": "Resistance"
+    "fn": "Resistance (zona R3)"
    },
    {
     "name": "Ext 3,0",
     "lv": "50.067",
     "role": "down",
-    "fn": "Resistance (zona R2)"
+    "fn": "Resistance (dekat R2)"
    },
    {
     "name": "Ext 3,618",
     "lv": "42.377",
     "role": "up",
-    "fn": "Support (zona S2)"
+    "fn": "Support (zona S1)"
    },
    {
     "name": "Ext 4,236",
     "lv": "34.686",
     "role": "up",
-    "fn": "Support jauh (zona S4)"
+    "fn": "Support jauh (zona S3)"
    }
   ]
  },
@@ -288,72 +281,72 @@
   {
    "sym": "ETH",
    "bucket": "Core",
-   "price": "1.542",
-   "p": 1541.69,
+   "price": "1.487",
+   "p": 1487.49,
    "lo50": 1243,
    "hi50": 2450.79,
-   "d7": 4.86,
-   "d30": -5.01,
-   "sup": "1.504 · 1.243",
-   "res": "1.544 · 1.906",
+   "d7": 7.44,
+   "d30": -11.76,
+   "sup": "1.243",
+   "res": "1.499 · 1.539",
    "tone": "down",
-   "trend": "Bearish (5: 1.504 < 25: 1.544)"
+   "trend": "Bearish (5: 1.499 < 25: 1.539)"
   },
   {
    "sym": "SOL",
    "bucket": "Core",
-   "price": "59,500",
-   "p": 59.5,
+   "price": "58,040",
+   "p": 58.04,
    "lo50": 51.9,
    "hi50": 98.16,
-   "d7": 3.53,
-   "d30": -13.62,
-   "sup": "58,4 · 51,9",
-   "res": "62,3",
+   "d7": 3.87,
+   "d30": -17.45,
+   "sup": "51,9",
+   "res": "58,2 · 62,0",
    "tone": "down",
-   "trend": "Bearish (5: 58,351 < 25: 62,340)"
+   "trend": "Bearish (5: 58,247 < 25: 62,009)"
   },
   {
    "sym": "HYPE",
    "bucket": "Satellite",
-   "price": "67,265",
-   "p": 67.265,
+   "price": "65,267",
+   "p": 65.267,
    "lo50": 54.553,
    "hi50": 89.019,
-   "d7": 9.37,
-   "d30": 10.15,
-   "sup": "65,5 · 64,1",
-   "res": "70,5",
+   "d7": 7.07,
+   "d30": 6.32,
+   "sup": "64,2 · 55,8",
+   "res": "65,4 · 70,3",
    "tone": "up",
-   "trend": "Bullish (5: 65,501 > 25: 64,080)"
+   "trend": "Bullish (5: 65,423 > 25: 64,171)"
   },
   {
    "sym": "LINK",
    "bucket": "Satellite",
-   "price": "7,863",
-   "p": 7.863,
+   "price": "7,697",
+   "p": 7.697,
    "lo50": 6.712,
-   "hi50": 11.852,
-   "d7": 9.06,
-   "d30": -7.99,
-   "sup": "7,67 · 6,87",
-   "res": "7,92 · 9,59",
+   "hi50": 11.8,
+   "d7": 11.68,
+   "d30": -10.65,
+   "sup": "7,68 · 6,87",
+   "res": "7,90 · 9,55",
    "tone": "down",
-   "trend": "Bearish (5: 7,666 < 25: 7,920)"
+   "trend": "Bearish (5: 7,676 < 25: 7,903)"
   },
   {
    "sym": "PENDLE",
    "bucket": "10x",
-   "price": "0,9100",
-   "p": 0.91,
+   "price": "0,9075",
+   "p": 0.9075,
    "lo50": 0.8012,
-   "hi50": 1.909,
-   "d7": -3.39,
-   "d30": -28.46,
+   "hi50": 1.859,
+   "d7": 0.78,
+   "d30": -28.88,
    "sup": "0,801",
-   "res": "1,03",
+   "res": "0,908 · 1,02",
    "tone": "down",
-   "trend": "Bearish (5: 0,9084 < 25: 1,025)"
+   "trend": "Bearish (5: 0,9081 < 25: 1,016)"
   },
   {
    "sym": "INJ",
@@ -362,26 +355,26 @@
    "p": 4.91,
    "lo50": 4.416,
    "hi50": 8.594,
-   "d7": 1.05,
-   "d30": -22.98,
+   "d7": 6.28,
+   "d30": -17.99,
    "sup": "4,42",
-   "res": "5,36",
+   "res": "4,92 · 5,32",
    "tone": "down",
-   "trend": "Bearish (5: 4,919 < 25: 5,355)"
+   "trend": "Bearish (5: 4,916 < 25: 5,321)"
   },
   {
    "sym": "TAO",
    "bucket": "10x",
-   "price": "169,48",
-   "p": 169.48,
+   "price": "166,81",
+   "p": 166.81,
    "lo50": 131.27,
    "hi50": 240.28,
-   "d7": 14.21,
-   "d30": -6.36,
-   "sup": "165,5 · 131,3",
-   "res": "203,9",
-   "tone": "down",
-   "trend": "Bearish (5: 165,46 < 25: 165,48)"
+   "d7": 15.45,
+   "d30": -10.35,
+   "sup": "165,6 · 131,3",
+   "res": "203,2",
+   "tone": "up",
+   "trend": "Bullish (5: 165,91 > 25: 165,58)"
   }
  ],
  "actions": [
@@ -390,7 +383,7 @@
    "sym": "BTC",
    "action": "HOLD sisa · WAIT",
    "tone": "swing",
-   "long": "Close mingguan ±46,4k: tanpa trim, tanpa re-entry. Re-entry kecil hanya bila close mingguan > 51,6k",
+   "long": "Tidak ada ADD; re-entry kecil hanya bila close mingguan > 51,6k",
    "trim": "Kurangi lagi 20% bila close mingguan < 40,8k",
    "inval": "< 40.800 (mingguan)"
   },
@@ -399,7 +392,7 @@
    "sym": "ETH",
    "action": "HOLD sisa · WAIT",
    "tone": "flat",
-   "long": "Di atas EMA5 yang naik, tepat di bawah EMA25 yang mendatar; ETF ETH inflow sepekan. Tunggu close > EMA25",
+   "long": "Kembali sedikit di bawah EMA5; EMA25 mendatar di atasnya. Tidak ada ADD",
    "inval": "< 1.243"
   },
   {
@@ -407,24 +400,24 @@
    "sym": "SOL",
    "action": "HOLD sisa · WAIT",
    "tone": "flat",
-   "long": "Di atas EMA5 yang naik; tetap di bawah EMA25. Tidak ada ADD",
+   "long": "Berimpit EMA5; di bawah EMA25 yang turun. Tidak ada ADD",
    "inval": "< 51,9"
   },
   {
    "bucket": "Satellite",
    "sym": "HYPE",
-   "action": "ADD kecil · HOLD",
+   "action": "HOLD (termasuk ADD kecil)",
    "tone": "up",
-   "long": "Tiga close beruntun di atas EMA25 yang kini naik: syarat konfirmasi terpenuhi. ADD kecil spot, risiko 1%, jangan kejar",
+   "long": "Close masih di atas EMA25 yang naik; porsi ADD dipertahankan. Tidak ada tambahan lagi",
    "trim": "Kurangi 20% bila close < 55,8",
-   "inval": "< 64,1 (close harian di bawah EMA25) untuk porsi ADD"
+   "inval": "< 64,2 (close harian di bawah EMA25) untuk porsi ADD"
   },
   {
    "bucket": "Satellite",
    "sym": "LINK",
    "action": "HOLD sisa · WAIT",
    "tone": "flat",
-   "long": "Memantul di atas EMA5, tertahan EMA25 yang mendatar. Tidak ada ADD",
+   "long": "Berimpit EMA5, tertahan EMA25. Tidak ada ADD",
    "trim": "Keluar sisa bila close harian < 6,87",
    "inval": "< 6,87 (close harian)"
   },
@@ -449,35 +442,31 @@
    "sym": "TAO",
    "action": "EXIT · WAIT",
    "tone": "swing",
-   "long": "Posisi sudah keluar; di atas EMA25 yang naik, tapi bucket 10x tidak re-entry selama BTC di bawah 51,6k",
+   "long": "Posisi sudah keluar; berimpit EMA25 yang naik, tapi bucket 10x tanpa re-entry selama BTC < 51,6k",
    "inval": "—"
   }
  ],
  "risk": [
   "Spot saja, tanpa leverage; risiko 1% per trade.",
-  "Pantulan belum mengubah struktur: EMA25/99 BTC masih turun.",
+  "Pantulan akhir pekan memudar; struktur BTC masih turun di bawah EMA25.",
   "PCE panas bisa menguatkan hike FOMC Januari.",
   "Expiry opsi ±$10 miliar dan likuiditas tipis Natal memperbesar volatilitas.",
-  "ETF BTC masih net outflow sepekan; SOPR < 1 menandakan distribusi.",
-  "ADD HYPE hanya porsi kecil; disiplin stop di bawah EMA25."
+  "ETF BTC net outflow ±$1,71 miliar sepanjang Desember.",
+  "Disiplin stop porsi ADD HYPE di bawah EMA25."
  ],
  "sources": [
   [
-   "Bitcoin.com – Bitcoin's Weekend Price Rally Above $47K Masks Mounting Christmas Selling Pressure",
-   "https://news.bitcoin.com/market-updates/bitcoins-weekend-price-rally-above-47k-masks-mounting-christmas-selling-pressure/"
-  ],
-  [
-   "The Coin Republic – 5 Key Events That Could Shake the Crypto Market This Christmas",
-   "https://www.thecoinrepublic.com/2026/12/20/5-key-events-that-could-shake-the-crypto-market-this-christmas/"
+   "crypto.news – Bitcoin price nears $45K after $5B in ETF outflows",
+   "https://crypto.news/bitcoin-price-45000-etf-outflows-market-bottom/"
   ],
   [
    "Vanderbilt Report – The Week Ahead: Dec. 21–27, 2026",
    "https://vanderbiltreport.com/week-ahead-december-21-27-2026/"
   ],
   [
-   "Eurasia Business News – BTC, XRP, SOL, ETH, HYPE prices Dec 20",
-   "https://eurasiabusinessnews.com/2026/12/20/bitcoin-xrp-solana-ethereum-and-hyperliquid-prices-on-december-20-2026/"
+   "The Coin Republic – 5 Key Events That Could Shake the Crypto Market This Christmas",
+   "https://www.thecoinrepublic.com/2026/12/20/5-key-events-that-could-shake-the-crypto-market-this-christmas/"
   ]
  ],
- "syncedAt": "2026-12-21T00:04:17.629Z"
+ "syncedAt": "2026-12-22T00:03:57.502Z"
 }
