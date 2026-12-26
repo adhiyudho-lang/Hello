@@ -32,7 +32,7 @@ Bersama: `app.js` (harga live, menu, chart), `engine.js` (format angka), `market
 | File | Isi | Pembuat |
 |---|---|---|
 | `data/hl.json` | Whale Hyperliquid | `recorder/hl.cjs`, tiap 90 detik saat perekam berjalan |
-| `data/market.json` | Stablecoin (DefiLlama), dominasi (CoinPaprika), riwayat fase (Binance) | `recorder/market.cjs`, tiap jam |
+| `data/market.json` | Stablecoin (DefiLlama), dominasi (CoinPaprika), riwayat fase (Binance), BTC di tanggal yang sama sejak 2014 (Bitstamp), opsi (Deribit) | `recorder/market.cjs`, tiap jam |
 | `data/etf.json` | Arus ETF BTC/ETH/SOL (CoinMarketCap), penerbit BTC (bitbo.io) | `recorder/etf.cjs`, tiap jam |
 | `data/fundamental-live.json` | Market cap, supply (CoinGecko), TVL, fee, pendapatan (DefiLlama) | `recorder/fundamental.cjs`, tiap 3 jam |
 | `data/unlocks.json` | Unlock 12 bulan: DefiLlama + `config/unlocks.json` (angka yang ditinjau manual, perlu dicek ulang berkala) | `recorder/unlocks.cjs`, tiap 12 jam |

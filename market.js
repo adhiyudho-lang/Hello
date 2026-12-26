@@ -88,18 +88,30 @@ function cycles(cs) {
   close(N);
   if (!peaks.length) return null;
   const list = peaks.map((k, j) => {
-    const end = j + 1 < peaks.length ? peaks[j + 1].i : N - 1, px = cs[k.i].h, series = [];
-    for (let i = k.i; i <= end; i += 7) series.push([i - k.i, +(cs[i].c / px).toFixed(4)]);
-    if ((end - k.i) % 7) series.push([end - k.i, +(cs[end].c / px).toFixed(4)]);
-    return { peak: { t: cs[k.i].t, px }, low: { t: cs[k.low].t, px: cs[k.low].l, day: k.low - k.i, dd: +(cs[k.low].l / px - 1).toFixed(4) }, len: j + 1 < peaks.length ? end - k.i : null, series };
+    const end = j + 1 < peaks.length ? peaks[j + 1].i : N - 1, px = cs[k.i].h;
+    return { peak: { t: cs[k.i].t, px }, low: { t: cs[k.low].t, px: cs[k.low].l, day: k.low - k.i, dd: +(cs[k.low].l / px - 1).toFixed(4) }, len: j + 1 < peaks.length ? end - k.i : null };
   });
   const cur = list[list.length - 1], day = N - 1 - peaks[peaks.length - 1].i, done = list.slice(0, -1);
-  // where the earlier cycles stood on the same day, and what followed
-  done.forEach((c, j) => { const i = peaks[j].i + day, at = k => (i + k < N ? cs[i + k].c : null); c.same = { pct: +(at(0) / c.peak.px).toFixed(4), d180: at(180) ? +(at(180) / at(0) - 1).toFixed(4) : null, d365: at(365) ? +(at(365) / at(0) - 1).toFixed(4) : null }; });
   const ep = []; let ath = 0, sum = 0;
   cs.forEach((c, i) => { ath = Math.max(ath, c.h); sum += c.c; if (i >= 200) sum -= cs[i - 200].c; if (i < 199) return; const k = phaseOf(c.c > sum / 200, 1 - c.c / ath), e = ep[ep.length - 1]; if (e && e.k === k) e.n++; else ep.push({ k, n: 1 }); });
   const phases = {}; for (const k in PHASES) { const a = ep.slice(0, -1).filter(e => e.k === k && e.n >= 14).map(e => e.n).sort((x, y) => x - y), m = a.length >> 1; phases[k] = a.length ? { n: a.length, med: Math.round(a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2), lo: a[0], hi: a[a.length - 1] } : null; }
   return { at: cs[N - 1].t, day, est: done.length ? Math.round(done.reduce((s, c) => s + c.len, 0) / done.length) : null, list, phases, phase: { key: ep[ep.length - 1].k, n: ep[ep.length - 1].n }, close: cs[N - 1].c, peak: cur.peak };
+}
+// Same calendar date in earlier 4-year cycles, one year back and one year ahead. Values are ratios to the close on
+// that date; mid / lo / hi = median, lowest and highest of the earlier cycles on each day ahead. px: Map "YYYY-MM-DD" -> close.
+function sameDate(px, today, back = [12, 8, 4], span = 365, step = 5) {
+  const D = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), t0 = Date.parse(today), y = +today.slice(0, 4), r4 = v => +v.toFixed(4), at = (b, o) => px.get(iso(b + o * D));
+  const off = []; for (let o = -span; o <= span; o += step) off.push(o);
+  const line = (b, year) => {
+    const p = at(b, 0); if (!p) return null;
+    let peak = 0, low = 1; for (const [d, v] of px) if (d <= iso(b) && v > peak) peak = v;
+    const past = b < t0; if (past) for (let o = 1; o <= span; o++) { const v = at(b, o); if (v && v / p < low) low = v / p; }
+    return { year, date: iso(b), px: p, dd: r4(p / peak - 1), low: past ? r4(low - 1) : null, v: off.map(o => { const v = o > 0 && !past ? null : at(b, o); return v ? r4(v / p) : null; }) };
+  };
+  const old = back.map(k => { const d = new Date(t0); return line(Date.UTC(y - k, d.getUTCMonth(), d.getUTCDate()), y - k); }).filter(Boolean), cur = line(t0, y);
+  if (!cur || old.length < 2) return null;
+  const proj = off.map((o, i) => { if (o < 0) return null; const a = old.map(l => l.v[i]).filter(v => v != null).sort((m, n) => m - n), h = a.length >> 1; return a.length < old.length ? null : { mid: r4(a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2), lo: a[0], hi: a[a.length - 1] }; });
+  return { today, off, old, cur, proj };
 }
 /* ---------- which events are big enough for the Event tab ---------- */
 const PORTO = ["BTC", "ETH", "SOL", "HYPE", "LINK", "NEAR", "TAO", "ONDO", "INJ", "PENDLE"];
@@ -211,7 +223,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

@@ -39,9 +39,9 @@ const CYCLE = (() => {
     let n = 0; const cur = at(last); for (let i = last; i >= 199 && at(i) === cur; i--) n++;
     return { n, cur, capped: last - n < 199 };
   }
-  /* ---------- day counters and the comparison of Bitcoin cycles ---------- */
+  /* ---------- day counters and the same-date comparison of Bitcoin cycles ---------- */
   const dt = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" }), mY = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "long", year: "numeric" });
-  const n0 = v => Math.round(v).toLocaleString("id-ID"), COL = ["#c98a00", "#8f7bea", "#0fa3bf"];
+  const n0 = v => Math.round(v).toLocaleString("id-ID"), COL = ["#d55181", "#c98a00", "#8f7bea", "#0fa3bf"];
   const lens = () => S.m && S.m.cycle;
   const today = c => Math.max(c.day, Math.floor((Date.now() - c.peak.t) / 864e5));
   // days in the phase: the recorder has the full history, the browser only the last 60 days
@@ -59,26 +59,41 @@ const CYCLE = (() => {
       <div class="cy">${q ? ring(pd.n, q.med, col) : ""}<div><b class="tone-${P.tone}">Fase ${P.name}${q ? ` · ${pd.n > q.med ? "lewat estimasi" : Math.round(pd.n / q.med * 100) + "%"}` : ""}</b><p>${q ? `Lama tengah fase ini dulu ${q.med} hari, tetapi sangat bervariasi: ${q.lo} sampai ${q.hi} hari.` : `Sudah ${pd.n} hari. Belum ada contoh sebelumnya.`}</p><p class="foot">${q ? `Dari ${q.n} fase yang bertahan minimal 14 hari sejak 2018.` : ""}</p></div></div></div>
       <div class="foot">Estimasi siklus hanya dari ${old.length} siklus (${old.map(x => n0(x.len)).join(" dan ")} hari), jadi ini gambaran, bukan ramalan.</div></article>`;
   }
+  // BTC on this calendar date vs the same date 4, 8 and 12 years ago, with the projection those cycles imply
+  const usd0 = v => "$" + (v >= 1e5 ? n0(v / 1e3) + " rb" : v >= 1e3 ? d1(v / 1e3) + " rb" : n0(v)), pv = v => `<span class="tone-${v >= 0 ? "up" : "down"}">${sp(v)}</span>`;
+  const btcNow = () => { const b = bestRec("BTC"), q = S.m.sameDate; return b ? b.r.p : q.cur.px; };
   function compareCard() {
-    const c = lens(); if (!c || c.list.length < 2) return "";
-    const y = x => new Date(x.peak.t).getUTCFullYear(), L = c.list.slice(-3), cur = L[L.length - 1], old = L.slice(0, -1), cols = COL.slice(-L.length), pv = v => (v == null ? "--" : `<span class="tone-${v >= 0 ? "up" : "down"}">${sp(v)}</span>`);
-    return `<article class="bf-card"><div class="k">Perbandingan siklus BTC · dihitung dari hari puncak</div><p>100% = harga di puncak. Garis tegak = posisi sekarang.</p>
-      <div class="legend">${L.map((x, i) => `<span><i style="background:${cols[i]};height:4px"></i>Puncak ${y(x)}${x === cur ? " (sekarang)" : ""}</span>`).join("")}</div><div class="fl" id="cyCmp"></div>
-      <div class="tblw"><table class="tbl hist"><thead><tr><th>Siklus</th><th class="n">Hari ini</th><th class="n">Terendah</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${L.map(x => `<tr><td><b>${y(x)}</b></td><td class="n">${d1((x === cur ? c.close / x.peak.px : x.same.pct) * 100, 0)}%</td><td class="n">${sp(x.low.dd)}<div class="foot">hari ${x.low.day}</div></td><td class="n">${x === cur ? "?" : pv(x.same.d180)}</td><td class="n">${x === cur ? "?" : pv(x.same.d365)}</td></tr>`).join("")}</tbody></table></div>
-      <div class="foot">Hari ini = harga di hari yang sama, dalam % dari puncak. +6 dan +12 bln = perubahan harga setelah hari itu. Hanya ${old.length} contoh, jadi jangan dijadikan patokan tunggal.</div></article>`;
+    const q = S.m && S.m.sameDate; if (!q) return "";
+    const p = btcNow(), i = o => q.off.indexOf(o), H = [90, 180, 365], dm = dt.format(new Date(q.today)), e = q.proj[i(365)];
+    return `<article class="bf-card"><div class="k">BTC di tanggal yang sama · tiap 4 tahun</div><h3>${dm} vs ${q.old.slice().reverse().map(x => x.year).join(" vs ")}</h3>
+      <p>Kalau mengikuti siklus lama, BTC setahun lagi ada di sekitar <b>${usd0(e.mid * p)}</b>, dengan rentang ${usd0(e.lo * p)} sampai ${usd0(e.hi * p)}.</p>
+      <div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span><span><i style="height:0;border-top:3px dashed ${COL[3]};border-radius:0;width:20px"></i>Proyeksi tengah</span><span><i style="background:${COL[3]}40;height:11px"></i>Rentang</span></div><div class="fl" id="cyCmp"></div>
+      <div class="tblw"><table class="tbl hist"><thead><tr><th>Tahun</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${x.year}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
+      <tr class="on"><td><b>${q.cur.year}</b></td><td class="n">$${n0(p)}<div class="foot">${sp(q.cur.dd)}</div></td>${H.map(o => `<td class="n"><b>±${usd0(q.proj[i(o)].mid * p)}</b></td>`).join("")}</tr></tbody></table></div>
+      <div class="foot">Angka kecil di bawah harga = jarak dari puncak saat itu. Baris ${q.cur.year} = proyeksi tengah.</div>
+      <p><b>Hati-hati:</b> sebelum naik, harga sempat turun lagi dari tanggal ini: ${q.old.map(x => `${sp(x.low)} (${x.year})`).join(", ")}.</p>
+      <div class="foot">Garis lama digeser supaya bertemu di harga hari ini, jadi yang dibandingkan adalah persentase geraknya. Proyeksi hanya dari ${q.old.length} siklus: gambaran, bukan ramalan.</div></article>`;
   }
   function drawCompare() {
-    const el = $("cyCmp"), c = lens(); if (!el || !c) return;
-    const Ls = c.list.slice(-3), cols = COL.slice(-Ls.length), W = Math.max(260, el.clientWidth), H = 270, l = 44, r = 10, t = 12, b = 26, mx = Math.max(c.est, ...Ls.map(x => x.series[x.series.length - 1][0])), all = Ls.flatMap(x => x.series.map(p => p[1])), lo = Math.log(Math.min(...all) * 0.9), hi = Math.log(Math.max(...all) * 1.08);
-    const X = d => l + (W - l - r) * d / mx, Y = v => t + (H - t - b) * (1 - (Math.log(v) - lo) / (hi - lo)), day = today(c), yr = y => new Date(y.peak.t).getUTCFullYear();
-    el.innerHTML = `<div class="fl-r"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Harga BTC dibanding puncaknya untuk tiap siklus">${[0.15, 0.25, 0.5, 1, 2, 3].filter(v => Math.log(v) > lo && Math.log(v) < hi).map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="${v === 1 ? "#3a4d72" : "#1b2945"}"/><text x="${l - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end" class="fx">${v * 100}%</text>`).join("")}
-      ${[0, 1, 2, 3].map(k => `<text x="${X(k * 365).toFixed(1)}" y="${H - 7}" text-anchor="${k ? "middle" : "start"}" class="fx">${k ? k + " thn" : "0"}</text>`).join("")}
-      ${Ls.map((x, i) => `<path d="${x.series.map((p, k) => (k ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${cols[i]}" stroke-width="${i === Ls.length - 1 ? 3 : 2}" stroke-linejoin="round"/>`).join("")}
-      <line class="cur" y1="${t}" y2="${H - b}" stroke="#8a9bb8"/></svg>`;
-    const cur = el.querySelector(".cur"), out = el.querySelector(".fl-r");
-    const pick = d => { cur.setAttribute("x1", X(d)); cur.setAttribute("x2", X(d)); out.innerHTML = `<b>Hari ke-${n0(d)}</b>` + Ls.map((x, i) => { const end = x.series[x.series.length - 1][0], p = d > end + 7 ? null : x.series.reduce((a, q) => (Math.abs(q[0] - d) < Math.abs(a[0] - d) ? q : a)); return `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${cols[i]};margin-right:5px"></i>${yr(x)} <b>${p ? d1(p[1] * 100, 0) + "%" : "--"}</b></span>`; }).join(""); };
-    pick(day);
-    const mv = e => pick(clamp(Math.round((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r) * mx), 0, Math.round(mx))), svg = el.querySelector("svg");
+    const el = $("cyCmp"), q = S.m && S.m.sameDate; if (!el || !q) return;
+    const p = btcNow(), W = Math.max(260, el.clientWidth), H = 300, l = 52, r = 10, t = 22, b = 26, Ls = q.old.concat(q.cur), N = q.off.length, z = q.off.indexOf(0), all = Ls.flatMap(x => x.v).filter(Boolean), lo = Math.log(Math.min(...all) * 0.93), hi = Math.log(Math.max(...all) * 1.06);
+    const X = i => l + (W - l - r) * i / (N - 1), Y = v => t + (H - t - b) * (1 - (Math.log(v) - lo) / (hi - lo)), day = i => new Date(Date.parse(q.today) + q.off[i] * 864e5);
+    const path = (v, from = 0) => { let on = false; return v.map((x, i) => { if (x == null || i < from) { on = false; return ""; } const c = (on ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1); on = true; return c; }).join(""); };
+    const pr = q.proj.map((x, i) => (x && i >= z ? { i, x } : null)).filter(Boolean), band = "M" + pr.map(o => X(o.i).toFixed(1) + " " + Y(o.x.hi).toFixed(1)).join("L") + "L" + pr.slice().reverse().map(o => X(o.i).toFixed(1) + " " + Y(o.x.lo).toFixed(1)).join("L") + "Z";
+    let py = 1e9; const ticks = [1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000].map(k => k * 1e3).filter(v => Math.log(v / p) > lo && Math.log(v / p) < hi && (py - Y(v / p) >= 24 ? (py = Y(v / p), true) : false));
+    const mon = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "short", year: "2-digit" }), xs = [-365, -180, 0, 180, 365].map(o => q.off.indexOf(o));
+    el.innerHTML = `<div class="fl-r"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BTC di tanggal yang sama pada siklus 4 tahunan, dengan proyeksi 12 bulan">${ticks.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v / p).toFixed(1)}" y2="${Y(v / p).toFixed(1)}" stroke="#1b2945"/><text x="${l - 6}" y="${(Y(v / p) + 4).toFixed(1)}" text-anchor="end" class="fx">$${n0(v / 1e3)} rb</text>`).join("")}
+      ${xs.map((i, k) => `<text x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="${k === 0 ? "start" : k === 4 ? "end" : "middle"}" class="fx">${mon.format(day(i))}</text>`).join("")}
+      <path d="${band}" fill="${COL[3]}" fill-opacity=".2"/>
+      ${q.old.map((x, k) => `<path d="${path(x.v)}" fill="none" stroke="${COL[k]}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>`).join("")}
+      <line x1="${X(z)}" x2="${X(z)}" y1="${t - 6}" y2="${H - b}" stroke="#8a9bb8" stroke-dasharray="2 3"/><text x="${X(z)}" y="11" text-anchor="middle" class="fx b">hari ini</text>
+      <path d="${path(q.cur.v)}" fill="none" stroke="${COL[3]}" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="${path(q.proj.map(x => x && x.mid), z)}" fill="none" stroke="#5fdcf2" stroke-width="2.8" stroke-dasharray="7 5"/>
+      <circle cx="${X(z)}" cy="${Y(1)}" r="4.5" fill="#e7eef8"/><line class="cur" y1="${t}" y2="${H - b}" stroke="#e7eef8"/></svg>`;
+    const cur = el.querySelector(".cur"), out = el.querySelector(".fl-r"), chip = (c, k, v) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px"></i>${k} <b>${v}</b></span>`;
+    const pick = i => { cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); const x = q.proj[i], f = i > z; out.innerHTML = `<b>${dt.format(day(i))}</b>` + (f ? `<span>Proyeksi <b>±${usd0(x.mid * p)}</b> (${usd0(x.lo * p)}–${usd0(x.hi * p)})</span>` : chip(COL[3], q.cur.year, usd0(i === z ? p : q.cur.v[i] * q.cur.px))) + q.old.map((o, k) => chip(COL[k], o.year, i === z ? "$" + n0(o.px) : sp(o.v[i] - 1))).join(""); };
+    pick(N - 1);
+    const mv = e => pick(clamp(Math.round((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r) * (N - 1)), 0, N - 1)), svg = el.querySelector("svg");
     svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
   }
   let rz = null, rw = innerWidth; window.addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rz); rz = setTimeout(drawCompare, 200); });
@@ -92,7 +107,7 @@ const CYCLE = (() => {
     const tile = (k, v, s) => `<div class="ms"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
     const det = { trend: `${sp(r.dist)} dari rata-rata 200 hari, EMA50 ${r.up ? "naik" : "turun"}`, breadth: r.b ? `${r.b.up} dari ${r.b.n} coin teramai` : "menghitung…", etf: r.em ? `30 hari ${r.em.f30 >= 0 ? "+" : "−"}${short(Math.abs(r.em.f30))}` : "data tidak tersedia", stable: r.st ? `${sp(r.st.d30, 1)} dalam 30 hari` : "data tidak tersedia" };
     const f = (x, k) => (x ? `<td class="n ${k === "med" ? (x.med >= 0 ? "tone-up" : "tone-down") : ""}">${k === "med" ? sp(x.med) : Math.round(x.win * 100) + "%"}</td>` : `<td class="n">--</td>`);
-    $("cycleBox").innerHTML = `${counters(r)}
+    $("cycleBox").innerHTML = `${counters(r)}${compareCard()}
     <div class="bf-grid two">
       <article class="bf-card glow t-${P.tone}"><div class="k">Fase saat ini</div><div class="bf-big tone-${P.tone}" style="font-family:var(--font-sans)">${P.name}</div>
         <p>${P.short}.</p>
@@ -109,7 +124,6 @@ const CYCLE = (() => {
         <p>Dari jarak ke puncak (60%) dan Fear &amp; Greed ${FNG ? FNG.value : "--"} (40%). Murah tidak berarti sudah berhenti turun, jadi baca bersama fase di atas.</p>
         ${r.st ? `<div class="k">Pasokan stablecoin · 12 bulan</div>${spark(r.st.series)}` : ""}</article>
     </div>
-    ${compareCard()}
     ${h ? `<article class="bf-card"><div class="k">Yang terjadi setelah tiap fase · BTC sejak ${new Date(S.m.btc.from).getFullYear()}</div>
       <div class="tblw"><table class="tbl hist"><thead><tr><th rowspan="2">Fase</th><th colspan="2">3 bulan</th><th colspan="2">6 bulan</th><th colspan="2">12 bulan</th></tr><tr><th>Median</th><th>Naik</th><th>Median</th><th>Naik</th><th>Median</th><th>Naik</th></tr></thead><tbody>
       ${["accum", "recover", "bull", "decline"].map(k => { const x = h[k]; return `<tr class="${k === r.phase ? "on" : ""}"><td><b class="tone-${MARKET.PHASES[k].tone}">${MARKET.PHASES[k].name}</b></td>${[90, 180, 365].map(d => f(x.f[d], "med") + f(x.f[d], "win")).join("")}</tr>`; }).join("")}</tbody></table></div>

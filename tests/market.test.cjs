@@ -101,7 +101,6 @@ test("cycles: finds peaks that fell 50% and lasted a year, with days to the low 
   const cs = []; let t = DAY; const seg = (a, b, n) => { for (let j = 0; j < n; j++) { const v = a + (b - a) * j / n; cs.push({ t: t += D, o: v, h: v, l: v, c: v }); } };
   seg(10, 100, 250); seg(100, 20, 360); seg(20, 200, 1000); seg(200, 70, 400); seg(70, 90, 50);
   const c = M.cycles(cs); assert.equal(c.list.length, 2); assert.equal(c.est, 1360); assert.equal(c.list[0].low.day, 360); assert.equal(c.day, 449); assert.equal(c.list[1].low.day, 400); assert.equal(c.list[1].len, null);
-  assert.ok(c.list[0].same.d180 > 0);
 });
 test("events: only big ones pass, weekly expiries and minor data do not", () => {
   const k = (title, day = "2027-01-13", scope = "US") => M.eventKind({ title, day, scope });
@@ -109,4 +108,11 @@ test("events: only big ones pass, weekly expiries and minor data do not", () => 
   assert.equal(k("Expiry opsi bulanan", "2027-01-29"), "expiry"); assert.equal(k("Expiry opsi mingguan", "2027-01-01"), null); assert.equal(k("Close mingguan BTC"), null);
   assert.equal(k("Upgrade mainnet", "2027-01-26", "ETH"), "upgrade"); assert.equal(k("Upgrade mainnet", "2027-01-26", "WLD"), null);
   const m = M.bigEvents([{ kind: "cpi", day: "2027-01-13", time: "20:30" }, { kind: "cpi", day: "2027-02-11", time: "20:30" }], [{ title: "CPI Desember", day: "2027-01-13", time: "20:30" }]); assert.equal(m.length, 2); assert.equal(m[0].title, "CPI Desember");
+});
+test("sameDate: aligns calendar dates, projects median and range, never invents the current future", () => {
+  const px = new Map(); for (let i = -13 * 366; i <= 0; i++) { const d = new Date(DAY + i * D), y = d.getUTCFullYear(); px.set(d.toISOString().slice(0, 10), 100); }
+  const today = new Date(DAY).toISOString().slice(0, 10), md = today.slice(4), Y = +today.slice(0, 4), later = k => new Date(Date.parse(`${Y - k}${md}`) + 365 * D).toISOString().slice(0, 10), dip = k => new Date(Date.parse(`${Y - k}${md}`) + 33 * D).toISOString().slice(0, 10);
+  px.set(later(12), 150); px.set(later(8), 200); px.set(later(4), 400); px.set(dip(12), 60);
+  const r = M.sameDate(px, today), z = r.off.length - 1;
+  assert.deepEqual(r.old.map(x => x.year), [Y - 12, Y - 8, Y - 4]); assert.deepEqual(r.proj[z], { mid: 2, lo: 1.5, hi: 4 }); near(r.old[0].low, -0.4); assert.equal(r.cur.v[z], null); assert.equal(r.proj[r.off.indexOf(0)].mid, 1);
 });
