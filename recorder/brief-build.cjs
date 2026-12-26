@@ -1,7 +1,7 @@
 /* Crypto ETF Daily Brief builder (weekdays 07:00 WIB, run by a Claude Routine).
    Numbers are never written by hand: prices, 7d/30d change, 50-day range and EMA5/25/99 come
    from OKX daily candles here. Claude only supplies the narrative (bias, summary, events,
-   reminders, S/R zones, scenarios, actions, risk, sources) in a narrative JSON file.
+   S/R zones, scenarios, actions, risk, sources) in a narrative JSON file.
 
    1) node recorder/brief-build.cjs draft [draft.json]
         -> computed numbers + swing highs/lows + ETF flows + yesterday's brief, as research input
@@ -11,7 +11,6 @@
    Narrative JSON shape (all text Bahasa Indonesia):
    { bias:{score:-100..100,label,note}, summary:[{tone,title,text}] (3),
      events:[{day:"YYYY-MM-DD",short,icon,date,time,scope,tone,title,detail,up,down}], eventsNote,
-     reminders:[{title,when,alert,note,siri}],
      btc:{ zones:[{side:"up"|"down",lo,hi,label,basis}], emaStatus:{EMA5,EMA25,EMA99}, emaNote,
            main:{title,tone,path:[6 numbers 0..1.2],items:[]}, alt:{...}, fib:[{name,lv,role,fn}] },
      tokens:{ ETH:{bucket,sup,res}, ... }, actions:[{bucket,sym,action,tone,long,trim?,inval}],
