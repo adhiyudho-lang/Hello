@@ -425,14 +425,14 @@ document.addEventListener("click", e => {
 });
 
 /* ============ navigation ============ */
-const VIEWS = { home: "", event: "event", brief: "etf", tech: "teknikal", cycle: "siklus", fund: "fundamental", whale: "whale" };
+const VIEWS = { home: "", event: "event", brief: "etf", tech: "teknikal", cycle: "siklus", fund: "fundamental", alts: "alts", whale: "whale" };
 function showView(v) {
   VIEW = v;
   for (const k in VIEWS) $("v-" + k).hidden = k !== v;
   for (const b of document.querySelectorAll(".nb")) { if (b.dataset.view === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); }
   try { history.replaceState(null, "", VIEWS[v] ? "#" + VIEWS[v] : location.pathname); } catch {}
   window.scrollTo(0, 0);
-  ({ home: () => HOME.open(), event: () => openBrief(), brief: () => openBrief(), tech: () => openBrief(), cycle: () => CYCLE.open(), fund: () => FUND.open(), whale: () => HLW.open() })[v]();
+  ({ home: () => HOME.open(), event: () => openBrief(), brief: () => openBrief(), tech: () => openBrief(), cycle: () => CYCLE.open(), fund: () => FUND.open(), alts: () => ALTS.open(), whale: () => HLW.open() })[v]();
 }
 document.querySelectorAll(".nb").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 

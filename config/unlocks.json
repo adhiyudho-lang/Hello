@@ -1,0 +1,17 @@
+{
+  "_doc": "Jadwal unlock 12 bulan untuk tab Alts Monitor. slug = jadwal otomatis dari DefiLlama. manual = angka yang ditinjau dari sumber lain. Bulan tanpa angka resmi ditandai, tidak diisi tebakan.",
+  "asOf": "2026-12-26",
+  "coins": {
+    "ONDO": { "slug": "ondo-finance", "kind": "cliff", "note": "Unlock tahunan besar, 17–18 Januari. Pelacak berbeda soal jumlah: 1,71 miliar (DefiLlama, Vylos) sampai 1,94 miliar (Tokenomist, Coinglass).", "src": "https://tokenomist.ai/ondo-finance" },
+    "WLD": { "slug": "worldcoin", "kind": "linear", "note": "Terbuka tiap hari ±2,9 juta WLD, tanpa lonjakan. Laju sudah turun 43% sejak 24 Juli 2026.", "src": "https://www.theblock.co/news/business/2026-04-10-world-decreasing-wld-token-unlock-rate-by-over-40-starting-in-july-397069" },
+    "SUI": { "kind": "cliff", "monthly": { "day": 1, "tokens": 12840000 }, "confirmedUntil": "2027-01-01", "note": "Tiap tanggal 1. Januari ±12,8 juta SUI (Tokenomist); bulan berikutnya perkiraan dengan jumlah yang sama. Pelacak lain menulis 10,8–21 juta.", "src": "https://tokenomist.ai/sui" },
+    "HYPE": { "kind": "cliff", "monthly": { "day": 6, "tokens": null }, "dates": { "2027-01-06": 226376 }, "note": "Distribusi tim tiap tanggal 6. Jumlahnya baru diumumkan menjelang tanggalnya: 226.376 HYPE untuk Januari 2027.", "src": "https://www.kucoin.com/news/flash/hyperliquid-labs-to-unstake-226-000-hype-tokens-worth-15-7m-for-team-distribution" },
+    "TAO": { "slug": "bittensor", "kind": "emission", "note": "Bukan unlock, tetapi koin baru dari mining: ±3.600 TAO per hari sampai halving berikutnya.", "src": "https://defillama.com/unlocks/bittensor" },
+    "SOL": { "slug": "solana", "kind": "emission", "note": "Bukan unlock, tetapi koin baru dari reward staking (perkiraan DefiLlama, sebelum dikurangi burn).", "src": "https://defillama.com/unlocks/solana" },
+    "LINK": { "kind": "unscheduled", "note": "Tidak ada jadwal resmi. Dalam 12 bulan terakhir 70 juta LINK dilepas dalam 4 kali (Apr, Jun, Okt, Des 2026). ±222 juta belum beredar.", "src": "https://defillama.com/unlocks/chainlink" },
+    "NEAR": { "kind": "none", "note": "Alokasi awal sudah terbuka semua. Tersisa inflasi staking: ±21 juta NEAR dalam 12 bulan terakhir.", "src": "https://defillama.com/unlocks/near-protocol" },
+    "ETH": { "kind": "none", "note": "Tidak ada unlock. Penerbitan staking bersih ±1,1 juta ETH dalam 12 bulan terakhir.", "src": "https://defillama.com/unlocks/ethereum" },
+    "INJ": { "kind": "none", "note": "Alokasi awal sudah terbuka semua sejak 2024.", "src": "https://defillama.com/unlocks/injective-orderbook" },
+    "PENDLE": { "kind": "none", "note": "Alokasi tim & investor sudah terbuka semua. Tersisa insentif ±12 juta PENDLE dalam 12 bulan terakhir.", "src": "https://defillama.com/unlocks/pendle" }
+  }
+}

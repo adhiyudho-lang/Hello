@@ -76,3 +76,24 @@ test("fundFlags: large unlock inside 90 days rejects even a high score, and clea
   assert.ok(f[0].reject && /39%/.test(f[0].text)); assert.equal(M.fundVerdict(r, f), "TOLAK");
   assert.equal(M.fundVerdict(r, M.fundFlags(r, Date.UTC(2027, 1, 1))), "KANDIDAT KUAT");
 });
+const path_ = pts => { const out = []; let i = 0; for (let k = 1; k < pts.length; k++) for (let j = 0; j < 20; j++) { const v = pts[k - 1] + (pts[k] - pts[k - 1]) * j / 20; out.push({ t: DAY - 1000 * D + i++ * D, o: v, h: v, l: v, c: v }); } const v = pts[pts.length - 1]; out.push({ t: DAY - 1000 * D + i * D, o: v, h: v, l: v, c: v }); return out; };
+test("elliott: finds A, B, C from the largest rebound before the lowest low", () => {
+  const w = M.elliott(path_([50, 126, 80, 97, 58, 87, 41, 50]));
+  assert.equal(w.state, "C"); near(w.peak.px, 126); near(w.a.px, 58); near(w.b.px, 87); near(w.c.px, 41);
+  assert.equal(M.waveNow(w, 50, 68), "C-maybe"); assert.equal(M.waveNow(w, 40, 68), "C-run"); assert.equal(M.waveNow(w, 70, 68), "C-done");
+});
+test("elliott: still A without a rebound, B during one, none near the peak", () => {
+  assert.equal(M.elliott(path_([50, 126, 80, 85])).state, "A"); assert.equal(M.elliott(path_([50, 126, 60, 85])).state, "B"); assert.equal(M.elliott(path_([50, 126, 115])).state, "none");
+});
+const U = require("../recorder/unlocks.cjs");
+test("unlocks: one-day release stays dated, steady releases become monthly totals", () => {
+  const now = Math.floor(DAY / 1000), ser = f => { let u = 0; return { data: Array.from({ length: 366 }, (_, i) => ({ timestamp: now + i * 86400, unlocked: (u += f(i)) })) }; };
+  const cl = U.schedule({ documentedData: { data: [ser(i => i === 22 ? 1000 : 0), ser(i => i === 22 ? 500 : 0)] } }, now);
+  assert.deepEqual(cl, [{ date: "2027-01-17", tokens: 1500 }]);
+  const li = U.schedule({ documentedData: { data: [ser(() => 10)] } }, now); assert.ok(li.every(e => e.month)); near(li.reduce((s, e) => s + e.tokens, 0), 3640);
+});
+test("unlocks: unpublished amounts stay null, repeated amounts are marked as estimates", () => {
+  const now = Math.floor(DAY / 1000), h = U.manual({ monthly: { day: 6, tokens: null }, dates: { "2027-01-06": 226376 } }, now);
+  assert.equal(h.length, 12); assert.equal(h[0].tokens, 226376); assert.equal(h[1].tokens, null); assert.equal(h[1].est, false);
+  const s = U.manual({ monthly: { day: 1, tokens: 5 }, confirmedUntil: "2027-01-01" }, now); assert.equal(s[0].est, false); assert.equal(s[1].est, true);
+});

@@ -39,6 +39,7 @@ async function build() {
       const cs = await btcDaily(); if (cs.length < 1000) throw new Error("candle kurang");
       const top = cs.reduce((a, c) => (c.h > a.h ? c : a));
       S.btc = { at: Date.now(), from: cs[0].t, days: cs.length, ath: top.h, athAt: top.t, history: M.phaseHistory(cs) };
+      S.tech = M.emaSet(cs); S.wave = M.elliott(cs);
       S.regime = M.regime(cs, Date.now()) || S.regime;
     })
   ]);

@@ -28,7 +28,7 @@ jobs:
       - name: Siapkan file situs
         run: |
           mkdir -p _site
-          cp index.html engine.js market.js hl.js app.js home.js brief.js cycle.js fund.js whale.js .nojekyll _site/
+          cp index.html engine.js market.js hl.js app.js home.js brief.js cycle.js fund.js alts.js whale.js .nojekyll _site/
           cp -r data config _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

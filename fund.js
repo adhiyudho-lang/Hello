@@ -7,7 +7,7 @@ const FUND = (() => {
   const { short, d1 } = HOME;
   const sp = v => (v == null || !isFinite(v) ? "--" : `<span class="${v >= 0 ? "up" : "down"}">${v > 0 ? "+" : v < 0 ? "−" : ""}${d1(Math.abs(v * 100), 0)}%</span>`);
   const VC = { "KANDIDAT KUAT": "buy", PANTAU: "neu", LEWATI: "dim", TOLAK: "sell" };
-  const SORT = { score: ["Skor", r => r.tot], ps: ["Valuasi", r => (r.ps ? -r.ps : -1e12)], mcap: ["Market cap kecil", r => -(r.live ? r.live.mcap : 1e15)], d30: ["Harga 30 hari", r => (r.live ? r.live.d30 : -9)] };
+  const SORT = { score: ["Skor", r => r.tot], ps: ["Valuasi", r => (r.ps ? -r.ps : -1e12)], mcap: ["Market cap kecil", r => -(r.live ? r.live.mcap : 1e15)] };
   if (!SORT[S.sort]) S.sort = "score";
   async function load() {
     if (S.F && Date.now() - S.at < 10 * 60e3) return;
@@ -24,17 +24,16 @@ const FUND = (() => {
   }
   const ratio = v => (v == null ? "N/A" : v >= 1000 ? "> 1.000×" : d1(v, 0) + "×");
   function card(r) {
-    const l = r.live || {}, t = l.tvl, open = S.open.has(r.sym), u = r.c.unlock, ch = (a, b) => (a != null && b ? a / b - 1 : null);
+    const l = r.live || {}, open = S.open.has(r.sym), u = r.c.unlock;
     const kv = (k, v, s) => `<div><small>${k}</small><span>${v}</span>${s ? `<em>${s}</em>` : ""}</div>`;
     return `<article class="bf-card fd${r.verdict === "TOLAK" ? " rej" : ""}">
       <div class="fd-h">${logo(r.sym, "lg")}<div style="flex:1;min-width:0"><b>${esc(r.sym)}</b> <small>${esc(r.c.name || "")}</small><div><span class="chip ${VC[r.verdict]}">${r.verdict}</span></div></div><div class="fd-s"><b>${d1(r.tot, 2)}</b><small>dari 10</small></div></div>
       ${r.flags.length ? `<ul class="fd-f">${r.flags.map(f => `<li class="${f.reject ? "rej" : ""}">${f.reject ? "⛔" : "⚠"} ${esc(f.text)}</li>`).join("")}</ul>` : `<div class="foot">Tidak ada tanda bahaya dari data yang tersedia.</div>`}
-      <div class="fd-kv">${kv("Market cap", l.mcap ? short(l.mcap) : "--", l.d30 == null ? "" : `harga 30h ${sp(l.d30)}`)}${kv("Pendapatan 30h", l.rev30 == null ? "N/A" : short(l.rev30), l.rev30 != null && l.revPrev ? `vs bulan lalu ${sp(ch(l.rev30, l.revPrev))}` : "")}${kv("Mcap / pendapatan", ratio(r.ps), "setahun, makin kecil makin murah")}${kv("TVL", t && t.now ? short(t.now) : "N/A", t && t.d90 ? `90h ${sp(ch(t.now, t.d90))}` : "")}</div>
+      <div class="fd-kv">${kv("Market cap", l.mcap ? short(l.mcap) : "--")}${kv("Mcap / pendapatan", ratio(r.ps), "setahun, makin kecil makin murah")}${kv("Supply beredar", l.fdv && l.mcap ? d1(l.mcap / l.fdv * 100, 0) + "%" : "--", "dari nilai penuh (FDV)")}${kv("Dari puncak harga", sp(l.ath))}</div>
       <button type="button" class="copyb" data-fdopen="${esc(r.sym)}" aria-expanded="${open}">${open ? "Tutup rincian" : "Rincian skor"}</button>
       ${open ? `<div class="fbars">${r.criteria.map(k => { const v = r.s[k.key] || 0; return `<div><span>${esc(k.name)} · ${k.w}%${k.key === "mcap" ? " (live)" : ""}</span><i><b style="width:${v * 10}%;background:${v >= 7 ? "var(--buy)" : v >= 5 ? "var(--warn)" : "var(--sell)"}"></b></i><em>${v}</em></div>`; }).join("")}</div>
         <p>${esc(r.c.note)}</p>${u ? `<div class="foot">Unlock: ${esc(u.note)}</div>` : ""}
-        <div class="fd-kv">${kv("Supply beredar", l.fdv && l.mcap ? d1(l.mcap / l.fdv * 100, 0) + "%" : "--", "dari nilai penuh (FDV)")}${kv("Dari puncak harga", sp(l.ath))}${kv("Volume 24 jam", l.vol ? short(l.vol) : "--")}${kv("TVL setahun", t && t.y1 ? sp(ch(t.now, t.y1)) : "N/A")}</div>
-        <div class="acts"><button type="button" class="pri" data-heat="BS|${esc(r.sym)}">Buka chart</button></div>` : ""}
+        <div class="acts"><button type="button" class="pri" data-heat="BS|${esc(r.sym)}">Buka chart</button><button type="button" data-go="alts">Harga, TVL &amp; unlock ›</button></div>` : ""}
     </article>`;
   }
   function render() {

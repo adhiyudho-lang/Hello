@@ -6,7 +6,7 @@
 const HOME = (() => {
   const born = Date.now(), N = 30, WINS = [30, 90, 180];
   const S = { coins: [], vol: new Map(), day: new Map(), btc: null, at: 0, busy: false, drawAt: 0, prog: 0,
-    win: store.get("awt.volWin", 90), big: store.get("awt.heatBig", true), sort: { k: "vol", dir: -1 }, sel: null, all: false };
+    win: store.get("awt.volWin", 90), big: store.get("awt.heatBig", true), sort: { k: "vol", dir: -1 }, sel: null, all: false, maUp: true };
   if (!WINS.includes(S.win)) S.win = 90;
   const short = v => { const a = Math.abs(v), f = (x, u) => "$" + (x >= 100 ? x.toFixed(0) : x.toFixed(1)).replace(".", ",") + " " + u; return a >= 1e9 ? f(v / 1e9, "mlr") : a >= 1e6 ? f(v / 1e6, "jt") : f(v / 1e3, "rb"); };
   const p0 = v => v >= 10 ? "×" + Math.round(v + 1) : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(0) + "%";
@@ -57,6 +57,10 @@ const HOME = (() => {
     return n >= 10 ? { up, n, share: up / n } : null;
   }
 
+  // distance of the price from the 200-day average; falls back to the last close if the scale differs (1000PEPE vs PEPE)
+  function maDist(d, p) { if (!d || d.length < 200) return null; const m = MARKET.mean(d.slice(-200).map(c => c.c)), c = d[d.length - 1].c; return (p > c * 0.2 && p < c * 5 ? p : c) / m - 1; }
+  const maOf = x => maDist(S.day.get(x.coin), x.r.p);
+
   /* ---------- heatmap ---------- */
   function draw() {
     if (VIEW !== "home" || !S.coins.length) return;
@@ -70,13 +74,23 @@ const HOME = (() => {
     if (ready && miss) $("heatNote").innerHTML += ` ${miss} coin tidak tampil karena data volumenya tidak ada.`;
     box.style.height = H + "px";
     box.innerHTML = MARKET.treemap(items, W, H).map(b => {
-      const { it: x, r, v } = b, ch = r.p / r.o - 1, a = clamp(Math.abs(ch) / 0.08, 0.2, 0.85), w = b.w - 3, h = b.h - 3;
-      const lv = w >= 165 && h >= 118 ? 4 : w >= 84 && h >= (w < 118 ? 106 : 90) ? 3 : w >= 56 && h >= 50 ? 2 : w >= 30 && h >= 20 ? 1 : 0, vc = v && v.chg != null ? v.chg : null;
-      const lab = `${x.coin} ${px(r.p)}, 24 jam ${pct(ch)}${v ? `, volume ${short(v.vol)}${vc == null ? "" : ` (${p0(vc)})`}` : ""}`;
+      const { it: x, r, v } = b, ma = maDist(S.day.get(x.coin), r.p), ch = r.p / r.o - 1, a = clamp(Math.abs(ch) / 0.08, 0.2, 0.85), w = b.w - 3, h = b.h - 3;
+      const lv = w >= 165 && h >= 136 ? 4 : w >= 92 && h >= (w < 124 ? 118 : 104) ? 3 : w >= 56 && h >= 50 ? 2 : w >= 30 && h >= 20 ? 1 : 0, vc = v && v.chg != null ? v.chg : null;
+      const lab = `${x.coin} price ${px(r.p)}, price 24 jam ${pct(ch)}${v ? `, volume ${short(v.vol)}${vc == null ? "" : ` (${p0(vc)})`}` : ""}${ma == null ? "" : `, ${p0(ma)} dari MA200`}`;
       return `<button class="tm tm${lv}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;background:linear-gradient(160deg, rgba(${ch >= 0 ? "22,199,132" : "234,57,67"},${a.toFixed(2)}), rgba(12,21,38,.55))" data-heat="${x.mk}|${esc(x.coin)}" title="${esc(lab)}" aria-label="${esc(lab)}">
-        ${lv ? `<span class="t">${lv >= 3 ? logo(x.coin, "sm") : ""}${esc(x.coin)}</span>` : ""}${lv >= 2 ? `<span class="c">${pct(ch, lv >= 3 ? 2 : 1)}</span>` : ""}${lv >= 3 ? `<span class="p">${px(r.p)}</span>` : ""}
-        ${lv >= 3 && v ? `<span class="v">${lv === 4 ? "Vol " : ""}${short(v.vol)}${vc == null ? "" : `${w < 118 ? "<br>" : " "}<b>${vc >= 0 ? "▲" : "▼"}${p0(vc).replace(/[+−]/, "")}</b>`}</span>` : ""}${lv === 2 && v && h >= 66 && w >= 62 ? `<span class="v">${short(v.vol)}</span>` : ""}</button>`;
+        ${lv && ma > 0 ? `<i class="up200" aria-hidden="true"></i>` : ""}${lv ? `<span class="t">${lv >= 3 ? logo(x.coin, "sm") : ""}${esc(x.coin)}</span>` : ""}${lv >= 3 ? `<span class="p"><small>Price</small> ${px(r.p)}</span>` : ""}${lv >= 2 ? `<span class="c"><small>${lv >= 3 || w >= 88 ? "Price" : "P"}</small> ${pct(ch, lv >= 3 ? 2 : 1)}</span>` : ""}
+        ${lv >= 3 && v ? `<span class="v"><small>Vol</small> ${short(v.vol)}${vc == null ? "" : `${w < 124 ? "<br>" : " "}<b>${vc >= 0 ? "▲" : "▼"}${p0(vc).replace(/[+−]/, "")}</b>`}</span>` : ""}${lv === 2 && v && h >= 66 && w >= 84 ? `<span class="v"><small>Vol</small> ${short(v.vol)}</span>` : ""}${lv >= 3 && ma != null ? `<span class="v"><small>MA200</small> <b>${p0(ma)}</b></span>` : ""}</button>`;
     }).join("");
+    drawMa(live);
+  }
+  function drawMa(live) {
+    const xs = S.coins.map(x => ({ x, d: maOf(live.get(x.coin) || x) })).filter(a => a.d != null), up = xs.filter(a => a.d > 0).sort((a, b) => b.d - a.d), dn = xs.filter(a => a.d <= 0).sort((a, b) => b.d - a.d), list = S.maUp ? up : dn;
+    if (!xs.length) { $("maBox").innerHTML = `<div class="empty">Menghitung posisi terhadap MA200…</div>`; return; }
+    const mx = Math.max(...list.map(a => Math.abs(a.d)), 0.01);
+    $("maBox").innerHTML = `<div class="sec-h" style="margin:0 0 8px"><h2>Di atas MA200 harian</h2><small>${up.length} dari ${xs.length} coin teramai (${d1(up.length / xs.length * 100, 0)}%)</small></div>
+      <div class="seg" role="group" aria-label="Posisi terhadap MA200"><button type="button" data-ma="1" aria-pressed="${S.maUp}">Di atas (${up.length})</button><button type="button" data-ma="0" aria-pressed="${!S.maUp}">Di bawah (${dn.length})</button></div>
+      <div class="mal">${list.map(a => `<button type="button" data-heat="${a.x.mk}|${esc(a.x.coin)}">${logo(a.x.coin, "sm")}<b>${esc(a.x.coin)}</b><i><u style="width:${(Math.abs(a.d) / mx * 100).toFixed(1)}%;background:var(--${a.d > 0 ? "buy" : "sell"})"></u></i><span class="num ${tone(a.d)}">${p0(a.d)}</span></button>`).join("") || `<div class="empty">Tidak ada.</div>`}</div>
+      <div class="foot">MA200 = rata-rata harga penutupan 200 hari. Di atasnya berarti tren jangka panjang naik.${xs.length < S.coins.length ? ` ${S.coins.length - xs.length} coin belum punya riwayat 200 hari.` : ""}</div>`;
   }
 
   /* ---------- volatility & correlation ---------- */
@@ -145,15 +159,16 @@ const HOME = (() => {
 
   /* ---------- chart sheet header ---------- */
   function statsHTML(coin) {
-    const v = S.vol.get(coin), s = statsOf(coin), c = (k, x) => `<div><small>${k}</small><span>${x}</span></div>`;
+    const v = S.vol.get(coin), s = statsOf(coin), r = bestRec(coin), ma = r ? maDist(S.day.get(coin), r.r.p) : null, c = (k, x) => `<div><small>${k}</small><span>${x}</span></div>`;
     if (!v && !s) return "";
-    return (v ? c(v.mode === "closed" ? "Volume hari lalu" : "Volume sejak 07.00", short(v.vol)) + c("Perubahan volume", v.chg == null ? "--" : `<span class="${tone(v.chg)}" style="display:inline">${p0(v.chg)}</span>`) : "") + (s ? c(`Gerak harian ${S.win}h`, d1(s.range * 100) + "%") + (coin === "BTC" ? "" : c("Korelasi · beta BTC", `${d1(s.corr, 2)} · ${d1(s.beta, 2)}`)) : "");
+    return (v ? c(v.mode === "closed" ? "Volume hari lalu" : "Volume sejak 07.00", short(v.vol)) + c("Perubahan volume", v.chg == null ? "--" : `<span class="${tone(v.chg)}" style="display:inline">${p0(v.chg)}</span>`) : "") + (ma == null ? "" : c("Jarak dari MA200", `<span class="${tone(ma)}" style="display:inline">${p0(ma)}</span>`)) + (s ? c(`Gerak harian ${S.win}h`, d1(s.range * 100) + "%") + (coin === "BTC" ? "" : c("Korelasi · beta BTC", `${d1(s.corr, 2)} · ${d1(s.beta, 2)}`)) : "");
   }
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
-    const b = e.target.closest("[data-rwin],[data-rsort],[data-rall],[data-rsel],[data-hbig]"); if (!b || e.target.closest("[data-heat]")) return;
+    const b = e.target.closest("[data-rwin],[data-rsort],[data-rall],[data-rsel],[data-hbig],[data-ma]"); if (!b || e.target.closest("[data-heat]")) return;
     if (b.dataset.hbig) { S.big = b.dataset.hbig === "1"; store.set("awt.heatBig", S.big); syncBig(); return draw(); }
+    if (b.dataset.ma) { S.maUp = b.dataset.ma === "1"; return draw(); }
     if (b.dataset.rwin) { S.win = +b.dataset.rwin; store.set("awt.volWin", S.win); }
     else if (b.dataset.rsort) { const k = b.dataset.rsort; S.sort = S.sort.k === k ? { k, dir: -S.sort.dir } : { k, dir: -1 }; }
     else if (b.dataset.rall !== undefined) S.all = !S.all;
@@ -164,8 +179,8 @@ const HOME = (() => {
   let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { draw(); drawRisk(); }, 200); });
   syncBig();
   return {
-    open() { draw(); drawRisk(); load(); },
+    open() { draw(); drawRisk(); load(); homeBias(); },
     tick() { if (!S.at || Date.now() - S.drawAt > 5000) load(); if (Date.now() - S.drawAt > 5000) draw(); },
-    load, statsHTML, breadth, short, d1, ready: () => S.at > 0
+    load, daily, maDist, statsHTML, breadth, short, d1, ready: () => S.at > 0
   };
 })();

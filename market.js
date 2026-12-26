@@ -79,6 +79,31 @@ function regime(d1, now) {
   const state = p > e50[i] && p > e200[i] && up ? "BULLISH" : p < e50[i] && p < e200[i] ? "BEARISH" : "NEUTRAL";
   return { state, price: p, ema50: e50[i], ema200: e200[i], up, dist200: p / e200[i] - 1 };
 }
+// EMA20/50/200 of the last closed day; dir compares with 5 days earlier (0.2% dead zone)
+function emaSet(cs) {
+  const cl = cs.map(c => c.c), i = cl.length - 1;
+  return { at: cs[i].t, close: cl[i], ema: [20, 50, 200].map(n => { const e = ema(cl, n), r = e[i] / e[i - 5] - 1; return { n, v: +e[i].toPrecision(8), dir: r > 0.002 ? "up" : r < -0.002 ? "down" : "flat" }; }) };
+}
+// Large A-B-C count since the all-time high, by fixed rules: C = lowest low since the peak, A and B = the low and
+// high of the biggest rebound (>= 25%) before that low. No such rebound yet: the market is still in A, or in B.
+function elliott(cs) {
+  let p = 0; cs.forEach((c, i) => { if (c.h >= cs[p].h) p = i; });
+  const s = cs.slice(p), pt = (c, k) => ({ t: c.t, px: c[k] }), last = s[s.length - 1];
+  if (s.length < 3) return { peak: pt(s[0], "h"), state: "none" };
+  let g = 1; for (let i = 1; i < s.length; i++) if (s[i].l < s[g].l) g = i;
+  if (1 - s[g].l / s[0].h < 0.2) return { peak: pt(s[0], "h"), low: pt(s[g], "l"), state: "none" };
+  let lo = 1, best = null;
+  for (let i = 2; i < g; i++) { const r = s[i].h / s[lo].l - 1; if (r >= 0.25 && (!best || r > best.r)) best = { r, a: lo, b: i }; if (s[i].l < s[lo].l) lo = i; }
+  const out = { peak: pt(s[0], "h"), at: last.t };
+  if (!best) { out.a = pt(s[g], "l"); let h = g; for (let i = g + 1; i < s.length; i++) if (s[i].h > s[h].h || h === g) h = i; if (h > g && s[h].h / s[g].l - 1 >= 0.25) { out.b = pt(s[h], "h"); out.state = "B"; } else out.state = "A"; return out; }
+  return Object.assign(out, { a: pt(s[best.a], "l"), b: pt(s[best.b], "h"), c: pt(s[g], "l"), state: "C" });
+}
+// where the live price stands inside that count
+function waveNow(w, price, ema200) {
+  if (!w || w.state !== "C") return w ? w.state : null;
+  if (price < w.c.px) return "C-run";
+  return price > w.c.px + 0.382 * (w.b.px - w.c.px) && price > ema200 ? "C-done" : "C-maybe";
+}
 const PHASES = {
   bull: { name: "Bull", tone: "up", short: "Tren naik, dekat puncak" },
   recover: { name: "Pemulihan", tone: "up", short: "Tren naik, masih jauh dari puncak" },
@@ -143,7 +168,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

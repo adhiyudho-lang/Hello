@@ -1,5 +1,5 @@
 /* Crypto ETF Daily Brief builder (weekdays 07:00 WIB, run by a Claude Routine).
-   Numbers are never written by hand: prices, 7d/30d change, 50-day range and EMA5/25/99 come
+   Numbers are never written by hand: prices, 7d/30d change, 50-day range and EMA20/50/200 (BTC) come
    from OKX daily candles here. Claude only supplies the narrative (bias, summary, events,
    S/R zones, scenarios, actions, risk, sources) in a narrative JSON file.
 
@@ -11,14 +11,16 @@
    Narrative JSON shape (all text Bahasa Indonesia):
    { bias:{score:-100..100,label,note}, summary:[{tone,title,text}] (3),
      events:[{day:"YYYY-MM-DD",short,icon,date,time,scope,tone,title,detail,up,down}], eventsNote,
-     btc:{ zones:[{side:"up"|"down",lo,hi,label,basis}], emaStatus:{EMA5,EMA25,EMA99}, emaNote,
+     btc:{ zones:[{side:"up"|"down",lo,hi,label,basis}], emaStatus:{EMA20,EMA50,EMA200}, emaNote,
            main:{title,tone,path:[6 numbers 0..1.2],items:[]}, alt:{...}, fib:[{name,lv,role,fn}] },
+     // EMA & Elliott untuk BTC: pakai nama EMA20/EMA50/EMA200 dan hitungan A-B-C dari draft (btc.elliott)
      tokens:{ ETH:{bucket,sup,res}, ... }, actions:[{bucket,sym,action,tone,long,trim?,inval}],
      risk:[strings], sources:[[title,url], ...] }
    tone is one of up / down / flat / swing. */
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const M = require("../market.js");
 
 const ROOT = path.join(__dirname, "..");
 const PREV = path.join(ROOT, "data", "brief.json");
@@ -39,9 +41,9 @@ async function getJSON(url) {
 // closed UTC daily candles (07:00 WIB = 00:00 UTC, so the last one closed this morning)
 async function daily(sym) {
   const now = Date.now(), tries = [
-    () => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT&bar=1Dutc&limit=200`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] })).reverse()),
-    () => getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=1d&limit=200`).then(k => k.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] }))),
-    () => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT-SWAP&bar=1Dutc&limit=200`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] })).reverse())
+    () => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT&bar=1Dutc&limit=300`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] })).reverse()),
+    () => getJSON(`https://data-api.binance.vision/api/v3/klines?symbol=${sym}USDT&interval=1d&limit=1000`).then(k => k.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] }))),
+    () => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${sym}-USDT-SWAP&bar=1Dutc&limit=300`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4] })).reverse())
   ];
   for (const f of tries) { try { const cs = (await f()).filter(c => c.t + D <= now); if (cs.length >= 60) return cs; } catch {} }
   throw new Error("no daily candles for " + sym);
@@ -72,6 +74,12 @@ const BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "
 async function compute(tokens) {
   const btcC = await daily("BTC"), btc = stats(btcC), tk = {};
   for (const s of tokens) { try { tk[s] = stats(await daily(s)); } catch (e) { tk[s] = { error: e.message }; } }
+  // BTC uses the same EMAs as the dashboard (full history from data/market.json); tokens keep the short EMAs
+  let mk = {}; try { mk = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "market.json"), "utf8")); } catch {}
+  const T = M.emaSet(btcC); if (mk.tech && mk.tech.at === T.at) T.ema = mk.tech.ema;
+  for (const k of ["ema5", "ema25", "ema99", "slope5", "slope25", "slope99"]) delete btc[k];
+  for (const e of T.ema) { btc["ema" + e.n] = e.v; btc["slope" + e.n] = e.dir; }
+  btc.elliott = mk.wave || M.elliott(btcC);
   let etf = null;
   try {
     const e = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "etf.json"), "utf8"));
@@ -132,7 +140,7 @@ async function build(narrFile, out = PREV) {
     bias: N.bias, coins: prev.coins || {}, summary: N.summary, events: N.events, eventsNote: N.eventsNote || "",
     btc: {
       price: b.p, d7: b.d7, d30: b.d30, hi50: b.hi50, lo50: b.lo50, range: [Math.floor(lo * 0.98 / 500) * 500, Math.ceil(hi * 1.02 / 500) * 500],
-      zones: z, ema: [emaRow("EMA5", b.ema5, b.slope5), emaRow("EMA25", b.ema25, b.slope25), emaRow("EMA99", b.ema99, b.slope99)],
+      zones: z, ema: [20, 50, 200].map(n => emaRow("EMA" + n, b["ema" + n], b["slope" + n])),
       emaNote: N.btc.emaNote || "EMA dari candle harian OKX BTC-USDT.", main: N.btc.main, alt: N.btc.alt, fib: N.btc.fib
     },
     tokens, actions: N.actions, risk: N.risk, sources: N.sources, syncedAt: new Date().toISOString()

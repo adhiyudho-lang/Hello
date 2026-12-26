@@ -245,5 +245,22 @@
    "Pendle: pendapatan turun, buyback",
    "https://www.livebitcoinnews.com/pendle-drops-85-as-revenue-slumps-buyback-shift-signals-turnaround"
   ]
- ]
+ ],
+ "monitor": {
+  "SUI": {
+   "name": "Sui",
+   "src": {
+    "gecko": "sui",
+    "fees": "sui",
+    "chain": "Sui"
+   }
+  },
+  "WLD": {
+   "name": "Worldcoin",
+   "src": {
+    "gecko": "worldcoin-wld",
+    "chain": "World Chain"
+   }
+  }
+ }
 }

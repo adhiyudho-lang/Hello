@@ -98,7 +98,7 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .disclaimer { font-size: 11.5px; color: var(--faint); text-align: center; margin: 4px 0 0; }
 
 /* ---------- bottom nav / rail ---------- */
-.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: rgba(8,14,28,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); background: rgba(8,14,28,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
 .nb { position: relative; height: var(--nav-h); background: none; border: 0; color: var(--faint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 0 1px; }
 .nb svg { width: 22px; height: 22px; }
 .nb[aria-current="page"] { color: var(--glow); }
@@ -113,7 +113,7 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 }
 
 /* ---------- home ---------- */
-.home-top { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.home-top { align-items: start; display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 860px) { .home-top { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); } }
 .hero { position: relative; overflow: hidden; }
 .hero::after { content: ""; position: absolute; inset: auto -40px -60px auto; width: 220px; height: 220px; background: radial-gradient(circle, rgba(34,211,238,.18), transparent 65%); pointer-events: none; }
@@ -425,6 +425,40 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
   .cbar { display: none; } .risk th, .risk td { padding: 8px 3px; } .risk th { font-size: 10px; letter-spacing: 0; } .risk th button { white-space: normal; text-align: right; }
   .tblw .hist th, .tblw .hist td { padding: 7px 3px; font-size: 11px; } .tblw .hist th { font-size: 9.5px; letter-spacing: 0; }
 }
+
+.tm small { font-size: .78em; font-family: var(--font-sans); font-weight: 500; opacity: .85; }
+.tm .up200 { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: #4ef0b0; box-shadow: 0 0 0 2px rgba(6,11,22,.6); }
+.mal { display: grid; gap: 2px 18px; margin: 10px 0; } @media (min-width: 700px) { .mal { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.mal button { background: none; border: 0; padding: 7px 0; display: grid; grid-template-columns: 22px 74px minmax(0, 1fr) 54px; gap: 8px; align-items: center; text-align: left; color: var(--fg); font: inherit; font-size: 13px; }
+.mal b { overflow: hidden; text-overflow: ellipsis; } .mal i { height: 7px; border-radius: 4px; background: var(--line); overflow: hidden; } .mal u { display: block; height: 100%; } .mal span { text-align: right; }
+#homeBias p { margin: 8px 0 0; font-size: 12.5px; line-height: 1.45; color: #c3cfe2; } #homeBias .bias { margin-top: 6px; }
+/* event timeline */
+.tl { display: flex; overflow-x: auto; padding: 4px 2px 10px; -webkit-overflow-scrolling: touch; }
+.tl-n { flex: none; width: 76px; background: none; border: 1px solid transparent; border-radius: 14px; padding: 9px 4px; display: grid; justify-items: center; gap: 3px; color: var(--fg); font: inherit; font-size: 12px; }
+.tl-n i { font-style: normal; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; border: 2px solid var(--muted); background: var(--panel); margin: 3px 0; font-size: 14px; }
+.tl-n.t-up i { border-color: var(--buy); color: var(--buy); } .tl-n.t-down i { border-color: var(--sell); color: var(--sell); } .tl-n.t-swing i { border-color: var(--warn); color: var(--warn); }
+.tl-n .d, .tl-n small { color: var(--muted); font-size: 11px; } .tl-n .s { font-weight: 600; } .tl-n.past { opacity: .5; }
+.tl-n[aria-pressed="true"] { background: var(--glow-bg); border-color: var(--glow); opacity: 1; }
+.tl-g { flex: 1 0 34px; min-width: 34px; height: 2px; background: var(--line); margin-top: 68px; position: relative; } .tl-g small { position: absolute; top: -17px; left: 0; right: 0; text-align: center; font-size: 10px; color: var(--muted); white-space: nowrap; }
+.acts button:disabled { opacity: .35; }
+/* ETF flow chart */
+.fl svg { display: block; touch-action: pan-y; } .fx { fill: var(--muted); font: 500 11px var(--font-mono); } .fx.b { fill: #c3cfe2; font: 600 11.5px var(--font-sans); }
+.fl-r { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; padding: 7px 10px; margin-bottom: 14px; background: rgba(6,11,22,.45); border: 1px solid var(--line); border-radius: 10px; }
+/* Elliott */
+.wvs { display: grid; gap: 6px; } .wv { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 1px 10px; align-items: center; border: 1px solid var(--line); border-radius: 11px; padding: 8px 11px; font-size: 13px; }
+.wv b { grid-row: span 2; font-size: 18px; color: var(--muted); } .wv em { font-style: normal; font-family: var(--font-mono); } .wv small { grid-column: 2; color: var(--muted); font-size: 11px; } .wv.on { border-color: var(--glow); background: var(--glow-bg); } .wv.on b { color: var(--glow); }
+/* Alts Monitor */
+.al th:first-child, .al td:first-child { text-align: left; } .al th:nth-child(2), .al td:nth-child(2) { text-align: right; }
+.tvlx { background: rgba(6,11,22,.45); border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; margin: 8px 0 12px; font-size: 13px; line-height: 1.5; } .tvlx p { margin: 4px 0; } .tvlx ul { margin: 6px 0 0; padding-left: 18px; }
+.ul-w { overflow-x: auto; margin: 12px 0 6px; -webkit-overflow-scrolling: touch; } .ul { min-width: 620px; }
+.ul-r { display: grid; grid-template-columns: 92px repeat(13, minmax(0, 1fr)); align-items: center; min-height: 40px; border-bottom: 1px solid var(--line); } .ul-h { min-height: 32px; font-size: 11px; color: var(--muted); } .ul-h small { display: block; font-size: 9.5px; }
+.ul-n { display: flex; align-items: center; gap: 7px; font-size: 12.5px; position: sticky; left: 0; background: #0d182b; z-index: 2; height: 100%; } .ul-c { display: grid; place-items: center; text-align: center; border-left: 1px solid rgba(27,41,69,.6); height: 100%; min-width: 0; } .ul-x { grid-column: 2 / -1; font-size: 11.5px; color: var(--muted); padding-left: 10px; }
+.ul-d { background: none; border: 0; padding: 0; width: 100%; height: 40px; display: grid; place-items: center; } .ul-d i, .dt { border-radius: 50%; display: block; background: var(--glow); } .ul-d.on i { outline: 2px solid var(--fg); outline-offset: 2px; }
+.ul-d i.hi, .legend i.dt.hi { background: var(--sell); } .ul-d i.md, .legend i.dt.md { background: var(--warn); } .ul-d i.lo, .legend i.dt.lo { background: var(--glow); } .ul-d i.q, .legend i.dt.q { background: transparent; border: 2px solid var(--muted); box-sizing: border-box; } .ul-d i.lin, .legend i.dt.lin { border-radius: 3px; opacity: .85; }
+.legend span i.dt { width: 11px; height: 11px; padding: 0; box-sizing: border-box; flex: none; border-radius: 50%; } .legend span i.dt.lin { border-radius: 3px; }
+.ul-s { display: flex; gap: 12px; background: var(--glow-bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; margin: 10px 0; font-size: 13px; } .ul-s p { margin: 5px 0; line-height: 1.45; } .ul-s .num { margin-top: 4px; }
+@media (max-width: 480px) { .nb { font-size: 9.5px; } .nb svg { width: 20px; height: 20px; } .al td.n { font-size: 11px; } .al .cn { gap: 4px; } }
+@media (min-width: 1000px) and (max-height: 720px) { .bnav { grid-auto-rows: 66px; padding-top: 60px; } .nb { height: 66px; } }
 </style>
 </head>
 <body>
@@ -458,6 +492,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
             <div class="lsbar"><i id="msLiqL" style="width:50%;background:var(--buy)"></i><i id="msLiqS" style="width:50%;background:var(--sell)"></i></div>
             <div class="src" id="srcDots"><span data-src="bf">Binance Futures</span><span data-src="bs">Binance Spot</span><span data-src="okx">OKX</span></div>
           </div>
+          <div class="ms wide" id="homeBias"><div class="k">Bias pasar</div></div>
         </div>
       </article>
     </div>
@@ -466,7 +501,8 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
     <div class="sec-h"><h2>Heatmap pasar</h2><small id="heatNote">Menunggu data harga…</small></div>
     <div class="seg" role="group" aria-label="Isi heatmap"><button type="button" data-hbig="1" aria-pressed="true">Semua coin</button><button type="button" data-hbig="0" aria-pressed="false">Tanpa BTC &amp; ETH</button></div>
     <div class="tmap" id="heat"><div class="empty">Menunggu data harga…</div></div>
-    <div class="foot" style="margin-top:-8px;color:var(--muted)">Ukuran kotak = volume (USD). Warna = perubahan harga 24 jam. ▲▼ = perubahan volume. Ketuk kotak untuk chart dan angka lengkap.</div>
+    <div class="foot" style="margin-top:-8px;color:var(--muted)"><b>Price</b> (P) = harga dan perubahannya 24 jam. <b>Vol</b> = volume, ▲▼ perubahannya; ukuran kotak mengikuti volume. <b>MA200</b> = jarak harga dari rata-rata 200 hari. Titik hijau di pojok = di atas MA200.</div>
+    <article class="panel" id="maBox"><div class="empty">Menghitung posisi terhadap MA200…</div></article>
 
     <div class="sec-h"><h2>Volatilitas &amp; korelasi BTC</h2><small>urut ranking volume · ketuk untuk rincian</small></div>
     <div id="riskBox" class="view"><article class="panel"><div class="empty">Menghitung volatilitas dan korelasi…</div></article></div>
@@ -502,6 +538,9 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
   <!-- FUNDAMENTAL -->
   <section class="view" id="v-fund" hidden><div class="view" id="fundBox"></div></section>
 
+  <!-- ALTS MONITOR -->
+  <section class="view" id="v-alts" hidden><div class="view" id="altsBox"></div></section>
+
   <!-- WHALE -->
   <section class="view" id="v-whale" hidden>
     <article class="panel glow">
@@ -521,11 +560,12 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 
 <nav class="bnav" aria-label="Menu utama">
   <button class="nb" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="nl">Beranda</span></button>
+  <button class="nb" data-view="cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span class="nl">Siklus pasar</span></button>
   <button class="nb" data-view="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg><span class="nl">Event</span></button>
   <button class="nb" data-view="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="nl">ETF analysis</span></button>
   <button class="nb" data-view="tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v4M7 16v4M17 3v5M17 15v4"/><rect x="5" y="8" width="4" height="8" rx="1"/><rect x="15" y="8" width="4" height="7" rx="1"/></svg><span class="nl">Teknikal BTC</span></button>
-  <button class="nb" data-view="cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span class="nl">Siklus pasar</span></button>
   <button class="nb" data-view="fund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7l8 4 8-4z"/><path d="m4 12 8 4 8-4M4 17l8 4 8-4"/></svg><span class="nl">Funda&shy;mental</span></button>
+  <button class="nb" data-view="alts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v16h18"/><path d="m6 15 4-5 4 3 6-8"/></svg><span class="nl">Alts monitor</span></button>
   <button class="nb" data-view="whale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2-5 8-7 13-5 1.5-2.5 3.5-3.5 6-3.5-1 1.6-1.5 3.3-1 5-2.5 6.5-11 9-18 3.5z"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><path d="M7 5c0-1.5 1-2.5 2-2.5M9 5c0-1.5 1-2.5 2-2.5"/></svg><span class="nl">Whale</span><span class="badge" id="hlBadge" hidden>0</span></button>
 </nav>
 
@@ -573,6 +613,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 <script src="brief.js"></script>
 <script src="cycle.js"></script>
 <script src="fund.js"></script>
+<script src="alts.js"></script>
 <script src="whale.js"></script>
 <script>boot();</script>
 </body>
