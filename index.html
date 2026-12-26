@@ -67,6 +67,8 @@ a { color: var(--glow); }
 .brand svg { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 0 10px rgba(34,211,238,.45)); }
 .brand b { display: block; font-size: 15.5px; letter-spacing: .01em; white-space: nowrap; }
 .brand small { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11.5px; font-family: var(--font-mono); }
+@media (max-width: 380px) { .brand b { font-size: 14px; } }
+#clock { display: flex; flex-wrap: wrap; gap: 0 8px; line-height: 1.35; } #clock span { white-space: nowrap; }
 .live { width: 7px; height: 7px; border-radius: 50%; background: var(--buy); box-shadow: 0 0 8px var(--buy); animation: pulse 2s infinite; }
 .live.off { background: var(--sell); box-shadow: 0 0 8px var(--sell); }
 @keyframes pulse { 50% { opacity: .35; } }

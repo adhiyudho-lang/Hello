@@ -440,7 +440,8 @@ document.querySelectorAll(".nb").forEach(b => b.addEventListener("click", () => 
 function boot() {
   // leftovers of the removed signal / IKUT / history features
   try { for (const k of ["awt.hist", "awt.cfg", "awt.wac", "awt.wacSeen", "awt.wacRem", "awt.ikF", "awt.flow", "awt.flowN"]) localStorage.removeItem(k); } catch {}
-  setInterval(() => { $("clock").textContent = wib(Date.now()); renderTicker(); if (VIEW === "home") { renderStats(); HOME.tick(); } }, 1000);
+  const dayF = new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", weekday: "long", day: "numeric", month: "short", year: "numeric" });
+  setInterval(() => { $("clock").innerHTML = `<span>${dayF.format(new Date())}</span> <span>${wib(Date.now())}</span>`; renderTicker(); if (VIEW === "home") { renderStats(); HOME.tick(); } }, 1000);
   showView(Object.keys(VIEWS).find(k => VIEWS[k] && "#" + VIEWS[k] === location.hash) || (location.hash === "#brief" ? "brief" : "home"));
   loadFng(); setInterval(loadFng, 30 * 60000);
   loadBtcTrend(); setInterval(loadBtcTrend, 5 * 60000);
