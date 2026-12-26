@@ -189,7 +189,8 @@ function flowChart(el, sym) {
   const move = e => pick(clamp(Math.floor((e.clientX - el.getBoundingClientRect().left - L) / bw), 0, d.length - 1));
   const svg = el.querySelector("svg"); svg.addEventListener("pointermove", move); svg.addEventListener("pointerdown", move);
 }
-let flowRz = null; window.addEventListener("resize", () => { clearTimeout(flowRz); flowRz = setTimeout(mountFlows, 200); });
+let flowRz = null, flowW = innerWidth; // phones fire resize when the address bar hides: only a new width matters
+window.addEventListener("resize", () => { if (innerWidth === flowW) return; flowW = innerWidth; clearTimeout(flowRz); flowRz = setTimeout(mountFlows, 200); });
 function etfCard(m) {
   const ph = PHASE[m.phase];
   const row = (k, f, p) => `<tr><td>${k}</td><td class="n tone-${f > 0 ? "up" : f < 0 ? "down" : "flat"}">${fUsd(f)}</td><td class="n">${tPct(p * 100)}</td></tr>`;

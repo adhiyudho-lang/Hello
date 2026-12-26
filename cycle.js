@@ -81,7 +81,7 @@ const CYCLE = (() => {
     const mv = e => pick(clamp(Math.round((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r) * mx), 0, Math.round(mx))), svg = el.querySelector("svg");
     svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
   }
-  let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawCompare, 200); });
+  let rz = null, rw = innerWidth; window.addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rz); rz = setTimeout(drawCompare, 200); });
   const word = s => (s >= 65 ? ["Mendukung", "up"] : s >= 40 ? ["Campuran", "swing"] : ["Lemah", "down"]);
   function render() {
     if (VIEW !== "cycle") return;
