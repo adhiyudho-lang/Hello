@@ -14,7 +14,7 @@
 <style>
 /* Layout: mobile-first trading app. Sticky top bar + price ticker, one view at a time,
    fixed bottom navigation (turns into a left rail on desktop). Dark navy with cyan glow
-   reserved for live/actionable things (IKUT setups, sentiment hero). */
+   reserved for live/actionable things (sentiment hero, active filters). */
 :root {
   --bg: #060b16;
   --bg2: #081122;
@@ -56,7 +56,7 @@ body {
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 :focus-visible { outline: 2px solid var(--glow); outline-offset: 2px; }
-.num, .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .up { color: var(--buy); } .down { color: var(--sell); } .flat { color: var(--warn); }
 a { color: var(--glow); }
 
@@ -98,8 +98,8 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .disclaimer { font-size: 11.5px; color: var(--faint); text-align: center; margin: 4px 0 0; }
 
 /* ---------- bottom nav / rail ---------- */
-.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(6, 1fr); background: rgba(8,14,28,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
-.nb { position: relative; height: var(--nav-h); background: none; border: 0; color: var(--faint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; white-space: nowrap; padding: 0 2px; }
+.bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: rgba(8,14,28,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
+.nb { position: relative; height: var(--nav-h); background: none; border: 0; color: var(--faint); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10.5px; font-weight: 600; padding: 0 1px; }
 .nb svg { width: 22px; height: 22px; }
 .nb[aria-current="page"] { color: var(--glow); }
 .nb[aria-current="page"]::before { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: var(--glow); box-shadow: 0 0 12px var(--glow); }
@@ -140,17 +140,6 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .src span.ok::before { background: var(--buy); box-shadow: 0 0 6px var(--buy); }
 .src span.err::before { background: var(--sell); }
 
-.hscroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 82%); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; scrollbar-width: none; }
-.hscroll::-webkit-scrollbar { display: none; }
-.hscroll > * { scroll-snap-align: start; }
-@media (min-width: 860px) { .hscroll { grid-auto-columns: minmax(300px, 32%); } }
-.mini-ik { display: grid; gap: 10px; }
-.mini-ik .row { display: flex; align-items: center; gap: 10px; }
-.mini-ik .row b { font-size: 16px; }
-.mini-ik .lv3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
-.mini-ik .lv3 div { background: rgba(6,11,22,.5); border-radius: 9px; padding: 6px 8px; min-width: 0; }
-.mini-ik .lv3 span { display: block; font-family: var(--font-mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
 .heat { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 @media (min-width: 640px) { .heat { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .heat { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
@@ -161,12 +150,6 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .ht .c { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
 
 .rows { display: grid; }
-.rw { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 2px; border-bottom: 1px solid var(--line); background: none; border-left: 0; border-right: 0; border-top: 0; text-align: left; width: 100%; }
-.rw:last-child { border-bottom: 0; }
-.rw .m { min-width: 0; }
-.rw .m b { display: block; font-size: 13.5px; }
-.rw .m small { display: block; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.rw .r { text-align: right; display: grid; gap: 3px; justify-items: end; }
 
 /* ---------- coin logo ---------- */
 .logo { width: 34px; height: 34px; border-radius: 50%; flex: none; background: var(--card2); object-fit: cover; display: inline-grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; overflow: hidden; }
@@ -179,11 +162,6 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .chip.sell { background: var(--sell-bg); color: var(--sell); }
 .chip.neu { background: var(--warn-bg); color: var(--warn); }
 .chip.dim { background: rgba(138,155,184,.12); color: var(--muted); font-weight: 600; letter-spacing: .02em; }
-.pill { font-size: 11px; font-weight: 800; letter-spacing: .07em; border-radius: 6px; padding: 3px 8px; }
-.pill.IKUT { background: var(--buy); color: #03140c; box-shadow: 0 0 14px -2px rgba(22,199,132,.7); }
-.pill.TUNGGU { background: var(--warn-bg); color: var(--warn); }
-.pill.HINDARI { background: var(--sell-bg); color: var(--sell); }
-.pill.INFO { background: rgba(138,155,184,.14); color: var(--muted); }
 
 /* ---------- filters ---------- */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 3px; gap: 3px; }
@@ -198,17 +176,8 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .fc { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 12.5px; color: var(--muted); white-space: nowrap; }
 .fc[aria-pressed="true"] { color: var(--fg); border-color: rgba(34,211,238,.5); background: var(--glow-bg); }
 
-/* ---------- signal cards ---------- */
-.cols { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); align-items: start; }
+/* ---------- shared card parts ---------- */
 .col { display: grid; gap: 12px; min-width: 0; }
-.col-h { display: none; }
-@media (min-width: 1100px) {
-  .cols { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .cols .col[hidden] { display: grid !important; }
-  .col-h { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
-  .col-h small { color: var(--muted); font-weight: 500; font-family: var(--font-mono); }
-  #sigSeg { display: none; }
-}
 .sc { position: relative; background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: grid; gap: 10px; min-width: 0; overflow: hidden; }
 .sc::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--warn); }
 .sc.buy::before { background: var(--buy); } .sc.sell::before { background: var(--sell); }
@@ -216,25 +185,10 @@ main { max-width: 1400px; margin: 0 auto; padding-inline: 16px; padding-block: 1
 .sc.fresh { animation: flash 1.6s ease-out; }
 @keyframes flash { from { background: #183053; } }
 @media (prefers-reduced-motion: reduce) { .sc.fresh { animation: none; } }
-.sc-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.sc-top .id { min-width: 0; flex: 1; }
-.sc-top .id b { font-size: 15px; margin-right: 4px; }
-.sc-top .id small { display: block; color: var(--muted); font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sc-title { font-weight: 700; font-size: 14px; }
-.sc-title.buy { color: var(--buy); } .sc-title.sell { color: var(--sell); } .sc-title.neu { color: var(--warn); }
-.sc-desc { font-size: 12.5px; color: #c3cfe2; margin-top: 2px; }
-.sc-desc b { color: var(--fg); }
-.sc-mid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 10px; align-items: center; }
 .spark { width: 100%; height: 54px; display: block; border-radius: 10px; background: rgba(6,11,22,.45); }
 .kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
 .kv small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .kv span { font-family: var(--font-mono); font-size: 12px; display: block; overflow-wrap: anywhere; }
-.reco { background: rgba(6,11,22,.45); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 7px; }
-.reco-h { display: flex; align-items: center; gap: 8px; }
-.reco-h .who { color: var(--muted); font-size: 11.5px; margin-left: auto; }
-.ring { width: 34px; height: 34px; flex: none; }
-.rl { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 6px; font-size: 12.5px; }
-.rl em { font-style: normal; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; padding-top: 2px; }
 .plan { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .plan div { background: var(--card); border-radius: 9px; padding: 6px 7px; min-width: 0; }
 .plan small { display: block; font-size: 9.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
@@ -249,17 +203,11 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .acts { display: flex; gap: 8px; }
 .acts button, .acts a { flex: 1; text-align: center; font-size: 12.5px; font-weight: 600; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; color: var(--fg); text-decoration: none; }
 .acts .pri { background: var(--glow-bg); border-color: rgba(34,211,238,.45); color: var(--glow); }
-.outcome { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; }
-.outcome em { font-style: normal; color: var(--muted); font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; margin-right: 2px; }
-.oc { font-family: var(--font-mono); border-radius: 6px; padding: 2px 7px; background: rgba(138,155,184,.12); color: var(--muted); }
-.oc.ok { background: var(--buy-bg); color: var(--buy); }
-.oc.bad { background: var(--sell-bg); color: var(--sell); }
 
-/* ---------- IKUT setups ---------- */
+/* ---------- card grid ---------- */
 .ikgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); gap: 14px; align-items: start; }
 .ik { position: relative; background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 18px; padding: 14px; display: grid; gap: 12px; min-width: 0; }
 .ik.go { border-color: rgba(22,199,132,.6); box-shadow: 0 0 0 1px rgba(22,199,132,.15), 0 20px 50px -22px rgba(22,199,132,.75); }
-.ik.wait { border-color: rgba(243,186,47,.35); }
 .ik.off { opacity: .6; }
 .ik-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ik-h .id { flex: 1; min-width: 0; }
@@ -267,69 +215,31 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .ik-h .id small { display: block; color: var(--muted); font-size: 11.5px; }
 .st { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; letter-spacing: .04em; border-radius: 10px; padding: 8px 11px; }
 .st.go { background: var(--buy); color: #03140c; box-shadow: 0 0 22px -4px rgba(22,199,132,.8); }
-.st.wait { background: var(--warn-bg); color: var(--warn); }
-.st.miss { background: rgba(138,155,184,.13); color: var(--muted); }
-.st.cancel { background: var(--sell-bg); color: var(--sell); }
-.ladder { position: relative; height: 46px; margin: 4px 4px 0; }
-.ladder .bar { position: absolute; left: 0; right: 0; top: 18px; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
-.ladder .bar i { position: absolute; top: 0; bottom: 0; }
-.ladder .tick { position: absolute; top: 12px; width: 2px; height: 20px; background: var(--fg); opacity: .6; transform: translateX(-1px); }
-.ladder .lab { position: absolute; top: 34px; font-size: 9.5px; font-family: var(--font-mono); color: var(--muted); transform: translateX(-50%); white-space: nowrap; }
-.ladder .now { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; font-family: var(--font-mono); font-weight: 600; color: var(--glow); white-space: nowrap; }
-.ladder .now::after { content: ""; position: absolute; left: 50%; top: 14px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--glow); box-shadow: 0 0 12px var(--glow); border: 2px solid var(--bg); }
 .lv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 @media (min-width: 480px) { .lv { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .lv div { background: rgba(6,11,22,.5); border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px; min-width: 0; }
 .lv small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
 .lv span { display: block; font-family: var(--font-mono); font-size: 12.5px; word-break: break-word; }
 .lv .e span { color: var(--glow); } .lv .t span { color: var(--buy); } .lv .s span { color: var(--sell); }
-.ind { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.ind > div { background: rgba(6,11,22,.5); border: 1px solid var(--line); border-radius: 10px; padding: 8px 9px; min-width: 0; }
-.ind small { display: block; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
-.ind span { font-family: var(--font-mono); font-size: 13px; }
-.meter { position: relative; height: 6px; border-radius: 3px; margin-top: 6px; background: linear-gradient(90deg, var(--buy) 0 30%, #2a3a5a 30% 70%, var(--sell) 70%); opacity: .9; }
-.meter i { position: absolute; top: -3px; width: 4px; height: 12px; border-radius: 2px; background: var(--fg); transform: translateX(-2px); box-shadow: 0 0 6px rgba(255,255,255,.6); }
-.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 12.5px; }
-.checks li.ok::before { content: "✓ "; color: var(--buy); font-weight: 800; }
-.checks li.no::before { content: "✗ "; color: var(--sell); font-weight: 800; }
 
-/* ---------- history & recap ---------- */
-.dates { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.dates::-webkit-scrollbar { display: none; }
 .dt { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 7px 12px; text-align: left; }
 .dt b { display: block; font-size: 13px; }
 .dt small { color: var(--muted); font-size: 11px; font-family: var(--font-mono); }
 .dt[aria-pressed="true"] { border-color: rgba(34,211,238,.55); background: var(--glow-bg); }
-.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
-.tile.w3 { grid-column: span 3; } .tile.w2 { grid-column: span 2; padding: 10px; }
-.tile.w2 b { font-size: 16px; }
-@media (min-width: 760px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } .tile.w3, .tile.w2 { grid-column: span 1; } }
+.tile.w3 { grid-column: span 3; }
+@media (min-width: 760px) { .tile.w3 { grid-column: span 1; } }
 .tile { background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; display: flex; gap: 10px; align-items: center; min-width: 0; }
-.tile .tx { min-width: 0; }
 .tile b { display: block; font-family: var(--font-mono); font-size: 18px; }
 .tile small { display: block; font-size: 11.5px; color: var(--muted); }
-.hlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 12px; align-items: start; }
 .acc { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 12px; }
 .acc .panel { display: grid; gap: 10px; }
-.acc .rings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }
-.acc .rings svg { width: 100%; max-width: 70px; height: auto; }
-.acc .rings small { display: block; color: var(--muted); font-size: 11px; }
 .days { display: grid; gap: 10px; }
 .day { display: grid; gap: 8px; text-align: left; width: 100%; background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 12px; color: var(--fg); }
-.day-h { display: flex; align-items: center; gap: 8px; }
-.day-h b { font-size: 14px; }
-.day-h .fg { margin-left: auto; font-family: var(--font-mono); font-size: 12px; border-radius: 6px; padding: 2px 7px; background: rgba(6,11,22,.5); }
-.day-c { display: flex; gap: 6px; flex-wrap: wrap; }
-.day-top { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
-.hctl { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
-.hctl::-webkit-scrollbar { display: none; }
-.hctl select, .hctl input { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
-.hctl input { width: 130px; }
 .btn { background: var(--glow); color: #021216; border: 0; border-radius: 10px; padding: 10px 16px; font-weight: 700; }
 .btn.ghost { background: transparent; border: 1px solid var(--line); color: var(--fg); }
 .morebtn { justify-self: center; }
 
-/* ---------- ETF weekly brief ---------- */
+/* ---------- brief ---------- */
 .bf-head { display: grid; gap: 10px; }
 .bf-head h1 { margin: 0; font-size: 21px; letter-spacing: .01em; text-wrap: balance; }
 .bf-meta { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
@@ -337,8 +247,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .bf-tools { display: flex; gap: 8px; flex-wrap: wrap; }
 .bf-tools a, .bf-tools button { font-size: 12.5px; font-weight: 600; background: var(--card2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; color: var(--fg); text-decoration: none; }
 .bf-tools .pri { background: var(--glow-bg); border-color: rgba(34,211,238,.45); color: var(--glow); }
-.legend2 { display: flex; flex-wrap: wrap; gap: 6px; }
-.tone-up { color: var(--buy); } .tone-down { color: var(--sell); } .tone-flat { color: var(--muted); } .tone-swing { color: var(--warn); }
+.tone-up { color: var(--buy); } .tone-down { color: var(--sell); } .tone-swing { color: var(--warn); }
 .chip.swing { background: var(--warn-bg); color: var(--warn); }
 .chip.flat { background: rgba(138,155,184,.12); color: var(--muted); }
 .chip.up { background: var(--buy-bg); color: var(--buy); } .chip.down { background: var(--sell-bg); color: var(--sell); }
@@ -348,8 +257,6 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .bf-tabs button[aria-pressed="true"] { color: #021216; background: var(--glow); border-color: var(--glow); box-shadow: 0 0 16px -4px var(--glow); }
 .bf-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); align-items: start; }
 .bf-card { background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
-.bf-card.t-up { border-top: 3px solid var(--buy); } .bf-card.t-down { border-top: 3px solid var(--sell); } .bf-card.t-flat { border-top: 3px solid var(--faint); } .bf-card.t-swing { border-top: 3px solid var(--warn); }
-.bf-card.dashed { border-style: dashed; }
 .bf-card h3 { margin: 0; font-size: 15px; display: flex; gap: 8px; align-items: flex-start; }
 .bf-card p { margin: 0; font-size: 13px; color: #c3cfe2; }
 .bf-big { font-family: var(--font-mono); font-size: 34px; font-weight: 600; line-height: 1; }
@@ -366,16 +273,8 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .scn .up { background: var(--buy-bg); } .scn .up b { color: var(--buy); }
 .scn .down { background: var(--sell-bg); } .scn .down b { color: var(--sell); }
 .when { font-family: var(--font-mono); font-size: 12px; color: var(--glow); }
-.siri { font-family: var(--font-mono); font-size: 12px; background: rgba(6,11,22,.55); border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; user-select: all; -webkit-user-select: all; overflow-wrap: anywhere; }
 .copyb { justify-self: start; font-size: 12.5px; font-weight: 600; background: var(--glow-bg); border: 1px solid rgba(34,211,238,.45); color: var(--glow); border-radius: 9px; padding: 6px 12px; }
 .sr { position: relative; height: 150px; min-width: 520px; }
-.sr-wrap { overflow-x: auto; }
-.sr .axis { position: absolute; left: 0; right: 0; top: 62px; height: 4px; border-radius: 2px; background: var(--line); }
-.sr .zone { position: absolute; top: 56px; height: 16px; min-width: 6px; border-radius: 4px; transform: translateX(-3px); }
-.sr .zone.up { background: var(--buy); box-shadow: 0 0 12px rgba(22,199,132,.6); } .sr .zone.down { background: var(--sell); box-shadow: 0 0 12px rgba(234,57,67,.5); }
-.sr .lb { position: absolute; transform: translateX(-50%); text-align: center; font-size: 10.5px; line-height: 1.2; white-space: nowrap; }
-.sr .lb b { display: block; font-family: var(--font-mono); font-size: 11px; }
-.sr .lb.top { top: 4px; } .sr .lb.bot { top: 82px; }
 .sr .now { position: absolute; top: 40px; height: 52px; width: 2px; background: var(--glow); box-shadow: 0 0 10px var(--glow); }
 .sr .now span { position: absolute; top: 56px; left: 50%; transform: translateX(-50%); font: 600 11px var(--font-mono); color: #021216; background: var(--glow); border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
 .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -383,7 +282,6 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .tbl td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
 .tbl tr:last-child td { border-bottom: 0; }
 .tbl td.n { font-family: var(--font-mono); white-space: nowrap; text-align: right; }
-.wave-svg { width: 100%; height: 64px; display: block; }
 .bf-card ul { margin: 0; padding-left: 18px; font-size: 12.5px; color: #c3cfe2; display: grid; gap: 4px; }
 .lane { border-radius: 9px; padding: 7px 10px; font-size: 12.5px; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px; }
 .lane em { font-style: normal; font-size: 10.5px; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; padding-top: 1px; }
@@ -391,7 +289,6 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .lane.down { background: var(--sell-bg); } .lane.down em { color: var(--sell); }
 .bucket-h { display: flex; align-items: center; gap: 8px; margin: 6px 0 -2px; font-weight: 700; }
 .bucket-h small { color: var(--muted); font-weight: 500; }
-.etf-bars { width: 100%; height: 190px; display: block; }
 .alt-list { display: grid; gap: 14px; }
 .alt-row { grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .alt-row { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
@@ -403,33 +300,10 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .fbars i { display: block; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .fbars i b { display: block; height: 100%; }
 .fbars em { font-style: normal; font-family: var(--font-mono); color: var(--fg); text-align: right; }
-.actrow, .actlegend { display: flex; gap: 10px; flex-wrap: wrap; }
-.actlegend { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
-.actb { display: inline-flex; align-items: center; gap: 8px; color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); border-radius: 14px; padding: 8px 12px 8px 8px; }
-.actb svg { width: 34px; height: 34px; flex: none; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--c) 60%, transparent)); }
-.actb b { font-size: 16px; letter-spacing: .06em; }
-.actb small { display: block; color: var(--muted); font-size: 11px; }
-.actb > span, .actb b + small { line-height: 1.1; }
 .risk-box { background: var(--warn-bg); border: 1px solid rgba(243,186,47,.35); border-radius: 14px; padding: 12px 14px; font-size: 13px; }
 .risk-box h3 { margin: 0 0 6px; color: var(--warn); font-size: 14px; }
 .risk-box ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
 
-/* ---------- rekap: IKUT miss analysis ---------- */
-.miss-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); align-items: start; }
-.miss-card { background: linear-gradient(180deg, var(--card), var(--panel)); border: 1px solid var(--line); border-radius: 16px; padding: 14px; display: grid; gap: 9px; min-width: 0; }
-.miss-card.bad { border-color: rgba(234,57,67,.45); }
-.miss-card p { margin: 0; font-size: 12.5px; color: #c3cfe2; }
-.miss-h { display: flex; align-items: center; gap: 10px; }
-.miss-h b { font-size: 14.5px; }
-.miss-ic { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--sell-bg); color: var(--sell); font-size: 17px; font-weight: 800; font-family: var(--font-mono); }
-.miss-card:not(.bad) .miss-ic { background: rgba(138,155,184,.12); color: var(--muted); }
-.miss-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
-.miss-bar i { display: block; height: 100%; background: var(--sell); }
-.miss-cmp { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); }
-.miss-cmp small { color: var(--faint); }
-.miss-coins { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; color: var(--muted); }
-.miss-plan { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 13px; color: #c3cfe2; }
-.miss-plan b { color: var(--fg); }
 
 /* ---------- sheets (chart, settings) ---------- */
 .sheet { position: fixed; inset: 0; z-index: 60; background: rgba(2,5,12,.66); display: flex; align-items: flex-end; justify-content: center; }
@@ -454,81 +328,24 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .toast { position: fixed; left: 50%; bottom: calc(var(--nav-h) + 14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--card2); border: 1px solid rgba(34,211,238,.4); box-shadow: 0 10px 30px -10px rgba(34,211,238,.5); padding: 10px 14px; border-radius: 12px; font-size: 13px; z-index: 70; max-width: calc(100% - 32px); }
 @media (min-width: 1000px) { .toast { bottom: 24px; } }
 
-/* ---------- WAC ---------- */
+/* ---------- whale ---------- */
 .chip.flow { background: rgba(138,155,184,.12); color: var(--fg); font-weight: 600; }
 .chip.flow .up { color: var(--buy); } .chip.flow .down { color: var(--sell); }
-.wac { display: grid; gap: 8px; }
-.wac-h { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.wac-t { flex: 1; min-width: 0; display: grid; gap: 3px; }
-.wac-t small { color: var(--muted); font-size: 11.5px; }
-.wac-n { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.wac-no { font-family: var(--font-mono); font-weight: 700; color: var(--glow); margin-right: 4px; }
-.wac-why { font-size: 13px; }
-.wac-note { font-size: 11.5px; color: var(--muted); }
-.wac-mm { font-size: 11.5px; color: var(--warn); background: var(--warn-bg); border-radius: 9px; padding: 6px 8px; margin-top: 6px; }
-.pill.TUNGGU, .pill.IKUT, .pill.HINDARI { white-space: nowrap; }
-details.wac-fut { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
-details.wac-fut summary { cursor: pointer; font-size: 12.5px; color: var(--muted); list-style: none; }
-details.wac-fut summary::-webkit-details-marker { display: none; }
-details.wac-fut summary::before { content: "▸ "; } details.wac-fut[open] summary::before { content: "▾ "; }
-details.wac-fut .plan { margin-top: 8px; }
-.tl { list-style: none; margin: 0; padding: 0 0 0 10px; border-left: 2px solid var(--line); display: grid; gap: 6px; font-size: 12px; }
-.tl li { position: relative; } .tl li::before { content: ""; position: absolute; left: -15px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--glow); }
-.tl time { font-family: var(--font-mono); color: var(--muted); margin-right: 6px; font-size: 11px; }
-.tlbox summary { cursor: pointer; list-style: none; } .tlbox summary small { color: var(--muted); }
-.tl-item { border-top: 1px solid var(--line); padding: 8px 0; display: grid; gap: 6px; }
-.tl-item summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.tl-item summary small { color: var(--muted); font-size: 11.5px; width: 100%; }
-#wacStats, #btBox, #wacTl { min-width: 0; max-width: 100%; }
-.wac .plan { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 700px) { .wac .plan { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.wac-rec { border: 0; color: var(--fg); text-align: left; font: inherit; font-size: 12px; cursor: pointer; background: var(--glow-bg); border-radius: 9px; padding: 6px 8px; }
+.hl-note { font-size: 11.5px; color: var(--muted); }
 .tblw { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 6px; }
-.tbl { border-collapse: collapse; width: 100%; font-size: 11.5px; font-family: var(--font-mono); }
-.tbl th, .tbl td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
-.tbl th:first-child, .tbl td:first-child { text-align: left; font-family: inherit; }
-.tbl th { color: var(--muted); font-weight: 600; } .tbl tr.hl td { background: var(--glow-bg); }
-.bt-verdict { font-weight: 800; font-size: 18px; letter-spacing: .04em; margin-bottom: 4px; }
-.bt-verdict.no { color: var(--warn); } .bt-verdict.ok { color: var(--buy); }
-.cks { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12.5px; }
+.tblw .tbl { font-size: 11.5px; font-family: var(--font-mono); }
+.tblw .tbl th, .tblw .tbl td { padding: 5px 6px; text-align: right; white-space: nowrap; }
+.tblw .tbl th:first-child, .tblw .tbl td:first-child { text-align: left; } .tbl tr.hl td { background: var(--glow-bg); }
 .ck { display: flex !important; align-items: center; gap: 6px; flex-direction: row !important; }
 .ck input { width: auto !important; }
 .hint { color: var(--muted); font-size: 11.5px; }
 .swing { color: var(--warn); }
-.ringbtn { background: none; border: 0; padding: 0; display: grid; justify-items: center; gap: 2px; cursor: pointer; color: var(--muted); }
-.ringbtn small { font-size: 10px; } .ringbtn[aria-expanded="true"] small { color: var(--glow); }
-.wac-whybox { border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: grid; gap: 6px; background: rgba(6,11,22,.45); }
-.tbl tr.sub td { color: var(--muted); font-family: inherit; text-align: left; border-bottom-style: dashed; white-space: normal; padding-top: 0; }
-.ik-legend { margin-top: 8px; font-size: 12.5px; } .ik-legend summary { cursor: pointer; color: var(--glow); }
-.ik-legend ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 7px; }
-.ik-legend li { display: grid; grid-template-columns: 128px 1fr; gap: 8px; align-items: start; color: var(--muted); }
-.ik-legend li .chip { justify-self: start; }
-.stf { display: flex; flex-wrap: wrap; gap: 6px; flex-basis: 100%; }
-.stc { display: inline-flex; align-items: center; gap: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px 9px 3px 3px; cursor: pointer; color: var(--muted); font: inherit; font-size: 12px; opacity: .45; }
-.stc[aria-pressed="true"] { opacity: 1; border-color: rgba(34,211,238,.45); color: var(--fg); }
-.stc b { font-family: var(--font-mono); font-size: 11.5px; }
 #ikF { flex-wrap: wrap; }
-.fi { display: grid; gap: 6px; }
-.fi:empty { display: none; }
-.fi-wait { font-size: 12px; color: var(--muted); }
-.fi-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.fi-h small { color: var(--muted); font-size: 11px; margin-left: auto; }
-.fi-l { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
-.fi-cps { display: flex; flex-wrap: wrap; gap: 6px; }
-.fi-cp { font-size: 11.5px; border-radius: 999px; padding: 3px 9px; background: rgba(138,155,184,.12); color: var(--muted); }
-.fi-cp.buy { background: var(--buy-bg); color: var(--buy); } .fi-cp.sell { background: var(--sell-bg); color: var(--sell); }
-.chip.fi-buy { background: var(--buy-bg); color: var(--buy); } .chip.fi-sell { background: var(--sell-bg); color: var(--sell); }
-.chip.fi-neu { background: var(--warn-bg); color: var(--warn); } .chip.fi-warn { background: rgba(240,136,61,.15); color: #f0883d; } .chip.fi-dim { background: rgba(138,155,184,.12); color: var(--muted); }
-.flgrid { display: contents; }
-.hseg { margin-bottom: 4px; }
 .hl-coin { display: grid; grid-template-columns: 82px 1fr; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; color: inherit; font: inherit; width: 100%; text-align: left; }
 .hl-coin b { display: flex; align-items: center; gap: 6px; font-size: 13px; }
 .hl-coin .bar { display: flex; height: 9px; border-radius: 6px; overflow: hidden; background: var(--card); }
 .hl-coin small { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--muted); margin-top: 3px; }
 .hl-coin[aria-pressed="true"] { background: var(--glow-bg); }
-.hl-ev { display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; align-items: start; }
-.hl-ev time { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
-.hl-ev .who { color: var(--glow); font-weight: 600; }
 .hl-evt { width: 100%; border-collapse: collapse; font-size: 12.5px; table-layout: auto; }
 .hl-evt col.c-desc { width: 50%; }
 .hl-evt th { text-align: left; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
@@ -561,8 +378,53 @@ details.wac-fut .plan { margin-top: 8px; }
 .hl-pos th { color: var(--muted); font-weight: 600; }
 .hl-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .fi-hl { font-size: 12px; color: var(--muted); }
-.ik-new { position: fixed; bottom: calc(84px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 30; white-space: nowrap; border: 1px solid rgba(34,211,238,.5); background: #0c1526; color: var(--glow); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px -8px rgba(34,211,238,.6); cursor: pointer; }
 .bf-stale { font-size: 12.5px; color: var(--warn); background: var(--warn-bg); border-radius: 9px; padding: 6px 9px; margin: 6px 0; }
+
+/* ---------- heatmap: treemap sized by volume ---------- */
+.tmap { position: relative; min-height: 300px; }
+.tm { position: absolute; border: 0; border-radius: 10px; padding: 0; overflow: hidden; color: var(--fg); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 2px; }
+.tm span { display: block; white-space: nowrap; max-width: 100%; }
+.tm .t { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; }
+.tm .c { font-family: var(--font-mono); font-weight: 600; font-size: 13px; }
+.tm .p, .tm .v { font-family: var(--font-mono); font-size: 11px; opacity: .9; }
+.tm1, .tm0 { align-items: center; } .tm1 .t { font-size: 10px; font-weight: 600; }
+.tm2 { padding: 5px 7px; } .tm2 .t { font-size: 11.5px; } .tm2 .c { font-size: 11.5px; }
+.tm3 { padding: 8px 9px; } .tm4 { padding: 12px 13px; gap: 5px; }
+.tm4 .t { font-size: 17px; } .tm4 .c { font-size: 20px; } .tm4 .p, .tm4 .v { font-size: 13px; }
+/* ---------- volatility & correlation ---------- */
+@media (min-width: 700px) { .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ms .s { overflow-wrap: anywhere; }
+.scat { width: 100%; height: auto; display: block; margin-top: 6px; }
+.scat .g { stroke: var(--line); } .scat .ax { fill: var(--muted); font: 500 11.5px var(--font-sans); }
+.scat .pt { fill: var(--glow); fill-opacity: .55; stroke: var(--panel); stroke-width: 2; } .scat .pt.off { fill-opacity: .2; } .scat .pt.on { fill-opacity: 1; stroke: var(--fg); }
+.scat .sl { fill: #c3cfe2; font: 600 12px var(--font-sans); pointer-events: none; } .scat .sl.on { fill: var(--fg); font-weight: 700; }
+.risk th, .risk td { padding: 8px 5px; vertical-align: middle; } .risk th { text-align: right; } .risk .n { font-size: 12px; } .risk th:nth-child(2), .risk td:nth-child(2) { text-align: left; }
+.risk th button { background: none; border: 0; padding: 4px 0; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; white-space: nowrap; }
+.risk th[aria-sort] { color: var(--glow); } .risk tr[data-rsel] { cursor: pointer; } .risk tr.on td { background: var(--glow-bg); }
+.risk td small { display: block; font-size: 10.5px; } .cn { background: none; border: 0; padding: 0; display: flex; align-items: center; gap: 7px; }
+.cbar { display: inline-block; width: 34px; height: 5px; border-radius: 3px; background: var(--line); margin-right: 6px; vertical-align: middle; overflow: hidden; } .cbar i { display: block; height: 100%; background: var(--glow); }
+.risk .det td { text-align: left; padding: 10px 6px 14px; } .rdet { display: grid; gap: 10px; } .rdet p { margin: 0; font-size: 13px; }
+.rollc { width: 100%; height: 80px; display: block; }
+.chst:empty { display: none; } @media (min-width: 480px) { .chst { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* ---------- brief tabs, cycle, fundamentals ---------- */
+.bf-h1 { display: flex; align-items: center; gap: 10px; } .bf-h1 h1 { flex: 1; }
+.bf-card.past { opacity: .6; border-top-color: var(--line); }
+@media (min-width: 760px) { .bf-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.phm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.ph { border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; color: var(--muted); } .ph b { display: block; } .ph small { font-size: 11px; line-height: 1.3; display: block; }
+.ph.on { color: var(--fg); } .ph.on.up { background: var(--buy-bg); border-color: var(--buy); } .ph.on.down { background: var(--sell-bg); border-color: var(--sell); } .ph.on.swing { background: var(--warn-bg); border-color: var(--warn); }
+.cbars { display: grid; gap: 11px; } .cbars div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; font-size: 13px; }
+.cbars small { color: var(--muted); font-size: 11.5px; } .cbars em { font-style: normal; font-family: var(--font-mono); } .cbars i { grid-column: 1 / -1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; } .cbars i b { display: block; height: 100%; } .cbars .d { grid-column: 1 / -1; }
+.tblw .hist th, .tblw .hist td { padding: 7px 6px; } .tblw .hist thead tr:nth-child(2) th:first-child { text-align: right; } .tblw .hist thead tr:first-child th { text-align: center; border-bottom: 0; } .tblw .hist thead tr:first-child th:first-child { text-align: left; } .hist tr.on td { background: var(--glow-bg); }
+.fd.rej { border-color: rgba(234,57,67,.5); } .fd-h { display: flex; align-items: center; gap: 12px; } .fd-h b { font-size: 18px; } .fd-h small { color: var(--muted); } .fd-s { text-align: right; } .fd-s b { font-size: 26px; display: block; line-height: 1.1; }
+.bf-card ul.fd-f { list-style: none; padding: 0; } .fd-f li { background: var(--warn-bg); border-radius: 9px; padding: 6px 9px; } .fd-f li.rej { background: var(--sell-bg); color: var(--fg); font-weight: 600; }
+.fd-kv { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .fd-kv div { background: rgba(6,11,22,.45); border: 1px solid var(--line); border-radius: 11px; padding: 8px 10px; min-width: 0; } .fd-kv small { display: block; color: var(--muted); font-size: 11px; } .fd-kv span { font-family: var(--font-mono); font-size: 14px; } .fd-kv em { display: block; font-style: normal; color: var(--muted); font-size: 11px; } .fd-kv em span { font-size: 11px; }
+.fd-sum { display: grid; gap: 7px; font-size: 13.5px; } .fd-sum .chip { margin-right: 6px; }
+.nl { display: block; text-align: center; line-height: 1.12; hyphens: manual; }
+@media (max-width: 480px) {
+  .cbar { display: none; } .risk th, .risk td { padding: 8px 3px; } .risk th { font-size: 10px; letter-spacing: 0; } .risk th button { white-space: normal; text-align: right; }
+  .tblw .hist th, .tblw .hist td { padding: 7px 3px; font-size: 11px; } .tblw .hist th { font-size: 9.5px; letter-spacing: 0; }
+}
 </style>
 </head>
 <body>
@@ -575,13 +437,13 @@ details.wac-fut .plan { margin-top: 8px; }
     </div>
     <button class="ibtn" id="btnSound" aria-pressed="false" title="Bunyi" aria-label="Bunyi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg></button>
     <button class="ibtn" id="btnNotif" aria-pressed="false" title="Notifikasi" aria-label="Notifikasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
-    <button class="ibtn" id="btnSettings" title="Atur threshold" aria-label="Atur threshold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    <button class="ibtn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
   <div class="ticker" aria-label="Harga pasar"><div class="ticker-track" id="ticker"><span class="tk"><span class="num">Menghubungkan ke Binance &amp; OKX…</span></span></div></div>
 </header>
 
 <main>
-  <!-- HOME -->
+  <!-- BERANDA -->
   <section class="view" id="v-home">
     <div class="home-top">
       <article class="panel glow hero" id="fngHero"><div class="empty">Memuat Fear &amp; Greed Index…</div></article>
@@ -600,91 +462,51 @@ details.wac-fut .plan { margin-top: 8px; }
       </article>
     </div>
 
-    <div class="sec-h"><h2>Zona pullback dipantau</h2><small id="homeIkN"></small><button class="more" data-go="ikut">Lihat semua ›</button></div>
-    <div class="hscroll" id="homeIk"></div>
 
-    <div class="sec-h"><h2>Heatmap pasar</h2><small>24 jam · ketuk untuk chart</small></div>
-    <div class="heat" id="heat"><div class="empty">Menunggu data harga…</div></div>
+    <div class="sec-h"><h2>Heatmap pasar</h2><small id="heatNote">Menunggu data harga…</small></div>
+    <div class="seg" role="group" aria-label="Isi heatmap"><button type="button" data-hbig="1" aria-pressed="true">Semua coin</button><button type="button" data-hbig="0" aria-pressed="false">Tanpa BTC &amp; ETH</button></div>
+    <div class="tmap" id="heat"><div class="empty">Menunggu data harga…</div></div>
+    <div class="foot" style="margin-top:-8px;color:var(--muted)">Ukuran kotak = volume (USD). Warna = perubahan harga 24 jam. ▲▼ = perubahan volume. Ketuk kotak untuk chart dan angka lengkap.</div>
 
-    <div class="sec-h"><h2>Sinyal terbaru</h2><button class="more" data-go="sig">Semua sinyal ›</button></div>
-    <article class="panel"><div class="rows" id="latest"><div class="empty">Menunggu sinyal pertama… biasanya muncul 1–2 menit setelah dashboard dibuka.</div></div></article>
-    <p class="disclaimer">Saran dihitung otomatis dari aturan (profil konservatif), bukan nasihat keuangan. Selalu pakai stop loss dan risiko maks 1% modal per posisi.</p>
+    <div class="sec-h"><h2>Volatilitas &amp; korelasi BTC</h2><small>urut ranking volume · ketuk untuk rincian</small></div>
+    <div id="riskBox" class="view"><article class="panel"><div class="empty">Menghitung volatilitas dan korelasi…</div></article></div>
+    <p class="disclaimer">Data dan perhitungan otomatis, bukan nasihat keuangan.</p>
   </section>
 
-  <!-- SIGNALS -->
-  <section class="view" id="v-sig" hidden>
-    <div class="seg" id="sigSeg" role="group" aria-label="Jenis sinyal">
-      <button data-feed="whale" aria-pressed="true">Whale<span class="n" id="nWhale">0</span></button>
-      <button data-feed="liq" aria-pressed="false">Likuidasi<span class="n" id="nLiq">0</span></button>
-      <button data-feed="signal" aria-pressed="false">Pump/Dump<span class="n" id="nSig">0</span></button>
-    </div>
-    <div class="fbar" role="group" aria-label="Filter">
-      <input type="search" id="fSearch" placeholder="Cari coin" autocomplete="off" aria-label="Cari coin">
-      <button class="fc" data-ex="BF" aria-pressed="true">Binance Futures</button>
-      <button class="fc" data-ex="BS" aria-pressed="true">Binance Spot</button>
-      <button class="fc" data-ex="OF" aria-pressed="true">OKX Futures</button>
-      <button class="fc" data-ex="OS" aria-pressed="true">OKX Spot</button>
-      <select id="fSide" aria-label="Arah"><option value="all">Semua arah</option><option value="buy">Beli / Long / Pump</option><option value="sell">Jual / Short / Dump</option></select>
-      <input type="number" id="fMin" min="0" step="10000" placeholder="Nilai min $" aria-label="Nilai minimum USD">
-      <button class="fc" id="fIkut" aria-pressed="false">Hanya lolos WAC</button>
-    </div>
-    <div class="cols">
-      <div class="col" id="colWhale"><div class="col-h">Whale sniper <small id="hWhale"></small></div><div class="col" id="feedWhale"></div></div>
-      <div class="col" id="colLiq" hidden><div class="col-h">Likuidasi <small id="hLiq"></small></div><div class="col" id="feedLiq"></div></div>
-      <div class="col" id="colSig" hidden><div class="col-h">Pump / Dump <small id="hSig"></small></div><div class="col" id="feedSig"></div></div>
-    </div>
+  <!-- EVENT -->
+  <section class="view" id="v-event" hidden>
+    <article class="panel glow bf-head" id="evHead"></article>
+    <div id="evBody" class="view"></div>
   </section>
 
-  <!-- IKUT -->
-  <section class="view" id="v-ikut" hidden>
-    <article class="panel glow">
-      <div class="sec-h" style="margin:0 0 6px"><h2>IKUT · Zona WAC dipantau</h2><small>terdekat dulu</small></div>
-      <div class="foot" id="ikReg" style="font-size:12.5px;margin-bottom:6px">Rezim BTC: memuat…</div>
-      <div class="foot" style="font-size:12.5px;color:var(--muted)"><b style="color:var(--fg)">SPOT prioritas.</b> Sinyal bernomor (#N) dicatat perekam 24/7. Alur: WATCH → TERKONFIRMASI → <b style="color:var(--buy)">ENTRY READY</b> (pullback ke zona + candle 1h hijau) → posisi → TP1 (+9%, jual 50%, SL ke entry) → TP2 (+18%) / time stop 72 jam. Batal bila close 1h di bawah invalidasi. Pengingat pullback menyebut nomor sinyal. Futures hanya sekunder, risiko maks 1% equity.</div>
-      <div id="ikLegend"></div>
-    </article>
-    <div class="fbar" id="ikF" role="group" aria-label="Filter sinyal IKUT"></div>
-    <button type="button" class="ik-new" id="ikNew" hidden></button>
-    <div class="ikgrid" id="ikList"></div>
-  </section>
-
-  <!-- ETF WEEKLY BRIEF -->
+  <!-- ETF ANALYSIS -->
   <section class="view" id="v-brief" hidden>
-    <article class="panel glow bf-head" id="bfHead"><div class="empty">Memuat Crypto ETF Daily Brief…</div></article>
-    <div class="bf-tabs" id="bfTabs" role="group" aria-label="Kategori brief">
+    <article class="panel glow bf-head" id="bfHead"></article>
+    <div class="bf-tabs" id="bfTabs" role="group" aria-label="Kategori">
       <button data-bf="ringkasan" aria-pressed="true">Ringkasan</button>
       <button data-bf="etf" aria-pressed="false">Arus ETF</button>
-      <button data-bf="event" aria-pressed="false">Event</button>
-      <button data-bf="pengingat" aria-pressed="false">Pengingat</button>
-      <button data-bf="teknikal" aria-pressed="false">Teknikal BTC</button>
       <button data-bf="altcoin" aria-pressed="false">Altcoin</button>
-      <button data-bf="aksi" aria-pressed="false">Aksi</button>
     </div>
     <div id="bfBody" class="view"></div>
   </section>
 
-  <!-- HISTORY -->
-  <section class="view" id="v-hist" hidden>
-    <div class="seg hseg" role="group" aria-label="Riwayat atau Rekap"><button data-go="hist" aria-pressed="true">Riwayat</button><button data-go="rekap" aria-pressed="false">Rekap</button></div>
-    <details class="panel tlbox" open><summary><b>Timeline sinyal WAC</b> <small>per nomor · ketuk untuk detail</small></summary><div id="wacTl"><div class="empty">Memuat…</div></div></details>
-    <div class="dates" id="hDates"></div>
-    <div class="hctl" role="group" aria-label="Filter riwayat">
-      <select id="hFrom" aria-label="Dari jam"></select>
-      <select id="hTo" aria-label="Sampai jam"></select>
-      <select id="hType" aria-label="Jenis"><option value="all">Semua jenis</option><option value="whale">Whale</option><option value="liq">Likuidasi</option><option value="signal">Pump / Dump</option></select>
-      <select id="hEx" aria-label="Exchange"><option value="all">Semua exchange</option><option value="BF">Binance Futures</option><option value="BS">Binance Spot</option><option value="OF">OKX Futures</option><option value="OS">OKX Spot</option></select>
-      <input type="search" id="hCoin" placeholder="Cari coin" autocomplete="off" aria-label="Cari coin">
-    </div>
-    <div class="tiles" id="hStats"></div>
-    <div class="foot" style="color:var(--muted)"><b style="color:var(--fg)">Hasil harga</b> = perubahan harga 1, 4 dan 24 jam setelah sinyal. ✓ berarti harga bergerak sesuai arah sinyal.</div>
-    <div class="hlist" id="hList"><div class="empty">Memuat rekaman…</div></div>
+  <!-- TEKNIKAL BTC -->
+  <section class="view" id="v-tech" hidden>
+    <article class="panel glow bf-head" id="tkHead"></article>
+    <div id="tkBody" class="view"></div>
   </section>
 
-  <!-- RECAP -->
+  <!-- SIKLUS PASAR -->
+  <section class="view" id="v-cycle" hidden><div class="view" id="cycleBox"></div></section>
+
+  <!-- FUNDAMENTAL -->
+  <section class="view" id="v-fund" hidden><div class="view" id="fundBox"></div></section>
+
+  <!-- WHALE -->
   <section class="view" id="v-whale" hidden>
     <article class="panel glow">
       <div class="sec-h" style="margin:0 0 6px"><h2>Whale Hyperliquid</h2><small id="hlUpd">memuat…</small></div>
-      <div class="foot" style="font-size:12.5px;color:var(--muted)">Posisi futures on-chain di <b style="color:var(--fg)">Hyperliquid</b> (publik per alamat wallet), bukan posisi di Binance/OKX. Dipantau: top 10 ukuran akun + top 10 PnL 30 hari (hanya yang punya posisi terbuka) + wallet pilihanmu. Perekam mengecek tiap 90 detik saat berjalan; tab ini menyegarkan posisi langsung tiap menit saat dibuka.</div>
+      <div class="foot" style="font-size:12.5px;color:var(--muted)">Posisi futures on-chain di <b style="color:var(--fg)">Hyperliquid</b> (publik per alamat wallet), bukan posisi di Binance/OKX. Dipantau: top 10 ukuran akun + top 10 PnL 30 hari (hanya yang punya posisi terbuka) + wallet pilihanmu. Tab ini menyegarkan posisi langsung tiap menit saat dibuka; perekam mencatat aktivitas di belakang layar.</div>
     </article>
     <div class="sec-h"><h2>Posisi whale per coin</h2><small>long vs short · ketuk untuk filter</small></div>
     <div id="hlCoins"><div class="empty">Memuat…</div></div>
@@ -695,25 +517,16 @@ details.wac-fut .plan { margin-top: 8px; }
     <div class="fbar"><input type="search" id="hlAddr" placeholder="Pantau alamat lain (0x…)" autocomplete="off" aria-label="Alamat wallet"><button type="button" class="fc" id="hlAddBtn">Pantau</button></div>
     <div class="ikgrid" id="hlList"></div>
   </section>
-
-  <section class="view" id="v-rekap" hidden>
-    <div class="seg hseg" role="group" aria-label="Riwayat atau Rekap"><button data-go="hist" aria-pressed="false">Riwayat</button><button data-go="rekap" aria-pressed="true">Rekap</button></div>
-    <div class="sec-h"><h2>Statistik WAC live</h2><small>spot &amp; futures · per rezim</small></div>
-    <div id="wacStats"><div class="empty">Memuat…</div></div>
-    <div class="sec-h"><h2>Hit-rate label arus</h2><small>T+15 / T+60 · bahan kalibrasi</small></div>
-    <div id="flowRekap"><div class="empty">Memuat…</div></div>
-    <div class="sec-h"><h2>Backtest WAC vs pembanding</h2><small>12 bulan · train / validasi / test</small></div>
-    <div id="btBox"><div class="empty">Memuat…</div></div>
-  </section>
 </main>
 
 <nav class="bnav" aria-label="Menu utama">
-  <button class="nb" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>Beranda</button>
-  <button class="nb" data-view="sig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>Sinyal</button>
-  <button class="nb" data-view="ikut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>IKUT<span class="badge" id="ikBadge" hidden>0</span></button>
-  <button class="nb" data-view="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>ETF Brief</button>
-  <button class="nb" data-view="hist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>Riwayat</button>
-  <button class="nb" data-view="whale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2-5 8-7 13-5 1.5-2.5 3.5-3.5 6-3.5-1 1.6-1.5 3.3-1 5-2.5 6.5-11 9-18 3.5z"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><path d="M7 5c0-1.5 1-2.5 2-2.5M9 5c0-1.5 1-2.5 2-2.5"/></svg>Whale<span class="badge" id="hlBadge" hidden>0</span></button>
+  <button class="nb" data-view="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span class="nl">Beranda</span></button>
+  <button class="nb" data-view="event"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg><span class="nl">Event</span></button>
+  <button class="nb" data-view="brief"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="nl">ETF analysis</span></button>
+  <button class="nb" data-view="tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v4M7 16v4M17 3v5M17 15v4"/><rect x="5" y="8" width="4" height="8" rx="1"/><rect x="15" y="8" width="4" height="7" rx="1"/></svg><span class="nl">Teknikal BTC</span></button>
+  <button class="nb" data-view="cycle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/><path d="M3 21v-5h5"/></svg><span class="nl">Siklus pasar</span></button>
+  <button class="nb" data-view="fund"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7l8 4 8-4z"/><path d="m4 12 8 4 8-4M4 17l8 4 8-4"/></svg><span class="nl">Funda&shy;mental</span></button>
+  <button class="nb" data-view="whale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14c2-5 8-7 13-5 1.5-2.5 3.5-3.5 6-3.5-1 1.6-1.5 3.3-1 5-2.5 6.5-11 9-18 3.5z"/><circle cx="15.5" cy="11.5" r=".6" fill="currentColor"/><path d="M7 5c0-1.5 1-2.5 2-2.5M9 5c0-1.5 1-2.5 2-2.5"/></svg><span class="nl">Whale</span><span class="badge" id="hlBadge" hidden>0</span></button>
 </nav>
 
 <div class="sheet" id="chartSheet" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle">
@@ -724,6 +537,7 @@ details.wac-fut .plan { margin-top: 8px; }
       <div class="id"><b id="chTitle">--</b><small id="chSub">--</small></div>
       <button class="ibtn" id="chClose" aria-label="Tutup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
+    <div class="lv chst" id="chStats"></div>
     <div class="seg" id="chTf" role="group" aria-label="Timeframe">
       <button data-tf="15m" aria-pressed="true">15m</button><button data-tf="1h" aria-pressed="false">1 jam</button><button data-tf="4h" aria-pressed="false">4 jam</button><button data-tf="1d" aria-pressed="false">1D</button>
     </div>
@@ -736,49 +550,14 @@ details.wac-fut .plan { margin-top: 8px; }
 <div class="sheet" id="setSheet" hidden role="dialog" aria-modal="true" aria-labelledby="setTitle">
   <form class="sheet-in setform" id="setForm">
     <div class="grab"></div>
-    <div class="sheet-h"><div class="id"><b id="setTitle">Pengaturan</b><small>Disimpan di browser ini. Berlaku untuk sinyal berikutnya.</small></div></div>
-    <fieldset>
-      <legend>Signal Intelligence (label arus &amp; T+5/15/60)</legend>
-      <div id="fl_fields" class="flgrid"></div>
-    </fieldset>
+    <div class="sheet-h"><div class="id"><b id="setTitle">Pengaturan</b><small>Disimpan di browser ini.</small></div></div>
     <fieldset>
       <legend>Whale Hyperliquid</legend>
       <label class="ck"><input type="checkbox" id="hl_notif"> Notifikasi aktivitas whale (saat dashboard terbuka)</label>
       <label for="hl_min">Aktivitas live minimal ($)<input id="hl_min" type="number" min="10000" step="10000"></label>
       <small class="hint">Telegram 24/7 dari perekam memakai ambang di config/hl.json.</small>
     </fieldset>
-    <fieldset>
-      <legend>Strategi WAC (saran IKUT)</legend>
-      <label for="w_equity">Equity / modal ($)<input id="w_equity" type="number" min="0" step="100" placeholder="contoh 10000"></label>
-      <label for="w_riskPct">Risiko per posisi (% equity, 0,5–1)<input id="w_riskPct" type="number" min="0.5" max="1" step="0.1"></label>
-      <label for="w_levCap">Batas keras leverage futures (x)<input id="w_levCap" type="number" min="1" max="50" step="1"></label>
-      <label for="w_chase24">Filter jangan kejar: naik 24 jam &gt; (%)<input id="w_chase24" type="number" min="5" max="100" step="1"></label>
-      <label for="w_cooldown">Jeda pengingat sama (menit)<input id="w_cooldown" type="number" min="5" max="240" step="5"></label>
-      <div class="cks" id="w_notif"></div>
-      <small class="hint">Read-only &amp; notifikasi saja: dashboard tidak pernah menempatkan order dan tidak menyimpan API key.</small>
-    </fieldset>
-    <fieldset>
-      <legend>Whale sniper</legend>
-      <label for="s_bigMajor">Transaksi besar BTC/ETH ($)<input id="s_bigMajor" type="number" min="0" step="50000"></label>
-      <label for="s_bigFut">Transaksi besar altcoin futures ($)<input id="s_bigFut" type="number" min="0" step="10000"></label>
-      <label for="s_bigSpot">Transaksi besar altcoin spot ($)<input id="s_bigSpot" type="number" min="0" step="10000"></label>
-      <label for="s_volMin">Volume 1 menit minimum ($)<input id="s_volMin" type="number" min="0" step="10000"></label>
-      <label for="s_volMult">Volume 1 menit ≥ x rata-rata<input id="s_volMult" type="number" min="1" step="1"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Pump / dump</legend>
-      <label for="s_pumpPct">Perubahan harga minimum (%)<input id="s_pumpPct" type="number" min="0.5" step="0.5"></label>
-      <label for="s_pumpWin">Dalam jendela (menit)<input id="s_pumpWin" type="number" min="1" max="30" step="1"></label>
-    </fieldset>
-    <fieldset>
-      <legend>Likuidasi &amp; umum</legend>
-      <label for="s_liqMin">Tampilkan likuidasi ≥ ($)<input id="s_liqMin" type="number" min="0" step="5000"></label>
-      <label for="s_liqCluster">Kaskade alt 5 menit ≥ ($)<input id="s_liqCluster" type="number" min="0" step="50000"></label>
-      <label for="s_minVol24">Abaikan volume 24j &lt; ($)<input id="s_minVol24" type="number" min="0" step="100000"></label>
-      <label for="s_alertBig">Notifikasi juga untuk nilai ≥ ($)<input id="s_alertBig" type="number" min="0" step="100000"></label>
-    </fieldset>
     <div class="row">
-      <button type="button" class="btn ghost" id="setReset">Kembali ke default</button>
       <button type="button" class="btn ghost" id="setClose">Batal</button>
       <button type="submit" class="btn">Simpan</button>
     </div>
@@ -787,13 +566,14 @@ details.wac-fut .plan { margin-top: 8px; }
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script src="engine.js"></script>
-<script src="wac.js"></script>
-<script src="flow.js"></script>
-<script src="app.js"></script>
-<script src="wacui.js"></script>
-<script src="sigintel.js"></script>
+<script src="market.js"></script>
 <script src="hl.js"></script>
-<script src="whale.js"></script>
+<script src="app.js"></script>
+<script src="home.js"></script>
 <script src="brief.js"></script>
+<script src="cycle.js"></script>
+<script src="fund.js"></script>
+<script src="whale.js"></script>
+<script>boot();</script>
 </body>
 </html>

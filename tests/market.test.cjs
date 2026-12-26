@@ -1,0 +1,78 @@
+/* Market maths tests (no network). Run: node --test tests/market.test.cjs */
+"use strict";
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const M = require("../market.js");
+const { H, D } = M, DAY = Date.UTC(2026, 11, 26);
+const near = (a, b, e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${a} vs ${b}`);
+const hours = (from, n, v) => Array.from({ length: n }, (_, i) => ({ t: from + i * H, v: v(i) }));
+
+test("dayVolume: running day vs previous day up to the same minute", () => {
+  // yesterday 100/h, today 200/h for 5 full hours + 100 in the running half hour
+  const h = [...hours(DAY - D, 24, () => 100), ...hours(DAY, 5, () => 200), { t: DAY + 5 * H, v: 100 }];
+  const r = M.dayVolume(h, DAY + 5.5 * H);
+  assert.equal(r.mode, "running"); near(r.vol, 1100); near(r.prev, 550); near(r.chg, 1);
+});
+test("dayVolume: first hour after 07:00 WIB uses the last closed day", () => {
+  const h = [...hours(DAY - 2 * D, 24, () => 100), ...hours(DAY - D, 24, () => 150), { t: DAY, v: 5 }];
+  const r = M.dayVolume(h, DAY + 0.5 * H);
+  assert.equal(r.mode, "closed"); near(r.vol, 3600); near(r.chg, 0.5);
+});
+test("dayVolume: missing previous day gives null, never a made-up change", () => {
+  assert.equal(M.dayVolume(hours(DAY, 6, () => 1), DAY + 6 * H), null);
+});
+test("the trading day starts at 07:00 WIB", () => {
+  assert.equal(M.dayStart(Date.parse("2026-12-26T06:59:00+07:00")), Date.parse("2026-12-25T07:00:00+07:00"));
+  assert.equal(M.dayStart(Date.parse("2026-12-26T07:00:00+07:00")), Date.parse("2026-12-26T07:00:00+07:00"));
+});
+
+const mk = (rets, p0 = 100) => { let p = p0; const out = [{ t: DAY - (rets.length + 1) * D, o: p, h: p, l: p, c: p, v: 1 }]; rets.forEach((r, i) => { const o = p; p *= Math.exp(r); out.push({ t: DAY - (rets.length - i) * D, o, h: o * 1.03, l: o * 0.99, c: p, v: 1 }); }); return out; };
+const wave = Array.from({ length: 60 }, (_, i) => Math.sin(i * 1.7) * 0.03);
+test("riskStats: twice BTC's moves = correlation 1, beta 2; inverse = -1", () => {
+  const btc = mk(wave), a = M.riskStats(mk(wave.map(x => 2 * x)), btc, 30), b = M.riskStats(mk(wave.map(x => -x)), btc, 30);
+  near(a.corr, 1, 1e-6); near(a.beta, 2, 1e-6); near(b.corr, -1, 1e-6); near(a.range, 0.04, 1e-9);
+  assert.equal(a.days, 30); near(a.vol / M.riskStats(btc, btc, 30).vol, 2, 1e-6);
+});
+test("riskStats: matches days by date and refuses short history", () => {
+  const btc = mk(wave), coin = mk(wave).filter((_, i) => i !== 40);
+  near(M.riskStats(coin, btc, 30).corr, 1, 1e-6);
+  assert.equal(M.riskStats(mk(wave.slice(0, 10)), btc, 30), null);
+});
+test("rollingCorr returns the last points only", () => { const b = mk(wave); assert.equal(M.rollingCorr(b, b, 30, 10).length, 11); });
+
+test("treemap: area proportional to volume, inside the box, no overlap", () => {
+  const items = [10000, 6000, 1500, 900, 400, 300, 120, 80, 30].map((value, id) => ({ id, value })), r = M.treemap(items, 360, 500), tot = items.reduce((s, i) => s + i.value, 0);
+  assert.equal(r.length, items.length);
+  for (const b of r) { near(b.w * b.h / (360 * 500), b.value / tot, 1e-9); assert.ok(b.x >= -1e-6 && b.y >= -1e-6 && b.x + b.w <= 360 + 1e-6 && b.y + b.h <= 500 + 1e-6); }
+  for (const a of r) for (const b of r) if (a.id < b.id) assert.ok(a.x + a.w <= b.x + 1e-6 || b.x + b.w <= a.x + 1e-6 || a.y + a.h <= b.y + 1e-6 || b.y + b.h <= a.y + 1e-6);
+  assert.deepEqual(M.treemap([{ value: 0 }], 10, 10), []);
+});
+
+const line = (n, f) => Array.from({ length: n }, (_, i) => ({ t: DAY - (n - i) * D, o: f(i), h: f(i), l: f(i), c: f(i), v: 1 }));
+test("regime: uptrend BULLISH, downtrend BEARISH, short history null", () => {
+  assert.equal(M.regime(line(260, i => 100 + i), DAY).state, "BULLISH");
+  assert.equal(M.regime(line(260, i => 400 - i), DAY).state, "BEARISH");
+  assert.equal(M.regime(line(100, i => i + 1), DAY), null);
+});
+test("phases and their history", () => {
+  assert.equal(M.phaseOf(true, .1), "bull"); assert.equal(M.phaseOf(true, .6), "recover"); assert.equal(M.phaseOf(false, .3), "decline"); assert.equal(M.phaseOf(false, .61), "accum");
+  const h = M.phaseHistory(line(700, i => 100 + i));
+  assert.equal(h.bull.days, 501); assert.equal(h.bull.episodes, 1); assert.equal(h.bull.f[90].win, 1); assert.equal(h.accum.f[90], null);
+});
+test("conditionScore: reweights missing parts and refuses below 50% coverage", () => {
+  const full = M.conditionScore({ dist200: .25, ema50Up: true, breadth: 1, etf: 100, stable30: .03 }); assert.equal(full.score, 100); assert.equal(full.coverage, 100);
+  const part = M.conditionScore({ dist200: -.25, ema50Up: false, breadth: 0 }); assert.equal(part.score, 0); assert.equal(part.coverage, 60);
+  assert.equal(M.conditionScore({ dist200: 0, ema50Up: true }).score, null);
+});
+test("valueScore: deeper drawdown and more fear = cheaper", () => { assert.equal(M.valueScore(.75, 0), 100); assert.ok(M.valueScore(.6, 20) > M.valueScore(.1, 80)); });
+
+const F = { criteria: [{ key: "dev", w: 50 }, { key: "mcap", w: 50 }], coins: { X: { s: { dev: 8, mcap: 2 }, unlock: { date: "2027-01-18", tokens: 1.9e9 } }, Y: { s: { dev: 8, mcap: 2 } } } };
+test("fundTotal: market cap criterion follows live market cap", () => {
+  near(M.fundTotal(F, "Y", null).tot, 5); near(M.fundTotal(F, "Y", { coins: { Y: { mcap: 5e8 } } }).tot, 8.5);
+  assert.equal(M.fundTotal(F, "Z", null), null);
+});
+test("fundFlags: large unlock inside 90 days rejects even a high score, and clears after the date", () => {
+  const r = M.fundTotal(F, "X", { coins: { X: { mcap: 7e8, fdv: 15e8, circ: 4.85e9 } } }), f = M.fundFlags(r, DAY);
+  assert.ok(f[0].reject && /39%/.test(f[0].text)); assert.equal(M.fundVerdict(r, f), "TOLAK");
+  assert.equal(M.fundVerdict(r, M.fundFlags(r, Date.UTC(2027, 1, 1))), "KANDIDAT KUAT");
+});

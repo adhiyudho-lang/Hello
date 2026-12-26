@@ -137,7 +137,7 @@ const HLW = (() => {
       </div>
       ${pos.length ? `<div class="tblw"><table class="hl-pos"><thead><tr><th>Coin</th><th>Arah</th><th>Posisi</th><th>Entry</th><th>Lev</th><th>Likuidasi</th><th>uPnL</th></tr></thead><tbody>
         ${shown.map(p => `<tr><td>${esc(p.coin)}</td><td><span class="chip ${p.side === "LONG" ? "buy" : "sell"}">${p.side === "LONG" ? "▲ LONG" : "▼ SHORT"}</span></td><td>${M(p.ntl)}</td><td>${px(p.entry)}</td><td>${p.lev || "--"}x</td><td>${p.liq ? px(p.liq) : "--"}</td><td>${pnlTxt(p.upnl)}</td></tr>`).join("")}
-      </tbody></table></div>${pos.length > 6 ? `<button type="button" class="btn ghost" data-hlmore="${addr}">${showAll ? "Ringkas" : `Lihat semua ${pos.length} posisi`}</button>` : ""}` : `<div class="wac-note">Tidak ada posisi terbuka${S.coin ? ` di ${esc(S.coin)}` : ""}.</div>`}
+      </tbody></table></div>${pos.length > 6 ? `<button type="button" class="btn ghost" data-hlmore="${addr}">${showAll ? "Ringkas" : `Lihat semua ${pos.length} posisi`}</button>` : ""}` : `<div class="hl-note">Tidak ada posisi terbuka${S.coin ? ` di ${esc(S.coin)}` : ""}.</div>`}
       <div class="acts">${c ? `<button type="button" data-hlname="${addr}">Ubah nama</button><button type="button" data-hlstop="${addr}">Berhenti pantau</button>` : `<button type="button" class="pri" data-hlwatch="${addr}">Pantau &amp; beri nama</button>`}</div>
     </article>`;
   }
@@ -180,14 +180,6 @@ const HLW = (() => {
     }
   });
 
-  /* ---------- signal-card context (feature 3) ---------- */
-  function cardLine(coin) {
-    const d = S.data; if (!d || !d.coins || !d.coins[coin]) return "";
-    const x = d.coins[coin], tot = x.long + x.short; if (tot < 1e6) return "";
-    const tone = x.long > x.short * 1.5 ? "up" : x.short > x.long * 1.5 ? "down" : "";
-    return `<div class="fi-hl">🐋 Whale Hyperliquid: <span class="up">long ${M(x.long)}</span> · <span class="down">short ${M(x.short)}</span> (${x.nLong + x.nShort} posisi) <a href="#whale" data-go="whale" class="${tone}">lihat</a></div>`;
-  }
-
   /* ---------- notifications from recorder events (while the page is open) ---------- */
   let lastEv = store.get("awt.hlLastEv", Date.now());
   async function poll() {
@@ -202,7 +194,7 @@ const HLW = (() => {
   }
   $("btnSettings").addEventListener("click", () => { $("hl_notif").checked = !!S.set.notif; $("hl_min").value = S.set.minUsd; });
   $("setForm").addEventListener("submit", () => { const v = parseFloat($("hl_min").value); S.set = { notif: $("hl_notif").checked, minUsd: isFinite(v) && v >= 10000 ? v : 250000 }; store.set("awt.hlSet", S.set); });
-  (async () => { await load(true); if (VIEW === "whale") open(); rerenderAll(); setInterval(poll, 120e3); setInterval(refreshLive, 60e3); })();
+  (async () => { await load(true); if (VIEW === "whale") open(); setInterval(poll, 120e3); setInterval(refreshLive, 60e3); })();
   async function open() { await load(); render(); refreshLive(); }
-  return { open, cardLine, render };
+  return { open, render };
 })();

@@ -1,0 +1,149 @@
+/* Adhi Whale Terminal: pure market maths shared by the browser (home.js, cycle.js, fund.js, brief.js)
+   and the recorder (recorder/market.cjs). No network, no DOM. Candles are { t, o, h, l, c, v } with
+   v = quote volume in USD; the trading day is the daily candle that closes at 07:00 WIB (00:00 UTC). */
+(function (root) {
+"use strict";
+const H = 3600e3, D = 24 * H;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+const ema = (v, n) => { const a = 2 / (n + 1); let e = v[0]; return v.map(x => (e = x * a + e * (1 - a))); };
+const dayStart = t => Math.floor(t / D) * D;
+
+/* ---------- volume per trading day, compared at the same time of day ---------- */
+// h1 = hourly candles covering at least the previous full day. The running day is compared with the
+// previous day up to the same minute; in the first hour (too little data) the last closed day is used.
+function dayVolume(h1, now) {
+  const d0 = dayStart(now), sum = (a, b) => h1.filter(c => c.t >= a && c.t < b).reduce((s, c) => s + c.v, 0);
+  const has = t => h1.some(c => c.t === t);
+  if (now - d0 < H) {
+    if (!has(d0 - 2 * D)) return null;
+    const vol = sum(d0 - D, d0), prev = sum(d0 - 2 * D, d0 - D);
+    return { vol, prev, chg: prev > 0 ? vol / prev - 1 : null, mode: "closed", from: d0 - D, to: d0 };
+  }
+  if (!has(d0 - D)) return null;
+  const hr = Math.floor((now - d0) / H), frac = (now - d0 - hr * H) / H;
+  const partial = h1.find(c => c.t === d0 - D + hr * H);
+  const vol = sum(d0, d0 + D), prev = sum(d0 - D, d0 - D + hr * H) + (partial ? partial.v * frac : 0);
+  return { vol, prev, chg: prev > 0 ? vol / prev - 1 : null, mode: "running", from: d0, to: now };
+}
+
+/* ---------- volatility and correlation with BTC (closed daily candles only) ---------- */
+const closedDays = (cs, now) => cs.filter(c => c.t + D <= now);
+function returns(cs) { const m = new Map(); for (let i = 1; i < cs.length; i++) if (cs[i].t - cs[i - 1].t === D) m.set(cs[i].t, Math.log(cs[i].c / cs[i - 1].c)); return m; }
+function sd(a) { const m = mean(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); }
+function pair(x, y) {
+  const n = x.length; if (n < 2) return null;
+  const mx = mean(x), my = mean(y); let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const a = x[i] - mx, b = y[i] - my; sxy += a * b; sxx += a * a; syy += b * b; }
+  return sxx > 0 && syy > 0 ? { corr: sxy / Math.sqrt(sxx * syy), beta: sxy / syy } : null;
+}
+// stats over the last `win` closed days: range = average (high-low)/open, vol = daily standard deviation
+function riskStats(cs, btc, win) {
+  const c = cs.slice(-win); if (c.length < Math.min(win, 20)) return null;
+  const rc = returns(cs.slice(-(win + 1))), rb = returns(btc), x = [], y = [];
+  for (const [t, r] of rc) if (rb.has(t)) { x.push(r); y.push(rb.get(t)); }
+  if (x.length < 20) return null;
+  const p = pair(x, y), s = sd(x);
+  return { days: x.length, short: c.length < win, range: mean(c.map(k => (k.h - k.l) / k.o)), vol: s, volYear: s * Math.sqrt(365), corr: p ? p.corr : null, beta: p ? p.beta : null };
+}
+function rollingCorr(cs, btc, span, points) {
+  const rc = returns(cs), rb = returns(btc), ts = [...rc.keys()].filter(t => rb.has(t)), out = [];
+  for (let i = Math.max(span, ts.length - points); i <= ts.length; i++) {
+    const w = ts.slice(i - span, i); if (w.length < span) continue;
+    const p = pair(w.map(t => rc.get(t)), w.map(t => rb.get(t))); if (p) out.push({ t: w[w.length - 1], v: p.corr });
+  }
+  return out;
+}
+
+/* ---------- treemap (squarified): area proportional to value ---------- */
+function treemap(items, W, Hh) {
+  const xs = items.filter(i => i.value > 0).sort((a, b) => b.value - a.value), total = xs.reduce((s, i) => s + i.value, 0), out = [];
+  if (!total || W <= 0 || Hh <= 0) return out;
+  const k = W * Hh / total; let x = 0, y = 0, w = W, h = Hh, i = 0;
+  const worst = (row, sum, side) => { const s2 = sum * sum, w2 = side * side; return Math.max(w2 * row[0] / s2, s2 / (w2 * row[row.length - 1])); };
+  while (i < xs.length) {
+    const side = Math.min(w, h), row = [xs[i].value * k]; let sum = row[0], j = i + 1;
+    while (j < xs.length) { const a = xs[j].value * k; if (worst([...row, a], sum + a, side) > worst(row, sum, side)) break; row.push(a); sum += a; j++; }
+    const thick = sum / side; let off = 0;
+    row.forEach((a, n) => { const len = a / thick; out.push(Object.assign({}, xs[i + n], w >= h ? { x, y: y + off, w: thick, h: len } : { x: x + off, y, w: len, h: thick })); off += len; });
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    i = j;
+  }
+  return out;
+}
+
+/* ---------- BTC regime (Telegram alert) and cycle phase ---------- */
+function regime(d1, now) {
+  const cs = closedDays(d1, now); if (cs.length < 200) return null;
+  const cl = cs.map(c => c.c), e50 = ema(cl, 50), e200 = ema(cl, 200), i = cl.length - 1, p = cl[i], up = e50[i] > e50[i - 5];
+  const state = p > e50[i] && p > e200[i] && up ? "BULLISH" : p < e50[i] && p < e200[i] ? "BEARISH" : "NEUTRAL";
+  return { state, price: p, ema50: e50[i], ema200: e200[i], up, dist200: p / e200[i] - 1 };
+}
+const PHASES = {
+  bull: { name: "Bull", tone: "up", short: "Tren naik, dekat puncak" },
+  recover: { name: "Pemulihan", tone: "up", short: "Tren naik, masih jauh dari puncak" },
+  decline: { name: "Penurunan", tone: "down", short: "Tren turun, belum jauh dari puncak" },
+  accum: { name: "Akumulasi", tone: "swing", short: "Tren turun, sudah ≥ 50% dari puncak" }
+};
+const phaseOf = (above200, dd) => (above200 ? (dd >= 0.5 ? "recover" : "bull") : dd >= 0.5 ? "accum" : "decline");
+// what BTC did after each phase: every historical day, forward returns; days overlap, so also count separate episodes
+function phaseHistory(cs) {
+  const cl = cs.map(c => c.c), n = 200, out = {}; let ath = 0, sum = 0, prev = null;
+  for (const k in PHASES) out[k] = { days: 0, episodes: 0, f: { 90: [], 180: [], 365: [] } };
+  for (let i = 0; i < cl.length; i++) {
+    ath = Math.max(ath, cs[i].h); sum += cl[i]; if (i >= n) sum -= cl[i - n];
+    if (i < n - 1) continue;
+    const ph = phaseOf(cl[i] > sum / n, 1 - cl[i] / ath), o = out[ph];
+    o.days++; if (ph !== prev) o.episodes++; prev = ph;
+    for (const h in o.f) if (i + +h < cl.length) o.f[h].push(cl[i + +h] / cl[i] - 1);
+  }
+  const q = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s[Math.floor((s.length - 1) * p)]; };
+  for (const k in out) for (const h in out[k].f) { const a = out[k].f[h]; out[k].f[h] = a.length ? { n: a.length, med: +q(a, .5).toFixed(4), lo: +q(a, .1).toFixed(4), hi: +q(a, .9).toFixed(4), win: +(a.filter(x => x > 0).length / a.length).toFixed(3) } : null; }
+  return out;
+}
+
+/* ---------- market condition score (0-100) from whichever parts have data ---------- */
+const lin = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
+function conditionScore(x) {
+  const parts = [
+    { key: "trend", name: "Tren BTC", w: 35, score: x.dist200 == null ? null : Math.round(lin(x.dist200, -0.25, 0.25) * 0.7 + (x.ema50Up ? 100 : 0) * 0.3) },
+    { key: "breadth", name: "Coin di atas MA200", w: 25, score: x.breadth == null ? null : Math.round(x.breadth * 100) },
+    { key: "etf", name: "Arus ETF BTC", w: 20, score: x.etf == null ? null : x.etf },
+    { key: "stable", name: "Pasokan stablecoin", w: 20, score: x.stable30 == null ? null : lin(x.stable30, -0.03, 0.03) }
+  ];
+  const ok = parts.filter(p => p.score != null), w = ok.reduce((s, p) => s + p.w, 0);
+  return { parts, coverage: w, score: w >= 50 ? Math.round(ok.reduce((s, p) => s + p.w * p.score, 0) / w) : null };
+}
+// how cheap: distance from the peak (60%) and fear (40%); 100 = cheapest
+function valueScore(dd, fng) { const a = lin(dd, 0, 0.75); return fng == null ? a : Math.round(a * 0.6 + (100 - fng) * 0.4); }
+
+/* ---------- Adhi's fundamental framework ---------- */
+// market cap criterion follows live market cap; the other six are reviewed scores in data/fundamental.json
+const MCAP = [[50e6, 3], [1.5e9, 9], [5e9, 7], [15e9, 6], [40e9, 5], [100e9, 4], [200e9, 3], [Infinity, 2]];
+const mcapScore = m => MCAP.find(([lim]) => m < lim)[1];
+function fundTotal(F, sym, live) {
+  const c = F && F.coins && F.coins[sym]; if (!c) return null;
+  const L = live && live.coins && live.coins[sym], s = Object.assign({}, c.s);
+  if (L && L.mcap > 0) s.mcap = mcapScore(L.mcap);
+  return { tot: F.criteria.reduce((a, k) => a + (s[k.key] || 0) * k.w, 0) / 100, s, c, live: L || null, criteria: F.criteria };
+}
+// framework red flags; `reject` disqualifies whatever the score is
+function fundFlags(r, now) {
+  const out = [], L = r.live, u = r.c.unlock;
+  if (u) {
+    const days = Math.ceil((Date.parse(u.date) - now) / D), share = L && L.circ ? u.tokens / L.circ : null;
+    if (days >= 0 && days <= 90) out.push({ reject: share == null || share >= 0.1, text: `Unlock besar ${days === 0 ? "hari ini" : `${days} hari lagi`}: ±${(u.tokens / 1e9).toFixed(1).replace(".", ",")} miliar token${share ? ` (${Math.round(share * 100)}% dari yang beredar)` : ""}` });
+  }
+  if (L) {
+    if (L.fdv && L.mcap && L.fdv / L.mcap >= 3) out.push({ text: `Baru ${Math.round(L.mcap / L.fdv * 100)}% supply beredar` });
+    if (L.tvl && L.tvl.d90 && L.tvl.now / L.tvl.d90 - 1 <= -0.3) out.push({ text: `TVL turun ${Math.round((1 - L.tvl.now / L.tvl.d90) * 100)}% dalam 90 hari` });
+    if (L.rev30 != null && L.revPrev > 100e3 && L.rev30 / L.revPrev - 1 <= -0.3) out.push({ text: `Pendapatan turun ${Math.round((1 - L.rev30 / L.revPrev) * 100)}% dalam 30 hari` });
+  }
+  return out;
+}
+const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
+
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+if (typeof module === "object" && module.exports) module.exports = api;
+else root.MARKET = api;
+})(typeof self !== "undefined" ? self : this);

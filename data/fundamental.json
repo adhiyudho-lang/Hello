@@ -1,30 +1,249 @@
 {
- "asOf": "2026-10-10",
- "framework": "Framework fundamental Adhi: 7 kriteria berbobot, skor 1-10; >= 7,0 = kandidat kuat",
+ "asOf": "2026-12-26",
+ "framework": "Framework fundamental Adhi: 7 kriteria berbobot, skor 1-10; >= 7,0 = kandidat kuat; tanda bahaya unlock besar = tolak",
  "criteria": [
-  {"key": "dev", "name": "Developer & survive-bear", "w": 20},
-  {"key": "adopt", "name": "Adopsi on-chain riil", "w": 18},
-  {"key": "token", "name": "Tokenomics & unlock", "w": 15},
-  {"key": "narr", "name": "Narasi + produk", "w": 15},
-  {"key": "mcap", "name": "Market cap sweet spot", "w": 12},
-  {"key": "hold", "name": "Distribusi holder", "w": 10},
-  {"key": "liq", "name": "Likuiditas & listing", "w": 10}
+  {
+   "key": "dev",
+   "name": "Developer & survive-bear",
+   "w": 20
+  },
+  {
+   "key": "adopt",
+   "name": "Adopsi on-chain riil",
+   "w": 18
+  },
+  {
+   "key": "token",
+   "name": "Tokenomics & unlock",
+   "w": 15
+  },
+  {
+   "key": "narr",
+   "name": "Narasi + produk",
+   "w": 15
+  },
+  {
+   "key": "mcap",
+   "name": "Market cap sweet spot",
+   "w": 12
+  },
+  {
+   "key": "hold",
+   "name": "Distribusi holder",
+   "w": 10
+  },
+  {
+   "key": "liq",
+   "name": "Likuiditas & listing",
+   "w": 10
+  }
  ],
  "coins": {
-  "ETH": {"s": {"dev": 9, "adopt": 6, "token": 7, "narr": 7, "mcap": 2, "hold": 8, "liq": 10}, "snap": "Mcap $304 miliar · supply 100% beredar · TVL $51 miliar (1 th lalu $93 miliar) · revenue 30 hari naik", "note": "Ekosistem developer terbesar dan aset institusi (ETF, RWA). Kelemahan: kapitalisasi sudah $300 miliar sehingga 2x butuh arus modal sangat besar, dan TVL turun ±45% setahun."},
-  "SOL": {"s": {"dev": 9, "adopt": 6, "token": 6, "narr": 7, "mcap": 4, "hold": 7, "liq": 10}, "snap": "Mcap $65 miliar · 93% beredar · TVL $6,2 miliar (1 th lalu $12,6 miliar) · developer baru 2025 terbanyak", "note": "Paling banyak menarik developer baru dan punya ETF. Kelemahan: inflasi staking masih ada dan TVL turun separuh dalam setahun."},
-  "HYPE": {"s": {"dev": 7, "adopt": 8, "token": 4, "narr": 8, "mcap": 5, "hold": 5, "liq": 9}, "snap": "Mcap $18,7 miliar · FDV $80 miliar · baru 22% beredar · revenue perps ±$680 juta/tahun · unlock tim bulanan", "note": "Revenue riil terbesar di daftar ini dan buyback Assistance Fund. Kelemahan besar: baru 22% supply beredar dengan unlock tim tiap bulan (±6 Nov berikutnya). Data aktivitas developer publik tidak ditemukan, dinilai konservatif."},
-  "LINK": {"s": {"dev": 9, "adopt": 7, "token": 5, "narr": 8, "mcap": 6, "hold": 6, "liq": 10}, "snap": "Mcap $9,8 miliar · 77% beredar · aktivitas GitHub teratas (Santiment Q1 2026) · infrastruktur oracle & CCIP", "note": "Infrastruktur RWA/institusi dengan developer paling aktif. Kelemahan: ±23% supply non-sirkulasi masih dipegang tim/cadangan dan value accrual ke token belum kuat."},
-  "PENDLE": {"s": {"dev": 7, "adopt": 6, "token": 6, "narr": 6, "mcap": 9, "hold": 6, "liq": 7}, "snap": "Mcap $370 jt · FDV $600 jt · 62% beredar · TVL $1,2 miliar (jauh di bawah puncak)", "note": "Market cap ideal untuk multi-bagger dan produk yield yang terbukti. Kelemahan: TVL dan aktivitas turun dari puncak, emisi masih berjalan."},
-  "INJ": {"s": {"dev": 6, "adopt": 3, "token": 8, "narr": 6, "mcap": 8, "hold": 6, "liq": 7}, "snap": "Mcap $700 jt · 100% beredar · burn mingguan (>6,9 jt INJ terbakar) · TVL ±$10 jt · revenue ±$3,7 jt/tahun", "note": "Tokenomics deflasi terbaik (sudah 100% beredar, burn rutin). Kelemahan: adopsi on-chain sangat kecil, TVL dan revenue jauh tertinggal; katalis ETF belum pasti."},
-  "TAO": {"s": {"dev": 8, "adopt": 6, "token": 6, "narr": 9, "mcap": 7, "hold": 6, "liq": 8}, "snap": "Mcap $3,1 miliar · FDV $5,8 miliar · 54% beredar · TVL subnet ±$0,55 miliar · emisi turun setelah halving", "note": "Narasi AI terkuat dengan ekosistem subnet yang terus dibangun. Kelemahan: revenue riil belum jelas dan 46% supply belum beredar."}
+  "ETH": {
+   "name": "Ethereum",
+   "s": {
+    "dev": 9,
+    "adopt": 5,
+    "token": 7,
+    "narr": 7,
+    "mcap": 3,
+    "hold": 8,
+    "liq": 10
+   },
+   "src": {
+    "gecko": "ethereum",
+    "fees": "ethereum",
+    "chain": "Ethereum"
+   },
+   "note": "Ekosistem developer terbesar (peringkat 1 ekosistem Santiment, 18 Des 2026) dan punya ETF. Kelemahan: kapitalisasi sangat besar sehingga kelipatan tinggi sulit, dan TVL turun hampir separuh dalam setahun."
+  },
+  "SOL": {
+   "name": "Solana",
+   "s": {
+    "dev": 9,
+    "adopt": 5,
+    "token": 6,
+    "narr": 7,
+    "mcap": 5,
+    "hold": 7,
+    "liq": 10
+   },
+   "src": {
+    "gecko": "solana",
+    "fees": "solana",
+    "chain": "Solana"
+   },
+   "note": "Tetap di papan atas aktivitas developer (Santiment, 21 Des 2026) dan punya ETF. Kelemahan: TVL turun separuh setahun, fee jaringan menurun, inflasi staking masih ada."
+  },
+  "HYPE": {
+   "name": "Hyperliquid",
+   "s": {
+    "dev": 7,
+    "adopt": 8,
+    "token": 4,
+    "narr": 8,
+    "mcap": 5,
+    "hold": 5,
+    "liq": 9
+   },
+   "src": {
+    "gecko": "hyperliquid",
+    "fees": "hyperliquid",
+    "chain": "Hyperliquid L1"
+   },
+   "note": "Pendapatan riil terbesar di daftar ini dan dipakai untuk membeli kembali HYPE. Kelemahan: baru sekitar seperempat supply beredar dan token tim terbuka tiap tanggal 6 sampai 2027. Aktivitas developer publik tidak ditemukan, dinilai konservatif."
+  },
+  "LINK": {
+   "name": "Chainlink",
+   "s": {
+    "dev": 9,
+    "adopt": 7,
+    "token": 5,
+    "narr": 8,
+    "mcap": 6,
+    "hold": 6,
+    "liq": 10
+   },
+   "src": {
+    "gecko": "chainlink",
+    "fees": "chainlink"
+   },
+   "note": "Infrastruktur oracle & CCIP dengan developer paling aktif di ranking Santiment (21 Des 2026). Kelemahan: ±22% supply belum beredar dan nilai ke pemegang token belum sekuat pemakaiannya."
+  },
+  "NEAR": {
+   "name": "NEAR",
+   "s": {
+    "dev": 8,
+    "adopt": 6,
+    "token": 7,
+    "narr": 8,
+    "mcap": 7,
+    "hold": 5,
+    "liq": 9
+   },
+   "src": {
+    "gecko": "near",
+    "fees": "near",
+    "chain": "Near"
+   },
+   "note": "Skor pertama. NEAR Intents memproses ±$10,4 miliar di Q3 2026 (Nansen) dan inflasi maksimum disetujui turun dari 2,5% ke 1,6% dalam 24 bulan; peringkat 3 developer sektor AI (Santiment, 4 Des). Kelemahan: fee & TVL chain sendiri kecil. Distribusi holder belum diverifikasi, dinilai konservatif."
+  },
+  "TAO": {
+   "name": "Bittensor",
+   "s": {
+    "dev": 8,
+    "adopt": 6,
+    "token": 6,
+    "narr": 9,
+    "mcap": 7,
+    "hold": 6,
+    "liq": 8
+   },
+   "src": {
+    "gecko": "bittensor",
+    "protocol": "bittensor-dtao"
+   },
+   "note": "Narasi AI terkuat dengan ekosistem subnet yang berjalan. Kelemahan: pendapatan riil tidak tersedia di DefiLlama sehingga adopsi sulit dibuktikan, dan ±44% supply belum beredar."
+  },
+  "ONDO": {
+   "name": "Ondo",
+   "s": {
+    "dev": 6,
+    "adopt": 7,
+    "token": 2,
+    "narr": 9,
+    "mcap": 9,
+    "hold": 4,
+    "liq": 8
+   },
+   "src": {
+    "gecko": "ondo-finance",
+    "fees": "ondo-finance"
+   },
+   "unlock": {
+    "date": "2027-01-17",
+    "tokens": 1710000000.0,
+    "note": "Pelacak berbeda: 1,71 miliar (Vylos, Tokenomics.com) sampai 1,94 miliar (Tokenomist, Coinglass), 17–18 Jan 2027."
+   },
+   "note": "Skor pertama. Pemimpin saham & Treasury tertokenisasi (narasi RWA nyata). Kelemahan besar: unlock Januari 2027 sangat besar dan fee produk hampir tidak mengalir ke pemegang token. Distribusi holder terkonsentrasi di alokasi tim/ekosistem, dinilai konservatif."
+  },
+  "INJ": {
+   "name": "Injective",
+   "s": {
+    "dev": 6,
+    "adopt": 3,
+    "token": 8,
+    "narr": 6,
+    "mcap": 9,
+    "hold": 6,
+    "liq": 7
+   },
+   "src": {
+    "gecko": "injective-protocol",
+    "fees": "injective",
+    "chain": "Injective"
+   },
+   "note": "Tokenomics terbaik di daftar ini (100% beredar, burn rutin). Kelemahan: pemakaian on-chain sangat kecil dan masih menyusut."
+  },
+  "PENDLE": {
+   "name": "Pendle",
+   "s": {
+    "dev": 7,
+    "adopt": 4,
+    "token": 6,
+    "narr": 5,
+    "mcap": 9,
+    "hold": 6,
+    "liq": 7
+   },
+   "src": {
+    "gecko": "pendle",
+    "fees": "pendle",
+    "protocol": "pendle"
+   },
+   "note": "Produk yield terbukti dengan porsi besar pendapatan untuk buyback. Kelemahan: TVL dan pendapatan jatuh jauh sepanjang 2026, jadi skor adopsi dan narasi diturunkan."
+  }
  },
  "sources": [
-  ["CoinGecko market data (10 Okt 2026)", "https://www.coingecko.com"],
-  ["DefiLlama TVL & revenue (10 Okt 2026)", "https://defillama.com"],
-  ["Santiment Q1 2026 GitHub activity", "https://blockeden.xyz/blog/2026/03/15/santiment-q1-2026-github-activity-rankings-developer-commits-building-vs-marketing/"],
-  ["Syndica/Electric Capital: developer baru Solana vs Ethereum", "https://finance.yahoo.com/markets/crypto/articles/solana-just-overtook-ethereum-developer-094509890.html"],
-  ["Chainspect developer activity", "https://chainspect.app/dashboard/developer-activity"],
-  ["Injective burn & ETF (Jul 2026)", "https://coinmarketcap.com/top-stories/6a454ac2fddb8f35bf739949/"]
+  [
+   "CoinGecko: harga, market cap, supply (live)",
+   "https://www.coingecko.com"
+  ],
+  [
+   "DefiLlama: TVL, fee, pendapatan (live)",
+   "https://defillama.com"
+  ],
+  [
+   "Santiment: proyek ekosistem Solana, 21 Des 2026",
+   "https://app.santiment.net/insights/read/these-solana-based-projects-top-the-development-activity-charts-to-close-out-2026-11430"
+  ],
+  [
+   "Developer altcoin AI (Santiment), Des 2026",
+   "https://cryptonews.net/news/altcoins/33732693/"
+  ],
+  [
+   "NEAR: volume Intents Q3 2026",
+   "https://www.altcoinbuzz.io/near-protocol-q3-2026-on-chain-activity-intents"
+  ],
+  [
+   "NEAR: inflasi turun ke 1,6%",
+   "https://www.altcoinbuzz.io/near-protocol-cuts-token-inflation-to-1-6-percent"
+  ],
+  [
+   "ONDO: jadwal unlock (Tokenomist)",
+   "https://tokenomist.ai/ondo-finance"
+  ],
+  [
+   "ONDO: jadwal unlock (Vylos)",
+   "https://www.vylos.io/unlocks/ondo-finance"
+  ],
+  [
+   "HYPE: unlock tim & dana buyback",
+   "https://www.dextools.io/news/hyperliquid-hype-unlock-july-2026-buyback-fund-onchain-data"
+  ],
+  [
+   "Pendle: pendapatan turun, buyback",
+   "https://www.livebitcoinnews.com/pendle-drops-85-as-revenue-slumps-buyback-shift-signals-turnaround"
+  ]
  ]
 }

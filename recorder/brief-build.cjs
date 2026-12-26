@@ -104,7 +104,6 @@ async function build(narrFile, out = PREV) {
   check(N.bias && typeof N.bias.score === "number" && N.bias.label && N.bias.note, "bias {score,label,note} wajib", errs);
   check(Array.isArray(N.summary) && N.summary.length >= 2 && N.summary.every(x => TONES.includes(x.tone) && x.title && x.text), "summary minimal 2 item {tone,title,text}", errs);
   check(Array.isArray(N.events) && N.events.every(e => /^\d{4}-\d{2}-\d{2}$/.test(e.day) && e.title && TONES.includes(e.tone)), "events: day YYYY-MM-DD, title, tone", errs);
-  check(Array.isArray(N.reminders), "reminders harus array", errs);
   check(Array.isArray(N.actions) && N.actions.length && N.actions.every(a => a.sym && a.action && TONES.includes(a.tone) && a.inval), "actions {sym,action,tone,inval} wajib", errs);
   check(Array.isArray(N.risk) && N.risk.length, "risk wajib", errs);
   check(Array.isArray(N.sources) && N.sources.length >= 3 && N.sources.every(s => Array.isArray(s) && /^https?:\/\//.test(s[1])), "sources minimal 3 [judul,url]", errs);
@@ -131,7 +130,7 @@ async function build(narrFile, out = PREV) {
     date: w.toISOString().slice(0, 10),
     snapshot: `${HARI[w.getUTCDay()]}, ${w.getUTCDate()} ${BLN[w.getUTCMonth()]} ${w.getUTCFullYear()} · ${String(w.getUTCHours()).padStart(2, "0")}:${String(w.getUTCMinutes()).padStart(2, "0")} WIB`,
     source: `Harga & EMA: OKX candle harian (close ${b.closeDate} UTC = 07:00 WIB) · Narasi: Claude (riset web)`,
-    bias: N.bias, coins: prev.coins || {}, summary: N.summary, events: N.events, eventsNote: N.eventsNote || "", reminders: N.reminders || [],
+    bias: N.bias, coins: prev.coins || {}, summary: N.summary, events: N.events, eventsNote: N.eventsNote || "",
     btc: {
       price: b.p, d7: b.d7, d30: b.d30, hi50: b.hi50, lo50: b.lo50, range: [Math.floor(lo * 0.98 / 500) * 500, Math.ceil(hi * 1.02 / 500) * 500],
       zones: z, ema: [emaRow("EMA5", b.ema5, b.slope5), emaRow("EMA25", b.ema25, b.slope25), emaRow("EMA99", b.ema99, b.slope99)],

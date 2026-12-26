@@ -1,9 +1,9 @@
-/* Crypto ETF Daily Brief view. Reads data/brief.json (written every weekday ~07:00 WIB by a
-   Claude Routine via recorder/brief-build.cjs; older weekly briefs came from a claude.ai artifact), data/etf.json (spot ETF flows per coin + BTC issuers, refreshed hourly by the
-   recorder) and data/fundamental.json (Adhi's fundamental framework scores).
+/* Event, ETF Analysis and Teknikal BTC tabs. All three read data/brief.json (written every weekday ~07:00 WIB by a
+   Claude Routine via recorder/brief-build.cjs) and data/etf.json (spot ETF flows, refreshed by the recorder);
+   ETF Analysis > Altcoin adds Adhi's framework scores (data/fundamental.json + fundamental-live.json).
    Tones: up = green, down = red, flat = grey, swing = amber. Uses helpers from app.js. */
 "use strict";
-const BF = { data: null, etf: null, fund: null, tab: store.get("awt.bf", "ringkasan"), at: 0, charts: [], layers: store.get("awt.bfLayers", { sr: true, fib: false, main: true, alt: false }) };
+const BF = { data: null, etf: null, fund: null, live: null, tab: store.get("awt.bf", "ringkasan"), at: 0, charts: [], layers: store.get("awt.bfLayers", { sr: true, fib: false, main: true, alt: false }) };
 const TONE_ICON = { up: "▲", down: "▼", flat: "■", swing: "⇅" };
 const tchip = (tone, text) => `<span class="chip ${tone || "flat"}">${TONE_ICON[tone] || "■"} ${esc(text)}</span>`;
 const idn = (v, d = 2) => (v > 0 ? "+" : "") + Number(v).toFixed(d).replace(".", ",") + "%";
@@ -30,66 +30,56 @@ function idLevels(str) {
   }).filter(Boolean);
 }
 
+const BF_TABS = ["ringkasan", "etf", "altcoin"];
+if (!BF_TABS.includes(BF.tab)) BF.tab = "ringkasan";
+const BF_VIEW = { event: ["evHead", "evBody", "Event penting"], brief: ["bfHead", "bfBody", "ETF Analysis"], tech: ["tkHead", "tkBody", "Teknikal BTC"] };
 async function openBrief(force) {
   if (force || !BF.data || Date.now() - BF.at > 10 * 60000) {
-    $("bfHead").innerHTML = `<div class="empty">Memuat Crypto ETF Daily Brief…</div>`;
-    try {
-      const [d, e, f] = await Promise.all([fetchData("data/brief.json"), fetchData("data/etf.json").catch(() => null), fetchData("data/fundamental.json").catch(() => null)]);
-      BF.data = d; BF.etf = e; BF.fund = f; BF.at = Date.now();
-    } catch {}
+    if (!BF.data) for (const [h] of Object.values(BF_VIEW)) $(h).innerHTML = `<div class="empty">Memuat brief harian…</div>`;
+    const get = f => fetchData("data/" + f).catch(() => null);
+    const [d, e, f, l] = await Promise.all([get("brief.json"), get("etf.json"), get("fundamental.json"), get("fundamental-live.json")]);
+    if (d) { BF.data = d; BF.at = Date.now(); } BF.etf = e || BF.etf; BF.fund = f || BF.fund; BF.live = l || BF.live;
   }
   renderBrief();
 }
-
-function killCharts() { for (const c of BF.charts) { try { c.remove(); } catch {} } BF.charts = []; }
-
+function killCharts() { for (const c of BF.charts) { try { c.remove(); } catch {} } BF.charts = []; BF.btcSeries = null; }
 function etfLastDate() {
   const a = BF.etf && BF.etf.assets && BF.etf.assets.BTC;
   return a && a.days.length ? a.days[a.days.length - 1].date : null;
 }
-function renderBrief() {
-  killCharts();
-  if (!BF.data) {
-    $("bfHead").innerHTML = `<div class="empty">Data brief belum ada. Brief harian dibuat otomatis Senin–Jumat ±07.00 WIB; coba muat ulang nanti.</div><div class="bf-tools"><button class="pri" data-bfreload>Muat ulang</button></div>`;
-    $("bfBody").innerHTML = "";
-    return;
-  }
-  const D = BF.data, ld = etfLastDate(), daily = D.kind === "daily";
-  // stale when the brief is older than the latest weekday 07:00 WIB (plus a 1 hour grace)
-  const wib = new Date(Date.now() + 7 * 36e5); let due = new Date(Date.UTC(wib.getUTCFullYear(), wib.getUTCMonth(), wib.getUTCDate(), 8) - 7 * 36e5);
+// stale when the brief is older than the latest weekday 07:00 WIB (checked from 08:00)
+function briefStale(D) {
+  const w = new Date(Date.now() + 7 * 36e5); let due = new Date(Date.UTC(w.getUTCFullYear(), w.getUTCMonth(), w.getUTCDate(), 8) - 7 * 36e5);
   while (due > Date.now() || [0, 6].includes(new Date(due.getTime() + 7 * 36e5).getUTCDay())) due = new Date(due - 864e5);
-  const stale = !D.syncedAt || Date.parse(D.syncedAt) < due.getTime() - 36e5;
-  $("bfHead").innerHTML = `
-    <div class="k">Crypto ETF ${daily ? "Daily" : "Weekly"} Brief · update Senin–Jumat ±07.00 WIB</div>
-    <h1>${daily ? esc(D.period) : "Minggu " + esc(D.period)}</h1>
-    ${stale ? `<div class="bf-stale">Brief ini belum diperbarui sejak ${esc(D.snapshot)}. Update berikutnya hari kerja ±07.00 WIB.</div>` : ""}
-    <div class="bf-meta"><span>Snapshot <b>${esc(D.snapshot)}</b></span><span>${esc(D.source)}</span>${ld ? `<span>Arus ETF <b>CoinMarketCap</b> · s/d ${dLabel(ld)}</span>` : ""}</div>
-    <div class="legend2">${tchip("up", "Naik · Beli · Long")}${tchip("down", "Turun · Jual · Short")}${tchip("flat", "Netral · Tahan")}${tchip("swing", "Dua arah")}</div>
-    <div class="bf-tools"><button data-bfreload>Muat ulang</button>${D.artifact ? `<a class="pri" href="${esc(D.artifact)}" target="_blank" rel="noopener">Buka versi lengkap ↗</a>` : ""}</div>`;
-  for (const b of $("bfTabs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.bf === BF.tab);
-  const R = { ringkasan: bfRingkasan, etf: bfEtf, event: bfEvent, pengingat: bfPengingat, teknikal: bfTeknikal, altcoin: bfAltcoin, aksi: bfAksi }[BF.tab] || bfRingkasan;
-  try { $("bfBody").innerHTML = R(D); }
-  catch (e) { console.warn(e); $("bfBody").innerHTML = `<div class="empty">Bagian ini tidak bisa ditampilkan karena format data berubah. Coba muat ulang.</div>`; return; }
-  if (BF.tab === "teknikal") mountBtcChart(D);
-  if (BF.tab === "altcoin") mountAltCharts(D);
+  return !D.syncedAt || Date.parse(D.syncedAt) < due.getTime() - 36e5;
 }
-
-$("bfTabs").addEventListener("click", e => {
-  const b = e.target.closest("button[data-bf]"); if (!b) return;
-  BF.tab = b.dataset.bf; store.set("awt.bf", BF.tab); renderBrief();
-});
+function renderBrief() {
+  const v = BF_VIEW[VIEW]; if (!v) return;
+  killCharts();
+  const [head, body, title] = v, D = BF.data;
+  if (!D) {
+    $(head).innerHTML = `<div class="empty">Brief belum bisa dibuka. Brief dibuat otomatis Senin–Jumat ±07.00 WIB.</div><div class="bf-tools"><button class="pri" data-bfreload>Muat ulang</button></div>`;
+    $(body).innerHTML = ""; return;
+  }
+  const ld = etfLastDate();
+  $(head).innerHTML = `
+    <div class="bf-h1"><h1>${title}</h1><button class="copyb" data-bfreload>Muat ulang</button></div>
+    ${briefStale(D) ? `<div class="bf-stale">Brief belum diperbarui sejak ${esc(D.snapshot)}. Update berikutnya hari kerja ±07.00 WIB.</div>` : ""}
+    <div class="bf-meta"><span>Brief <b>${esc(D.snapshot)}</b></span>${VIEW === "brief" && ld ? `<span>Arus ETF s/d <b>${dLabel(ld)}</b></span>` : ""}</div>`;
+  if (VIEW === "brief") for (const b of $("bfTabs").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.bf === BF.tab);
+  const R = VIEW === "event" ? bfEvent : VIEW === "tech" ? bfTeknikal : { ringkasan: bfRingkasan, etf: bfEtf, altcoin: bfAltcoin }[BF.tab];
+  try { $(body).innerHTML = R(D); }
+  catch (e) { console.warn(e); $(body).innerHTML = `<div class="empty">Bagian ini tidak bisa ditampilkan karena format data berubah. Coba muat ulang.</div>`; return; }
+  if (VIEW === "tech") mountBtcChart(D);
+  if (VIEW === "brief" && BF.tab === "altcoin") mountAltCharts(D);
+}
+$("bfTabs").addEventListener("click", e => { const b = e.target.closest("button[data-bf]"); if (!b) return; BF.tab = b.dataset.bf; store.set("awt.bf", BF.tab); renderBrief(); });
 document.addEventListener("click", e => {
   if (e.target.closest("[data-bfreload]")) { openBrief(true); return; }
   const g = e.target.closest("[data-bfgo]");
   if (g) { BF.tab = g.dataset.bfgo; store.set("awt.bf", BF.tab); renderBrief(); window.scrollTo(0, 0); return; }
   const ly = e.target.closest("[data-layer]");
-  if (ly) { BF.layers[ly.dataset.layer] = !BF.layers[ly.dataset.layer]; store.set("awt.bfLayers", BF.layers); ly.setAttribute("aria-pressed", BF.layers[ly.dataset.layer]); if (BF.btcSeries) applyBtcLayers(); return; }
-  const c = e.target.closest("[data-copy]");
-  if (c) {
-    const done = () => { c.textContent = "Tersalin ✓"; setTimeout(() => (c.textContent = "Salin"), 1600); };
-    try { navigator.clipboard.writeText(c.dataset.copy).then(done, () => toast("Salin tidak didukung. Tekan lama teks di atas untuk menyalin.")); }
-    catch { toast("Salin tidak didukung. Tekan lama teks di atas untuk menyalin."); }
-  }
+  if (ly) { BF.layers[ly.dataset.layer] = !BF.layers[ly.dataset.layer]; store.set("awt.bfLayers", BF.layers); ly.setAttribute("aria-pressed", BF.layers[ly.dataset.layer]); if (BF.btcSeries) applyBtcLayers(); }
 });
 
 /* ---------- shared chart helper ---------- */
@@ -112,8 +102,8 @@ function makeCandleChart(el, cs, height) {
 const noLib = el => { el.innerHTML = `<div class="empty">Library chart gagal dimuat.</div>`; };
 
 /* ---------- ETF / ETP accumulation model ---------- */
-function etfMetrics(sym) {
-  const a = BF.etf && BF.etf.assets && BF.etf.assets[sym];
+function etfMetrics(sym, etf = BF.etf) {
+  const a = etf && etf.assets && etf.assets[sym];
   if (!a || a.days.length < 5) return null;
   const d = a.days, last = d[d.length - 1], t0 = Date.parse(last.date);
   const since = n => d.filter(x => Date.parse(x.date) > t0 - n * 86400e3);
@@ -186,7 +176,7 @@ function etfCard(m) {
   </article>`;
 }
 function bfEtf() {
-  const ms = ["BTC", "ETH", "SOL"].map(etfMetrics).filter(Boolean);
+  const ms = ["BTC", "ETH", "SOL"].map(x => etfMetrics(x)).filter(Boolean);
   if (!ms.length) return `<div class="empty">Data arus ETF belum tersedia. Perekam GitHub Actions mengambilnya dari CoinMarketCap setiap jam.</div>`;
   const iss = BF.etf.issuers && BF.etf.issuers.BTC;
   let issHtml = "";
@@ -224,7 +214,7 @@ function biasHTML(b) {
 }
 function bfRingkasan(D) {
   const B = D.btc, pos = clamp((B.price - B.lo50) / (B.hi50 - B.lo50) * 100, 0, 100);
-  const ms = ["BTC", "ETH", "SOL"].map(etfMetrics).filter(Boolean);
+  const ms = ["BTC", "ETH", "SOL"].map(x => etfMetrics(x)).filter(Boolean);
   return `<div class="bf-grid">
     <article class="bf-card glow">
       <div style="display:flex;align-items:center;gap:10px">${logo("BTC", "lg")}<div><b style="font-size:16px">Bitcoin</b><div class="foot">Harga snapshot</div></div></div>
@@ -237,29 +227,25 @@ function bfRingkasan(D) {
       ${ms.map(m => `<div style="display:flex;align-items:center;gap:10px">${logo(m.sym, "sm")}<b style="width:38px">${m.sym}</b><span class="chip ${PHASE[m.phase].tone}" style="flex:1;justify-content:center">${PHASE[m.phase].label}</span><b class="num" style="width:32px;text-align:right">${m.score}</b></div>`).join("")}
       <button class="copyb" data-bfgo="etf">Lihat arus ETF ›</button></article>` : ""}
   </div>
-  <div class="bf-grid">${(D.summary || []).map(s => `<article class="bf-card t-${s.tone}"><h3><span class="tone-${s.tone}">${TONE_ICON[s.tone] || "■"}</span>${esc(s.title)}</h3><p>${esc(s.text)}</p></article>`).join("")}</div>`;
+  <div class="bf-grid">${(D.summary || []).map(s => `<article class="bf-card t-${s.tone}"><h3><span class="tone-${s.tone}">${TONE_ICON[s.tone] || "■"}</span>${esc(s.title)}</h3><p>${esc(s.text)}</p></article>`).join("")}</div>
+  ${D.risk && D.risk.length ? `<div class="risk-box"><h3>⚠ Catatan risiko</h3><ul>${D.risk.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : ""}
+  ${srcHTML(D)}`;
 }
+const srcHTML = D => (D.sources && D.sources.length ? `<details class="why bf-card"><summary>Sumber data &amp; berita (${D.sources.length})</summary><ul>${D.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>` : "");
 
-/* ---------- Event ---------- */
+/* ---------- Event: upcoming first, finished ones dimmed below ---------- */
 function bfEvent(D) {
-  return `<div class="bf-grid">${D.events.map(e => `<article class="bf-card t-${e.tone}${e.upcoming ? " dashed" : ""}">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="when">${esc(e.date)} · ${e.time === "—" ? "sepanjang hari" : esc(e.time) + " WIB"}</span>${e.upcoming ? `<span class="chip swing">🔔 Akan datang</span>` : ""}<span class="chip dim" style="margin-left:auto">${esc(e.scope)}</span></div>
+  const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), days = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
+  const card = e => { const n = days(e.day), past = n < 0; return `<article class="bf-card t-${e.tone}${past ? " past" : ""}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="when">${esc(e.date)} · ${!e.time || e.time === "—" ? "sepanjang hari" : esc(e.time) + " WIB"}</span><span class="chip ${past ? "dim" : n <= 1 ? "swing" : "flat"}">${past ? "sudah lewat" : n === 0 ? "hari ini" : n === 1 ? "besok" : n + " hari lagi"}</span><span class="chip dim" style="margin-left:auto">${esc(e.scope)}</span></div>
     <h3><span class="tone-${e.tone}">${TONE_ICON[e.tone] || "■"}</span>${esc(e.title)}</h3>
     <p>${esc(e.detail)}</p>
     <div class="scn">${e.up ? `<div class="up"><b>▲ Skenario hijau</b> · ${esc(e.up)}</div>` : ""}${e.down ? `<div class="down"><b>▼ Skenario merah</b> · ${esc(e.down)}</div>` : ""}</div>
-  </article>`).join("")}</div>${D.eventsNote ? `<div class="foot">${esc(D.eventsNote)}</div>` : ""}`;
-}
-
-/* ---------- Pengingat ---------- */
-function bfPengingat(D) {
-  return `<div class="foot" style="color:var(--muted)">Salin kalimat Siri lalu ucapkan ke iPhone, atau buat manual di Reminders dengan judul, tanggal dan jam alert.</div>
-  <div class="bf-grid">${D.reminders.map(r => `<article class="bf-card">
-    <h3>🔔 ${esc(r.title)}</h3>
-    <div class="when">${esc(r.when)} · alert ${esc(r.alert)}</div>
-    <p>${esc(r.note)}</p>
-    <div class="siri">${esc(r.siri)}</div>
-    <button class="copyb" data-copy="${esc(r.siri)}">Salin</button>
-  </article>`).join("")}</div>`;
+  </article>`; };
+  const ev = D.events.slice().sort((a, b) => a.day.localeCompare(b.day) || String(a.time).localeCompare(String(b.time))), next = ev.filter(e => days(e.day) >= 0), old = ev.filter(e => days(e.day) < 0);
+  return `${next.length ? `<div class="bf-grid">${next.map(card).join("")}</div>` : `<article class="panel"><div class="empty">Tidak ada event tersisa di brief terakhir. Daftar baru muncul di brief hari kerja berikutnya.</div></article>`}
+  ${old.length ? `<div class="bucket-h">Sudah lewat</div><div class="bf-grid">${old.reverse().map(card).join("")}</div>` : ""}
+  ${D.eventsNote ? `<div class="foot">${esc(D.eventsNote)}</div>` : ""}${srcHTML(D)}`;
 }
 
 /* ---------- Teknikal BTC: one candle chart with S/R, Fibonacci and both Elliott counts ---------- */
@@ -345,10 +331,9 @@ function applyBtcLayers() {
 
 /* ---------- Altcoin: candle chart + 2-year recommendation per token ---------- */
 function fundScore(sym) {
-  const F = BF.fund, c = F && F.coins && F.coins[sym];
-  if (!c) return null;
-  const tot = F.criteria.reduce((s, k) => s + (c.s[k.key] || 0) * k.w, 0) / 100;
-  return { tot, c, criteria: F.criteria };
+  const r = MARKET.fundTotal(BF.fund, sym, BF.live); if (!r) return null;
+  r.flags = MARKET.fundFlags(r, Date.now()); r.reject = r.flags.some(f => f.reject);
+  return r;
 }
 function twoYear(t, D) {
   const f = fundScore(t.sym), act = (D.actions || []).find(a => a.sym === t.sym);
@@ -358,7 +343,7 @@ function twoYear(t, D) {
   tech = clamp(tech, 0, 100);
   const fs = f ? f.tot : 6;
   const score = Math.round(clamp(fs * 10 * 0.7 + tech * 0.3, 1, 100));
-  let verdict = score >= 65 && fs >= 6.5 ? "MASUK" : fs < 6 || score < 45 ? "HINDARI" : "TAHAN";
+  let verdict = f && f.reject ? "HINDARI" : score >= 65 && fs >= 6.5 ? "MASUK" : fs < 6 || score < 45 ? "HINDARI" : "TAHAN";
   const why = verdict === "MASUK" ? "Cicil bertahap selama 2 tahun (DCA), utamakan beli di zona support."
     : verdict === "TAHAN" ? "Pegang posisi yang ada; tambah hanya di support kuat atau setelah fundamental membaik."
     : "Jangan tambah posisi; kalau ingin tetap punya, cukup porsi kecil.";
@@ -381,8 +366,8 @@ function bfAltcoin(D) {
         <div class="k">Rekomendasi investasi 2 tahun</div>
         <div style="display:flex;align-items:center;gap:12px">${bigRing(r.score, 76)}<div><div class="verdict" style="color:${VCOL[r.verdict]};border-color:${VCOL[r.verdict]}">${r.verdict}</div><div class="foot" style="margin-top:4px">${esc(r.why)}</div></div></div>
         ${f ? `<div class="k" style="margin-top:4px">Fundamental ${f.tot.toFixed(2).replace(".", ",")} / 10</div>
-        <div class="fbars">${f.criteria.map(k => { const v = f.c.s[k.key] || 0; return `<div><span>${esc(k.name)}</span><i><b style="width:${v * 10}%;background:${v >= 7 ? "var(--buy)" : v >= 5 ? "var(--warn)" : "var(--sell)"}"></b></i><em>${v}</em></div>`; }).join("")}</div>
-        <p style="font-size:12px">${esc(f.c.note)}</p><div class="foot">${esc(f.c.snap)}</div>` : `<div class="foot">Skor fundamental belum ada untuk ${esc(t.sym)}.</div>`}
+        <div class="fbars">${f.criteria.map(k => { const v = f.s[k.key] || 0; return `<div><span>${esc(k.name)}</span><i><b style="width:${v * 10}%;background:${v >= 7 ? "var(--buy)" : v >= 5 ? "var(--warn)" : "var(--sell)"}"></b></i><em>${v}</em></div>`; }).join("")}</div>
+        <p style="font-size:12px">${esc(f.c.note)}</p>${f.flags.length ? `<div class="foot" style="color:var(--warn)">${f.flags.map(x => (x.reject ? "⛔ " : "⚠ ") + esc(x.text)).join("<br>")}</div>` : ""}<button class="copyb" data-go="fund">Rincian di tab Fundamental ›</button>` : `<div class="foot">Skor fundamental belum ada untuk ${esc(t.sym)}.</div>`}
         ${r.act ? `<div class="foot">Aksi brief: <b style="color:var(--fg)">${esc(r.act.action)}</b> · invalidasi ${esc(r.act.inval)}</div>` : ""}
       </aside>
     </article>`;
@@ -411,34 +396,3 @@ function mountAltCharts(D) {
     els.forEach(el => io.observe(el));
   } else els.forEach(draw);
 }
-
-/* ---------- Aksi: big HOLD / ADD / WAIT / TRIM badges ---------- */
-const ACT_ICON = {
-  HOLD: { col: "#4f8cff", label: "HOLD", sub: "Tahan", svg: '<path d="M12 3 4 6v6c0 4.6 3.4 8.4 8 9 4.6-.6 8-4.4 8-9V6z"/><path d="m9 12 2 2 4-4"/>' },
-  ADD: { col: "#16c784", label: "ADD", sub: "Tambah", svg: '<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>' },
-  WAIT: { col: "#f3ba2f", label: "WAIT", sub: "Tunggu", svg: '<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/>' },
-  TRIM: { col: "#ea3943", label: "TRIM", sub: "Jual sebagian", svg: '<circle cx="6" cy="7" r="3"/><circle cx="6" cy="17" r="3"/><path d="M20 4 8.5 15M20 20 8.5 9"/>' }
-};
-function actBadges(action) {
-  return Object.keys(ACT_ICON).filter(k => new RegExp("\\b" + k + "\\b").test(action)).map(k => {
-    const a = ACT_ICON[k];
-    return `<span class="actb" style="--c:${a.col}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${a.svg}</svg><b>${a.label}</b><small>${a.sub}</small></span>`;
-  }).join("");
-}
-function bfAksi(D) {
-  const groups = [...new Set(D.actions.map(a => a.bucket))];
-  const desc = { Core: "aset utama", Satellite: "pendukung", "10x": "spekulatif" };
-  return `<div class="actlegend">${Object.keys(ACT_ICON).map(k => actBadges(k)).join("")}</div>` +
-    groups.map(g => `<div class="bucket-h">${esc(g)} <small>${esc(desc[g] || "")}</small></div>
-    <div class="bf-grid">${D.actions.filter(a => a.bucket === g).map(a => `<article class="bf-card t-${a.tone}">
-      <div style="display:flex;align-items:center;gap:10px">${logo(a.sym, "lg")}<b style="font-size:18px;flex:1">${esc(a.sym)}</b></div>
-      <div class="actrow">${actBadges(a.action)}</div>
-      <div class="lane up"><em>▲ Potensi long</em><span>${esc(a.long)}</span></div>
-      ${a.trim ? `<div class="lane down"><em>▼ Jual sebagian</em><span>${esc(a.trim)}</span></div>` : ""}
-      <div class="lane down"><em>✕ Invalidasi</em><span class="num">${esc(a.inval)} (close harian)</span></div>
-    </article>`).join("")}</div>`).join("") +
-    (D.risk && D.risk.length ? `<div class="risk-box"><h3>⚠ Catatan risiko</h3><ul>${D.risk.map(r => `<li>${esc(r)}</li>`).join("")}</ul></div>` : "") +
-    (D.sources && D.sources.length ? `<details class="why bf-card"><summary>Sumber data &amp; berita (${D.sources.length})</summary><ul>${D.sources.map(([t, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a></li>`).join("")}</ul></details>` : "");
-}
-
-if (VIEW === "brief") openBrief();

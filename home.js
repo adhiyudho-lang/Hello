@@ -1,0 +1,171 @@
+/* Beranda: market heatmap sized by trading volume, and volatility / correlation with BTC.
+   Volume counts from the daily candle that opens at 07:00 WIB and is compared with the previous day up to
+   the same minute (market.js dayVolume). Volatility and correlation use closed daily candles only.
+   Every figure comes from one market per coin: the one with the largest 24h volume. */
+"use strict";
+const HOME = (() => {
+  const born = Date.now(), N = 30, WINS = [30, 90, 180];
+  const S = { coins: [], vol: new Map(), day: new Map(), btc: null, at: 0, busy: false, drawAt: 0, prog: 0,
+    win: store.get("awt.volWin", 90), big: store.get("awt.heatBig", true), sort: { k: "vol", dir: -1 }, sel: null, all: false };
+  if (!WINS.includes(S.win)) S.win = 90;
+  const short = v => { const a = Math.abs(v), f = (x, u) => "$" + (x >= 100 ? x.toFixed(0) : x.toFixed(1)).replace(".", ",") + " " + u; return a >= 1e9 ? f(v / 1e9, "mlr") : a >= 1e6 ? f(v / 1e6, "jt") : f(v / 1e3, "rb"); };
+  const p0 = v => v >= 10 ? "×" + Math.round(v + 1) : (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v * 100).toFixed(0) + "%";
+  const d1 = (v, n = 1) => v.toFixed(n).replace(".", ",").replace("-", "−");
+  const tone = v => (v >= 0 ? "up" : "down");
+
+  /* ---------- data ---------- */
+  async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch {} } })); }
+  // closed daily candles, kept per device for the current trading day (they only change at 07:00 WIB)
+  const dayKey = () => new Date(Date.now()).toISOString().slice(0, 10);
+  let disk = store.get("awt.daily", null);
+  if (!disk || disk.day !== dayKey()) disk = { day: dayKey(), c: {} };
+  async function daily(mk, coin) {
+    if (disk.day !== dayKey()) disk = { day: dayKey(), c: {} };
+    const k = mk + coin, hit = disk.c[k];
+    if (hit) return hit.map(x => ({ t: x[0], o: x[1], h: x[2], l: x[3], c: x[4] }));
+    const cs = await candles(mk, coin, "1d", 215); if (!cs) return null;
+    const c = MARKET.closedDays(cs, Date.now());
+    disk.c[k] = c.map(x => [x.t, x.o, x.h, x.l, x.c]);
+    return c;
+  }
+  async function load() {
+    if (S.busy || (S.vol.size && Date.now() - S.at < 5 * 60e3)) return;
+    // wait until the exchanges have sent most pairs, otherwise large coins could be missing from the ranking
+    const top = topCoins(N); if (!okxReady || top.length < 10 || (M.BF.size + M.BS.size < 300 && Date.now() - born < 10e3)) return;
+    S.busy = true; S.coins = top; S.prog = 0;
+    try {
+      const btc = top.find(x => x.coin === "BTC") || { mk: "BS", coin: "BTC" };
+      S.btc = (await daily(btc.mk, "BTC")) || S.btc;
+      await pool(top, 6, async x => {
+        const [h1, d] = await Promise.all([candles(x.mk, x.coin, "1h", 73), daily(x.mk, x.coin)]);
+        const v = h1 && MARKET.dayVolume(h1, Date.now());
+        if (v) S.vol.set(x.coin, Object.assign(v, { src: h1.src })); else S.vol.delete(x.coin);
+        if (d) S.day.set(x.coin, d);
+        S.prog++; if (S.prog % 6 === 0) draw();
+      });
+      store.set("awt.daily", disk);
+      S.at = Date.now();
+    } finally { S.busy = false; }
+    draw(); drawRisk();
+    if (VIEW === "cycle") CYCLE.open();
+  }
+  const statsOf = (coin, win = S.win) => { const d = S.day.get(coin); return d && S.btc ? MARKET.riskStats(d, S.btc, win) : null; };
+  // share of the most traded coins above their 200-day average (needs 200 closed days)
+  function breadth() {
+    let up = 0, n = 0;
+    for (const x of S.coins) { const d = S.day.get(x.coin); if (!d || d.length < 200) continue; n++; if (d[d.length - 1].c > MARKET.mean(d.slice(-200).map(c => c.c))) up++; }
+    return n >= 10 ? { up, n, share: up / n } : null;
+  }
+
+  /* ---------- heatmap ---------- */
+  function draw() {
+    if (VIEW !== "home" || !S.coins.length) return;
+    S.drawAt = Date.now();
+    const box = $("heat"), W = box.clientWidth, ready = S.at > 0 && S.vol.size > 0, miss = S.coins.length - S.coins.filter(x => S.vol.has(x.coin)).length; if (!W) return;
+    const H = W < 560 ? 600 : W < 900 ? 640 : 560, live = new Map(topCoins(120).map(x => [x.coin, x]));
+    const items = S.coins.filter(x => S.big || (x.coin !== "BTC" && x.coin !== "ETH")).slice(0, W < 560 ? 22 : N).map(x => { const v = S.vol.get(x.coin), r = (live.get(x.coin) || x).r; return { it: x, r, v, value: ready ? (v ? v.vol : 0) : x.r.q }; });
+    const one = [...S.vol.values()][0], closed = one && one.mode === "closed";
+    $("heatNote").innerHTML = !ready ? `Menghitung volume harian ${S.prog}/${S.coins.length}… sementara ukuran memakai volume 24 jam.`
+      : closed ? "Volume hari yang baru tutup jam 07.00 WIB, dibanding hari sebelumnya." : "Volume sejak 07.00 WIB, dibanding kemarin sampai jam yang sama.";
+    if (ready && miss) $("heatNote").innerHTML += ` ${miss} coin tidak tampil karena data volumenya tidak ada.`;
+    box.style.height = H + "px";
+    box.innerHTML = MARKET.treemap(items, W, H).map(b => {
+      const { it: x, r, v } = b, ch = r.p / r.o - 1, a = clamp(Math.abs(ch) / 0.08, 0.2, 0.85), w = b.w - 3, h = b.h - 3;
+      const lv = w >= 165 && h >= 118 ? 4 : w >= 84 && h >= (w < 118 ? 106 : 90) ? 3 : w >= 56 && h >= 50 ? 2 : w >= 30 && h >= 20 ? 1 : 0, vc = v && v.chg != null ? v.chg : null;
+      const lab = `${x.coin} ${px(r.p)}, 24 jam ${pct(ch)}${v ? `, volume ${short(v.vol)}${vc == null ? "" : ` (${p0(vc)})`}` : ""}`;
+      return `<button class="tm tm${lv}" style="left:${b.x.toFixed(1)}px;top:${b.y.toFixed(1)}px;width:${Math.max(1, w).toFixed(1)}px;height:${Math.max(1, h).toFixed(1)}px;background:linear-gradient(160deg, rgba(${ch >= 0 ? "22,199,132" : "234,57,67"},${a.toFixed(2)}), rgba(12,21,38,.55))" data-heat="${x.mk}|${esc(x.coin)}" title="${esc(lab)}" aria-label="${esc(lab)}">
+        ${lv ? `<span class="t">${lv >= 3 ? logo(x.coin, "sm") : ""}${esc(x.coin)}</span>` : ""}${lv >= 2 ? `<span class="c">${pct(ch, lv >= 3 ? 2 : 1)}</span>` : ""}${lv >= 3 ? `<span class="p">${px(r.p)}</span>` : ""}
+        ${lv >= 3 && v ? `<span class="v">${lv === 4 ? "Vol " : ""}${short(v.vol)}${vc == null ? "" : `${w < 118 ? "<br>" : " "}<b>${vc >= 0 ? "▲" : "▼"}${p0(vc).replace(/[+−]/, "")}</b>`}</span>` : ""}${lv === 2 && v && h >= 66 && w >= 62 ? `<span class="v">${short(v.vol)}</span>` : ""}</button>`;
+    }).join("");
+  }
+
+  /* ---------- volatility & correlation ---------- */
+  const strength = c => (c >= 0.8 ? "sangat kuat" : c >= 0.6 ? "kuat" : c >= 0.4 ? "sedang" : c >= 0.2 ? "lemah" : "hampir tidak ada");
+  function rows() {
+    return S.coins.map((x, i) => ({ coin: x.coin, mk: x.mk, v: S.vol.get(x.coin), s: statsOf(x.coin), q: x.r.q })).filter(r => r.v)
+      .sort((a, b) => b.v.vol - a.v.vol).map((r, i) => Object.assign(r, { rank: i + 1 }));
+  }
+  function drawRisk() {
+    if (VIEW !== "home") return;
+    const all = rows(), has = all.filter(r => r.s), alt = has.filter(r => r.coin !== "BTC");
+    if (has.length < 5) { $("riskBox").innerHTML = `<article class="panel"><div class="empty">${S.busy || !S.at ? "Menghitung volatilitas dan korelasi…" : "Candle harian belum bisa diambil dari exchange."}</div></article>`; return; }
+    const get = { rank: r => -r.rank, vol: r => r.v.vol, chg: r => r.v.chg, range: r => r.s && r.s.range, corr: r => r.s && r.s.corr, beta: r => r.s && r.s.beta }[S.sort.k];
+    const list = all.slice().sort((a, b) => { const x = get(a), y = get(b); return x == null ? 1 : y == null ? -1 : (x - y) * S.sort.dir; });
+    const avg = k => MARKET.mean(alt.map(r => r.s[k])), calm = alt.reduce((a, b) => (b.s.corr < a.s.corr ? b : a)), wild = alt.reduce((a, b) => (b.s.range > a.s.range ? b : a));
+    const th = (k, t) => `<th${S.sort.k === k ? ` aria-sort="${S.sort.dir < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-rsort="${k}">${t}${S.sort.k === k ? (S.sort.dir < 0 ? " ▼" : " ▲") : ""}</button></th>`;
+    const tile = (k, v, s) => `<div class="ms"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
+    $("riskBox").innerHTML = `
+      <div class="seg" role="group" aria-label="Jendela waktu">${WINS.map(w => `<button type="button" data-rwin="${w}" aria-pressed="${w === S.win}">${w} hari</button>`).join("")}</div>
+      <div class="mstats four">${tile("Rerata gerak harian", d1(avg("range") * 100) + "%", `${alt.length} coin, tanpa BTC`)}${tile("Rerata korelasi", d1(avg("corr"), 2), strength(avg("corr")) + " dengan BTC")}${tile("Paling lepas dari BTC", esc(calm.coin), "korelasi " + d1(calm.s.corr, 2))}${tile("Paling bergejolak", esc(wild.coin), d1(wild.s.range * 100) + "% per hari")}</div>
+      <article class="panel"><div class="k">Peta risiko · ukuran titik = volume · ketuk titik</div>${scatter(alt)}</article>
+      <article class="panel" style="padding:6px 10px"><table class="tbl risk"><thead><tr>${th("rank", "#")}<th>Coin</th>${th("vol", "Volume")}${th("range", "Gerak harian")}${th("corr", "Korelasi")}</tr></thead><tbody>
+        ${(S.all ? list : list.slice(0, 15)).map(row).join("")}</tbody></table>
+        ${list.length > 15 ? `<button type="button" class="btn ghost morebtn" data-rall style="display:block;margin:10px auto 6px">${S.all ? "Ringkas" : `Tampilkan ${list.length - 15} coin lagi`}</button>` : ""}</article>
+      <details class="why"><summary>Cara membaca</summary><ul><li><b>Gerak harian</b>: rata-rata jarak harga tertinggi ke terendah dalam satu hari, dibagi harga buka.</li><li><b>Korelasi</b>: 1 = selalu searah BTC, 0 = tidak berhubungan, negatif = cenderung berlawanan.</li><li><b>Beta</b>: besarnya gerak dibanding BTC. Beta 1,5 berarti saat BTC turun 10%, coin itu rata-rata ikut turun 15%.</li><li>Dihitung dari candle harian yang sudah tutup (07.00 WIB). Angka masa lalu, bukan ramalan.</li></ul></details>`;
+  }
+  function row(r) {
+    const open = S.sel === r.coin, s = r.s, c = s && s.corr;
+    return `<tr data-rsel="${esc(r.coin)}" class="${open ? "on" : ""}"><td class="n">${r.rank}</td><td><button type="button" class="cn" aria-expanded="${open}">${logo(r.coin, "sm")}<b>${esc(r.coin)}</b></button></td><td class="n">${short(r.v.vol)}${r.v.chg == null ? "" : `<small class="${tone(r.v.chg)}">${p0(r.v.chg)}</small>`}</td><td class="n">${s ? d1(s.range * 100) + "%" : "--"}</td><td class="n">${s ? `<span class="cbar"><i style="width:${clamp(Math.abs(c), 0, 1) * 100}%"></i></span>${d1(c, 2)}` : "--"}</td></tr>${open ? `<tr class="det"><td colspan="5">${detail(r)}</td></tr>` : ""}`;
+  }
+  function detail(r) {
+    const s = r.s; if (!s) return `<div class="foot">Riwayat harian ${esc(r.coin)} terlalu pendek untuk dihitung.</div>`;
+    const d = S.day.get(r.coin), roll = r.coin === "BTC" ? [] : MARKET.rollingCorr(d, S.btc, 30, 120);
+    let svg = "";
+    if (roll.length > 5) {
+      const W = 600, H = 90, X = i => 4 + (W - 8) * i / (roll.length - 1), Y = v => 8 + (H - 16) * (1 - (v + 0.2) / 1.2);
+      svg = `<div class="k">Korelasi 30 hari bergulir · kini ${d1(roll[roll.length - 1].v, 2)}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" class="rollc" role="img" aria-label="Korelasi 30 hari bergulir"><line x1="0" x2="${W}" y1="${Y(0)}" y2="${Y(0)}" stroke="#2a3a5a" vector-effect="non-scaling-stroke"/><line x1="0" x2="${W}" y1="${Y(1)}" y2="${Y(1)}" stroke="#1b2945" vector-effect="non-scaling-stroke"/><path d="${roll.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(clamp(p.v, -0.2, 1)).toFixed(1)).join(" ")}" fill="none" stroke="#22d3ee" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="foot" style="display:flex;justify-content:space-between"><span>${df.format(new Date(roll[0].t))}</span><span>garis atas = 1, garis bawah = 0</span><span>${df.format(new Date(roll[roll.length - 1].t))}</span></div>`;
+    }
+    const fall = -s.beta * 10;
+    return `<div class="rdet"><div class="lv"><div><small>Beta ke BTC</small><span>${d1(s.beta, 2)}</span></div><div><small>Volatilitas tahunan</small><span>${d1(s.volYear * 100, 0)}%</span></div><div><small>Volume kemarin (jam sama)</small><span>${short(r.v.prev)}</span></div></div><div class="foot">Volume dari ${esc(EX[r.v.src] || r.v.src)}.</div>
+      ${r.coin === "BTC" ? "" : `<p>Saat BTC turun 10%, ${esc(r.coin)} rata-rata ${fall <= 0 ? "ikut turun" : "naik"} ±${d1(Math.abs(fall), 0)}%. Hubungannya ${strength(s.corr)}${s.corr < 0.4 ? ", jadi angka ini kurang bisa diandalkan" : ""}.</p>`}${svg}
+      ${s.short ? `<div class="foot">Riwayat baru ${s.days} hari.</div>` : ""}<div class="acts"><button type="button" class="pri" data-heat="${r.mk}|${esc(r.coin)}">Buka chart</button></div></div>`;
+  }
+  function scatter(list) {
+    const W = Math.max(300, $("riskBox").clientWidth - 30), H = W < 560 ? 340 : 400, L = 38, B = 40, T = 12, R = 14, lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.s.corr)) * 5) / 5), top = Math.ceil(Math.max(...list.map(r => r.s.range)) * 50 + .2) / 50;
+    const X = c => L + (W - L - R) * (c - lo) / (1 - lo), Y = v => T + (H - T - B) * (1 - v / top), mx = Math.max(...list.map(r => r.v.vol)), rad = r => 5 + 17 * Math.sqrt(r.v.vol / mx);
+    const xt = []; for (let c = lo; c <= 1.001; c += 0.2) xt.push(+c.toFixed(1));
+    const yt = Array.from({ length: 5 }, (_, i) => top * i / 4), taken = [];
+    const pts = list.slice().sort((a, b) => b.v.vol - a.v.vol).map(r => ({ r, x: X(r.s.corr), y: Y(r.s.range), q: rad(r) }));
+    // label only where it does not collide with another label; every value stays available in the table
+    for (const p of pts.slice().sort((a, b) => (b.r.coin === S.sel) - (a.r.coin === S.sel))) {
+      const w = p.r.coin.length * 8 + 4;
+      for (const [dx, dy, an] of [[p.q + 4, 5, "start"], [-p.q - 4, 5, "end"], [0, -p.q - 5, "middle"], [0, p.q + 16, "middle"]]) {
+        const x0 = an === "start" ? p.x + dx : an === "end" ? p.x + dx - w : p.x - w / 2, b = [x0, p.y + dy - 14, x0 + w, p.y + dy + 3];
+        if (b[0] < L || b[2] > W || b[1] < 0 || b[3] > H - B || taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue;
+        taken.push(b); p.lab = `<text x="${(p.x + dx).toFixed(1)}" y="${(p.y + dy).toFixed(1)}" text-anchor="${an}" class="sl${p.r.coin === S.sel ? " on" : ""}">${esc(p.r.coin)}</text>`; break;
+      }
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" class="scat" role="img" aria-label="Korelasi dengan BTC dan gerak harian tiap coin">
+      ${yt.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 6}" y="${Y(v) + 5}" text-anchor="end" class="ax">${(v * 100).toFixed(0)}%</text>`).join("")}
+      ${xt.map(c => `<text x="${X(c)}" y="${H - B + 20}" text-anchor="middle" class="ax">${d1(c)}</text>`).join("")}
+      <text x="${W - R}" y="${H - 3}" text-anchor="end" class="ax">korelasi dengan BTC →</text><text x="${L}" y="${H - 3}" class="ax">↑ gerak harian</text>
+      ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.q.toFixed(1)}" class="pt${p.r.coin === S.sel ? " on" : S.sel ? " off" : ""}"/>`).join("")}${pts.map(p => p.lab || "").join("")}
+      ${pts.slice().reverse().map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.max(20, p.q).toFixed(1)}" fill="transparent" data-rsel="${esc(p.r.coin)}" style="cursor:pointer"><title>${esc(p.r.coin)}: korelasi ${d1(p.r.s.corr, 2)}, gerak harian ${d1(p.r.s.range * 100)}%, volume ${short(p.r.v.vol)}</title></circle>`).join("")}</svg>`;
+  }
+
+  /* ---------- chart sheet header ---------- */
+  function statsHTML(coin) {
+    const v = S.vol.get(coin), s = statsOf(coin), c = (k, x) => `<div><small>${k}</small><span>${x}</span></div>`;
+    if (!v && !s) return "";
+    return (v ? c(v.mode === "closed" ? "Volume hari lalu" : "Volume sejak 07.00", short(v.vol)) + c("Perubahan volume", v.chg == null ? "--" : `<span class="${tone(v.chg)}" style="display:inline">${p0(v.chg)}</span>`) : "") + (s ? c(`Gerak harian ${S.win}h`, d1(s.range * 100) + "%") + (coin === "BTC" ? "" : c("Korelasi · beta BTC", `${d1(s.corr, 2)} · ${d1(s.beta, 2)}`)) : "");
+  }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-rwin],[data-rsort],[data-rall],[data-rsel],[data-hbig]"); if (!b || e.target.closest("[data-heat]")) return;
+    if (b.dataset.hbig) { S.big = b.dataset.hbig === "1"; store.set("awt.heatBig", S.big); syncBig(); return draw(); }
+    if (b.dataset.rwin) { S.win = +b.dataset.rwin; store.set("awt.volWin", S.win); }
+    else if (b.dataset.rsort) { const k = b.dataset.rsort; S.sort = S.sort.k === k ? { k, dir: -S.sort.dir } : { k, dir: -1 }; }
+    else if (b.dataset.rall !== undefined) S.all = !S.all;
+    else { const fromMap = !!b.closest("svg"); S.sel = S.sel === b.dataset.rsel && !fromMap ? null : b.dataset.rsel; if (fromMap && !S.all) S.all = rows().findIndex(r => r.coin === S.sel) >= 15 || S.sort.k !== "vol"; drawRisk(); if (fromMap) { const t = document.querySelector("tr.on"); if (t) t.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
+    drawRisk();
+  });
+  const syncBig = () => { for (const b of document.querySelectorAll("[data-hbig]")) b.setAttribute("aria-pressed", String((b.dataset.hbig === "1") === S.big)); };
+  let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { draw(); drawRisk(); }, 200); });
+  syncBig();
+  return {
+    open() { draw(); drawRisk(); load(); },
+    tick() { if (!S.at || Date.now() - S.drawAt > 5000) load(); if (Date.now() - S.drawAt > 5000) draw(); },
+    load, statsHTML, breadth, short, d1, ready: () => S.at > 0
+  };
+})();
