@@ -11,6 +11,9 @@
    Narrative JSON shape (all text Bahasa Indonesia):
    { bias:{score:-100..100,label,note}, summary:[{tone,title,text}] (3),
      events:[{day:"YYYY-MM-DD",short,icon,date,time,scope,tone,title,detail,up,down}], eventsNote,
+     // events: tab Event hanya menampilkan yang berdampak besar: FOMC, CPI, PCE, nonfarm payrolls, keputusan BoJ,
+     // expiry opsi bulanan/kuartalan, dan upgrade besar coin porto (BTC ETH SOL HYPE LINK NEAR TAO ONDO INJ PENDLE).
+     // Isi yang itu saja (boleh kosong: []), pakai kata kunci tersebut di title. Jadwal dasarnya ada di data/calendar.json.
      btc:{ zones:[{side:"up"|"down",lo,hi,label,basis}], emaStatus:{EMA20,EMA50,EMA200}, emaNote,
            main:{title,tone,path:[6 numbers 0..1.2],items:[]}, alt:{...}, fib:[{name,lv,role,fn}] },
      // EMA & Elliott untuk BTC: pakai nama EMA20/EMA50/EMA200 dan hitungan A-B-C dari draft (btc.elliott)

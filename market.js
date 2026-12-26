@@ -79,6 +79,49 @@ function regime(d1, now) {
   const state = p > e50[i] && p > e200[i] && up ? "BULLISH" : p < e50[i] && p < e200[i] ? "BEARISH" : "NEUTRAL";
   return { state, price: p, ema50: e50[i], ema200: e200[i], up, dist200: p / e200[i] - 1 };
 }
+// Bitcoin cycles: a cycle peak is an all-time high that then fell at least 50% and stood for a year or more.
+// Phase lengths use completed stretches of 14+ days, so one-day flips around the average do not count.
+function cycles(cs) {
+  const N = cs.length, D = 864e5, peaks = []; let p = 0;
+  const close = q => { let g = p; for (let i = p; i < q; i++) if (cs[i].l < cs[g].l) g = i; if (cs[Math.min(q, N - 1)].t - cs[p].t >= 365 * D && cs[g].l <= cs[p].h * 0.5) peaks.push({ i: p, low: g }); };
+  for (let i = 1; i < N; i++) if (cs[i].h > cs[p].h) { close(i); p = i; }
+  close(N);
+  if (!peaks.length) return null;
+  const list = peaks.map((k, j) => {
+    const end = j + 1 < peaks.length ? peaks[j + 1].i : N - 1, px = cs[k.i].h, series = [];
+    for (let i = k.i; i <= end; i += 7) series.push([i - k.i, +(cs[i].c / px).toFixed(4)]);
+    if ((end - k.i) % 7) series.push([end - k.i, +(cs[end].c / px).toFixed(4)]);
+    return { peak: { t: cs[k.i].t, px }, low: { t: cs[k.low].t, px: cs[k.low].l, day: k.low - k.i, dd: +(cs[k.low].l / px - 1).toFixed(4) }, len: j + 1 < peaks.length ? end - k.i : null, series };
+  });
+  const cur = list[list.length - 1], day = N - 1 - peaks[peaks.length - 1].i, done = list.slice(0, -1);
+  // where the earlier cycles stood on the same day, and what followed
+  done.forEach((c, j) => { const i = peaks[j].i + day, at = k => (i + k < N ? cs[i + k].c : null); c.same = { pct: +(at(0) / c.peak.px).toFixed(4), d180: at(180) ? +(at(180) / at(0) - 1).toFixed(4) : null, d365: at(365) ? +(at(365) / at(0) - 1).toFixed(4) : null }; });
+  const ep = []; let ath = 0, sum = 0;
+  cs.forEach((c, i) => { ath = Math.max(ath, c.h); sum += c.c; if (i >= 200) sum -= cs[i - 200].c; if (i < 199) return; const k = phaseOf(c.c > sum / 200, 1 - c.c / ath), e = ep[ep.length - 1]; if (e && e.k === k) e.n++; else ep.push({ k, n: 1 }); });
+  const phases = {}; for (const k in PHASES) { const a = ep.slice(0, -1).filter(e => e.k === k && e.n >= 14).map(e => e.n).sort((x, y) => x - y), m = a.length >> 1; phases[k] = a.length ? { n: a.length, med: Math.round(a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2), lo: a[0], hi: a[a.length - 1] } : null; }
+  return { at: cs[N - 1].t, day, est: done.length ? Math.round(done.reduce((s, c) => s + c.len, 0) / done.length) : null, list, phases, phase: { key: ep[ep.length - 1].k, n: ep[ep.length - 1].n }, close: cs[N - 1].c, peak: cur.peak };
+}
+/* ---------- which events are big enough for the Event tab ---------- */
+const PORTO = ["BTC", "ETH", "SOL", "HYPE", "LINK", "NEAR", "TAO", "ONDO", "INJ", "PENDLE"];
+const isLastFriday = day => { const d = new Date(day + "T00:00:00Z"); return d.getUTCDay() === 5 && new Date(+d + 7 * 864e5).getUTCMonth() !== d.getUTCMonth(); };
+// kind of a brief event, or null when it is not on the strict list
+function eventKind(e) {
+  const t = e.title || "", s = t + " " + (e.scope || "");
+  if (/minutes|notulen|risalah/i.test(t)) return null;
+  if (/FOMC|(suku bunga|keputusan)( the)? fed\b/i.test(t)) return "fomc";
+  if (/\bCPI\b/i.test(t)) return "cpi";
+  if (/non-?farm|payroll|\bNFP\b/i.test(t)) return "nfp";
+  if (/\bPCE\b/i.test(t)) return "pce";
+  if (/\bBoJ\b|Bank of Japan/i.test(t)) return "boj";
+  if (/expiry|kedaluwarsa/i.test(t)) return isLastFriday(e.day) ? "expiry" : null;
+  if (/upgrade|hard ?fork|mainnet/i.test(t) && PORTO.some(c => new RegExp("\\b" + c + "\\b").test(s))) return "upgrade";
+  return null;
+}
+// calendar + brief: the brief's text wins over the calendar's for the same event (same kind within 2 days)
+function bigEvents(cal, brief) {
+  const own = brief.map(e => Object.assign({}, e, { kind: eventKind(e) })).filter(e => e.kind), near = (a, b) => a.kind === b.kind && Math.abs(Date.parse(a.day) - Date.parse(b.day)) <= 2 * 864e5;
+  return own.concat(cal.filter(c => !own.some(o => near(o, c)))).sort((a, b) => a.day.localeCompare(b.day) || String(a.time).localeCompare(String(b.time)));
+}
 // EMA20/50/200 of the last closed day; dir compares with 5 days earlier (0.2% dead zone)
 function emaSet(cs) {
   const cl = cs.map(c => c.c), i = cl.length - 1;
@@ -168,7 +211,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

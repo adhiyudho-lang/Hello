@@ -3,7 +3,7 @@
    ETF Analysis > Altcoin adds Adhi's framework scores (data/fundamental.json + fundamental-live.json).
    Tones: up = green, down = red, flat = grey, swing = amber. Uses helpers from app.js. */
 "use strict";
-const BF = { data: null, etf: null, fund: null, live: null, mkt: null, unl: null, ev: null, tab: store.get("awt.bf", "ringkasan"), at: 0, charts: [], layers: Object.assign({ sr: true, fib: false, main: false, alt: false, ema: true, abc: true }, store.get("awt.bfLayers2", {})) };
+const BF = { data: null, etf: null, fund: null, live: null, mkt: null, unl: null, cal: null, ev: null, tab: store.get("awt.bf", "ringkasan"), at: 0, charts: [], layers: Object.assign({ sr: true, fib: false, main: false, alt: false, ema: true, abc: true }, store.get("awt.bfLayers2", {})) };
 const TONE_ICON = { up: "▲", down: "▼", flat: "■", swing: "⇅" };
 const tchip = (tone, text) => `<span class="chip ${tone || "flat"}">${TONE_ICON[tone] || "■"} ${esc(text)}</span>`;
 const idn = (v, d = 2) => (v > 0 ? "+" : "") + Number(v).toFixed(d).replace(".", ",") + "%";
@@ -39,8 +39,8 @@ async function loadBrief(force) {
   if (bfLoading) return bfLoading;
   bfLoading = (async () => {
     const get = f => fetchData("data/" + f).catch(() => null);
-    const [d, e, f, l, m, u] = await Promise.all(["brief.json", "etf.json", "fundamental.json", "fundamental-live.json", "market.json", "unlocks.json"].map(get));
-    if (d) { BF.data = d; BF.at = Date.now(); } BF.etf = e || BF.etf; BF.fund = f || BF.fund; BF.live = l || BF.live; BF.mkt = m || BF.mkt; BF.unl = u || BF.unl;
+    const [d, e, f, l, m, u, c] = await Promise.all(["brief.json", "etf.json", "fundamental.json", "fundamental-live.json", "market.json", "unlocks.json", "calendar.json"].map(get));
+    if (d) { BF.data = d; BF.at = Date.now(); } BF.etf = e || BF.etf; BF.fund = f || BF.fund; BF.live = l || BF.live; BF.mkt = m || BF.mkt; BF.unl = u || BF.unl; BF.cal = c || BF.cal;
   })().finally(() => { bfLoading = null; });
   return bfLoading;
 }
@@ -263,35 +263,46 @@ const srcHTML = D => (D.sources && D.sources.length ? `<details class="why bf-ca
 
 /* ---------- Event: horizontal timeline, one tappable node per event, details below ---------- */
 const EV_DAY = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", weekday: "short" }), EV_DM = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", day: "numeric", month: "short" });
+// what each kind of big event is and how crypto usually reacts
+const EV_KIND = {
+  fomc: { ic: "🏛️", short: "FOMC", scope: "Semua coin", title: () => "Keputusan suku bunga The Fed (FOMC)", detail: e => "Bank sentral AS mengumumkan suku bunga, disusul konferensi pers 30 menit kemudian." + (e.proj ? " Kali ini juga ada proyeksi suku bunga ke depan, jadi dampaknya lebih besar." : ""), up: "Suku bunga turun atau nadanya longgar: crypto biasanya naik.", down: "Suku bunga ditahan lebih lama atau naik: crypto biasanya turun." },
+  cpi: { ic: "📊", short: "CPI", scope: "Semua coin", title: e => `Inflasi AS (CPI) ${e.ref || ""}`, detail: () => "Data inflasi utama AS. Menentukan arah suku bunga, jadi sering menggerakkan BTC dalam hitungan menit.", up: "Inflasi di bawah perkiraan: peluang suku bunga turun, crypto terdorong naik.", down: "Inflasi di atas perkiraan: suku bunga tinggi lebih lama, crypto tertekan." },
+  pce: { ic: "📊", short: "PCE", scope: "Semua coin", title: e => `Inflasi AS (PCE) ${e.ref || ""}`, detail: () => "Ukuran inflasi yang dijadikan patokan oleh The Fed.", up: "PCE di bawah perkiraan: mendukung penurunan suku bunga.", down: "PCE di atas perkiraan: menunda penurunan suku bunga." },
+  nfp: { ic: "👷", short: "NFP", scope: "Semua coin", title: e => `Data tenaga kerja AS (NFP) ${e.ref || ""}`, detail: () => "Jumlah pekerjaan baru dan tingkat pengangguran AS.", up: "Sedikit di bawah perkiraan: peluang suku bunga turun naik.", down: "Jauh di atas perkiraan: suku bunga tinggi lebih lama. Jauh di bawah: takut resesi. Keduanya menekan crypto." },
+  boj: { ic: "🏦", short: "BoJ", scope: "Semua coin", title: () => "Keputusan suku bunga Bank of Japan", detail: () => "Banyak investor meminjam yen murah untuk membeli aset berisiko. Kenaikan bunga Jepang bisa memaksa mereka menjual, seperti Agustus 2024.", up: "Suku bunga ditahan: tekanan jual mereda.", down: "Suku bunga naik mendadak: yen menguat, risiko jual serentak." },
+  expiry: { ic: "⏳", short: "Expiry", scope: "BTC", title: e => `Expiry opsi BTC ${e.q ? "kuartalan" : "bulanan"}`, detail: e => { const v = BF.mkt && BF.mkt.options && BF.mkt.options.by[e.day]; return `Kontrak opsi ${v ? `senilai ±$${idn1(v / 1e9)} miliar ` : ""}di Deribit berakhir jam 15.00 WIB. Harga sering bergejolak di sekitar jam itu.`; }, up: "Setelah expiry, harga lebih bebas bergerak naik kalau trennya sudah naik.", down: "Kalau tren masih turun, tekanan jual bisa berlanjut setelah expiry." },
+  upgrade: { ic: "🚀", short: "Upgrade" }, unlock: { ic: "🔓", short: "Unlock" }
+};
+const EV_AHEAD = 100;
 function evList(D) {
   const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10), n = d => Math.round((Date.parse(d) - Date.parse(today)) / 864e5);
-  const ev = D.events.map(e => Object.assign({}, e));
-  // dated unlocks of the next 30 days (>= 0.1% of circulating supply) join the calendar
-  if (BF.unl && BF.live) for (const s in BF.unl.coins) for (const u of BF.unl.coins[s].events) {
-    const c = BF.live.coins[s], share = u.tokens && c && c.circ ? u.tokens / c.circ : 0, k = n(u.date);
-    if (u.month || k < 0 || k > 30 || share < 0.0009 || ev.some(e => e.day === u.date && e.title.includes(s))) continue;
-    const pc = (share * 100).toFixed(1).replace(".", ",") + "%";
-    ev.push({ day: u.date, short: "Unlock", time: "—", scope: s, tone: share >= 0.1 ? "down" : "swing", title: `Unlock ${s}: ${pc} dari yang beredar`, detail: BF.unl.coins[s].note, unlock: true });
+  const ev = MARKET.bigEvents((BF.cal && BF.cal.events) || [], (D && D.events) || []);
+  // unlocks of portfolio coins from 1% of the circulating supply
+  if (BF.unl && BF.live) for (const s of MARKET.PORTO) for (const u of (BF.unl.coins[s] || { events: [] }).events) {
+    const c = BF.live.coins[s], share = u.tokens && c && c.circ ? u.tokens / c.circ : 0;
+    if (!u.month && share >= 0.01) ev.push({ kind: "unlock", day: u.date, short: s, time: "—", scope: s, tone: "down", title: `Unlock ${s}: ${(share * 100).toFixed(0)}% dari yang beredar`, detail: BF.unl.coins[s].note, down: "Pemilik token bisa mulai menjual. Tekanan sering sudah terasa beberapa hari sebelumnya." });
   }
-  return ev.map(e => Object.assign(e, { n: n(e.day) })).sort((a, b) => a.day.localeCompare(b.day) || String(a.time).localeCompare(String(b.time)));
+  return ev.map(e => { const k = EV_KIND[e.kind], own = !!e.title; return Object.assign({}, e, { n: n(e.day), ic: k.ic, short: e.kind === "unlock" || e.kind === "upgrade" ? e.scope : k.short, scope: k.scope || e.scope, tone: e.tone || "swing", title: e.title || k.title(e), detail: own ? e.detail : k.detail(e), up: own ? e.up : k.up, down: own ? e.down : k.down }); })
+    .filter(e => e.n >= -7 && e.n <= EV_AHEAD).sort((a, b) => a.day.localeCompare(b.day) || String(a.time).localeCompare(String(b.time)));
 }
 const evLeft = n => (n < 0 ? "sudah lewat" : n === 0 ? "hari ini" : n === 1 ? "besok" : n + " hari lagi");
+const EV_MON = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "long", year: "numeric" });
 function bfEvent(D) {
-  const ev = evList(D); if (!ev.length) return `<article class="panel"><div class="empty">Belum ada event di brief terakhir.</div></article>`;
-  let i = BF.ev == null || BF.ev >= ev.length ? ev.findIndex(e => e.n >= 0) : BF.ev; if (i < 0) i = ev.length - 1;
-  const e = ev[i], past = e.n < 0;
-  const node = (x, k) => { const gap = k ? Math.round((Date.parse(x.day) - Date.parse(ev[k - 1].day)) / 864e5) : 0; return `${k ? `<div class="tl-g">${gap > 1 ? `<small>${gap} hari</small>` : ""}</div>` : ""}<button type="button" class="tl-n t-${x.tone}${x.n < 0 ? " past" : ""}" data-ev="${k}" aria-pressed="${k === i}"><span class="d">${EV_DAY.format(new Date(x.day))}</span><b>${EV_DM.format(new Date(x.day))}</b><i>${x.unlock ? "🔓" : TONE_ICON[x.tone] || "■"}</i><span class="s">${esc(x.unlock ? x.scope : x.short || x.scope)}</span><small>${evLeft(x.n)}</small></button>`; };
-  return `<article class="panel"><div class="k" style="margin-bottom:8px">Geser ke samping, ketuk event untuk rincian</div><div class="tl" id="evTl">${ev.map(node).join("")}</div></article>
+  const ev = evList(D); if (!ev.length) return `<article class="panel"><div class="empty">Tidak ada event besar dalam ${EV_AHEAD} hari ke depan.</div></article>`;
+  let i = ev.findIndex(e => e.kind + e.day === BF.ev); if (i < 0) i = ev.findIndex(e => e.n >= 0); if (i < 0) i = ev.length - 1;
+  const e = ev[i], past = e.n < 0, id = k => (ev[k] ? ev[k].kind + ev[k].day : "");
+  const node = (x, k) => { const mon = !k || ev[k - 1].day.slice(0, 7) !== x.day.slice(0, 7), gap = k ? Math.round((Date.parse(x.day) - Date.parse(ev[k - 1].day)) / 864e5) : 0; return `${k ? `<div class="tl-g">${gap > 1 ? `<small>${gap} hari</small>` : ""}</div>` : ""}<div class="tl-c"><span class="tl-m">${mon ? EV_MON.format(new Date(x.day)) : ""}</span><button type="button" class="tl-n t-${x.tone}${x.n < 0 ? " past" : ""}" data-ev="${id(k)}" aria-pressed="${k === i}"><span class="d">${EV_DAY.format(new Date(x.day))}</span><b>${EV_DM.format(new Date(x.day))}</b><i>${x.ic}</i><span class="s">${esc(x.short)}</span><small>${evLeft(x.n)}</small></button></div>`; };
+  const src = BF.cal ? `<details class="why"><summary>Event apa saja yang ditampilkan?</summary><p>Hanya yang berdampak besar: suku bunga The Fed dan Bank of Japan, inflasi AS (CPI, PCE), data tenaga kerja AS, expiry opsi BTC bulanan, serta upgrade besar dan unlock minimal 1% untuk coin porto (${MARKET.PORTO.join(", ")}).</p><p>Jadwal dicek ${dLabel(BF.cal.asOf)}: ${BF.cal.sources.map(s => `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(", ")}. Tanggal bisa berubah.</p></details>` : "";
+  return `<article class="panel"><div class="k" style="margin-bottom:8px">Event besar ${EV_AHEAD} hari ke depan · geser dan ketuk</div><div class="tl" id="evTl">${ev.map(node).join("")}</div></article>
   <article class="bf-card glow t-${e.tone}${past ? " past" : ""}">
-    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="when">${EV_DAY.format(new Date(e.day))} ${EV_DM.format(new Date(e.day))} · ${!e.time || e.time === "—" ? "sepanjang hari" : esc(e.time) + " WIB"}</span><span class="chip ${past ? "dim" : e.n <= 1 ? "swing" : "flat"}">${evLeft(e.n)}</span><span class="chip dim" style="margin-left:auto">${esc(e.scope)}</span></div>
-    <h3><span class="tone-${e.tone}">${TONE_ICON[e.tone] || "■"}</span>${esc(e.title)}</h3><p>${esc(e.detail)}</p>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="when">${EV_DAY.format(new Date(e.day))} ${EV_DM.format(new Date(e.day))} · ${!e.time || e.time === "—" ? "sepanjang hari" : (e.approx ? "±" : "") + esc(e.time) + " WIB"}</span><span class="chip ${past ? "dim" : e.n <= 1 ? "swing" : "flat"}">${evLeft(e.n)}</span><span class="chip dim" style="margin-left:auto">${esc(e.scope)}</span></div>
+    <h3><span aria-hidden="true">${e.ic}</span> ${esc(e.title)}</h3><p>${esc(e.detail)}</p>
     ${e.up || e.down ? `<div class="scn">${e.up ? `<div class="up"><b>▲ Skenario hijau</b> · ${esc(e.up)}</div>` : ""}${e.down ? `<div class="down"><b>▼ Skenario merah</b> · ${esc(e.down)}</div>` : ""}</div>` : ""}
-    <div class="acts">${e.unlock ? `<button type="button" data-go="alts">Lihat jadwal unlock ›</button>` : ""}<button type="button" data-ev="${i - 1}" ${i ? "" : "disabled"}>‹ Sebelumnya</button><button type="button" class="pri" data-ev="${i + 1}" ${i < ev.length - 1 ? "" : "disabled"}>Berikutnya ›</button></div>
-  </article>
-  ${D.eventsNote ? `<div class="foot">${esc(D.eventsNote)}</div>` : ""}${srcHTML(D)}`;
+    <div class="acts">${e.kind === "unlock" ? `<button type="button" data-go="alts">Lihat jadwal unlock ›</button>` : ""}<button type="button" data-ev="${id(i - 1)}" ${i ? "" : "disabled"}>‹ Sebelumnya</button><button type="button" class="pri" data-ev="${id(i + 1)}" ${i < ev.length - 1 ? "" : "disabled"}>Berikutnya ›</button></div>
+  </article>${src}`;
 }
-function evCenter() { const t = $("evTl"), n = t && t.querySelector('[aria-pressed="true"]'); if (n) t.scrollLeft = n.offsetLeft - t.offsetLeft - (t.clientWidth - n.offsetWidth) / 2; }
-document.addEventListener("click", e => { const b = e.target.closest("[data-ev]"); if (b && !b.disabled) { BF.ev = +b.dataset.ev; renderBrief(); } });
+function evCenter() { const t = $("evTl"), n = t && t.querySelector('[aria-pressed="true"]'); if (n) t.scrollLeft = n.getBoundingClientRect().left - t.getBoundingClientRect().left + t.scrollLeft - (t.clientWidth - n.offsetWidth) / 2; }
+document.addEventListener("click", e => { const b = e.target.closest("[data-ev]"); if (b && !b.disabled) { BF.ev = b.dataset.ev; renderBrief(); } });
 
 /* ---------- BTC trend (EMA20/50/200) and the current Elliott A-B-C position (market.js elliott) ---------- */
 function emaCard() {

@@ -1,0 +1,411 @@
+{
+ "_doc": "Tanggal event besar 2027, jam WIB. Ditinjau manual; perbarui saat jadwal resmi berubah atau untuk tahun berikutnya. Teks per jenis ada di brief.js (EV_KIND).",
+ "asOf": "2026-12-26",
+ "sources": [
+  [
+   "Federal Reserve",
+   "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+  ],
+  [
+   "CPI & tenaga kerja (kalender resmi AS)",
+   "https://www.whitehouse.gov/wp-content/uploads/2026/10/FY2027-PFEI.pdf"
+  ],
+  [
+   "BEA (PCE)",
+   "https://www.bea.gov/news/schedule/next-year"
+  ],
+  [
+   "Bank of Japan",
+   "https://www.boj.or.jp/en/mopo/mpmsche_minu/index.htm"
+  ],
+  [
+   "Ethereum",
+   "https://ethereum.org/roadmap/glamsterdam/"
+  ]
+ ],
+ "events": [
+  {
+   "kind": "nfp",
+   "day": "2027-01-08",
+   "time": "20:30",
+   "ref": "Desember"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-01-13",
+   "time": "20:30",
+   "ref": "Desember"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-01-22",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "upgrade",
+   "day": "2027-01-26",
+   "time": "21:40",
+   "scope": "ETH",
+   "short": "Glamsterdam",
+   "title": "Upgrade besar Ethereum: Glamsterdam",
+   "detail": "Jaringan Ethereum menjadi lebih cepat dan kapasitasnya lebih besar. Tanggal masih target pengembang dan bisa mundur; ethereum.org menandainya belum final.",
+   "up": "Aktif lancar sesuai jadwal: kepercayaan ke ETH naik.",
+   "down": "Ditunda atau bermasalah: ETH berisiko tertekan. Beli karena rumor, jual saat berita juga sering terjadi."
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-01-28",
+   "time": "02:00"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-01-28",
+   "time": "20:30",
+   "ref": "Desember"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-01-29",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-02-05",
+   "time": "20:30",
+   "ref": "Januari"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-02-11",
+   "time": "20:30",
+   "ref": "Januari"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-02-25",
+   "time": "20:30",
+   "ref": "Januari"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-02-26",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-03-05",
+   "time": "20:30",
+   "ref": "Februari"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-03-10",
+   "time": "20:30",
+   "ref": "Februari"
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-03-18",
+   "time": "01:00",
+   "proj": true
+  },
+  {
+   "kind": "boj",
+   "day": "2027-03-18",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-03-26",
+   "time": "15:00",
+   "q": true
+  },
+  {
+   "kind": "pce",
+   "day": "2027-03-31",
+   "time": "19:30",
+   "ref": "Februari"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-04-02",
+   "time": "19:30",
+   "ref": "Maret"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-04-13",
+   "time": "19:30",
+   "ref": "Maret"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-04-28",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-04-29",
+   "time": "01:00"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-04-29",
+   "time": "19:30",
+   "ref": "Maret"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-04-30",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-05-07",
+   "time": "19:30",
+   "ref": "April"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-05-12",
+   "time": "19:30",
+   "ref": "April"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-05-27",
+   "time": "19:30",
+   "ref": "April"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-05-28",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-06-04",
+   "time": "19:30",
+   "ref": "Mei"
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-06-10",
+   "time": "01:00",
+   "proj": true
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-06-10",
+   "time": "19:30",
+   "ref": "Mei"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-06-11",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-06-25",
+   "time": "15:00",
+   "q": true
+  },
+  {
+   "kind": "pce",
+   "day": "2027-06-25",
+   "time": "19:30",
+   "ref": "Mei"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-07-02",
+   "time": "19:30",
+   "ref": "Juni"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-07-14",
+   "time": "19:30",
+   "ref": "Juni"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-07-22",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-07-29",
+   "time": "01:00"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-07-29",
+   "time": "19:30",
+   "ref": "Juni"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-07-30",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-08-06",
+   "time": "19:30",
+   "ref": "Juli"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-08-11",
+   "time": "19:30",
+   "ref": "Juli"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-08-25",
+   "time": "19:30",
+   "ref": "Juli"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-08-27",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-09-03",
+   "time": "19:30",
+   "ref": "Agustus"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-09-14",
+   "time": "19:30",
+   "ref": "Agustus"
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-09-16",
+   "time": "01:00",
+   "proj": true
+  },
+  {
+   "kind": "boj",
+   "day": "2027-09-22",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-09-24",
+   "time": "15:00",
+   "q": true
+  },
+  {
+   "kind": "pce",
+   "day": "2027-09-30",
+   "time": "19:30",
+   "ref": "Agustus"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-10-08",
+   "time": "19:30",
+   "ref": "September"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-10-14",
+   "time": "19:30",
+   "ref": "September"
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-10-28",
+   "time": "01:00"
+  },
+  {
+   "kind": "pce",
+   "day": "2027-10-28",
+   "time": "19:30",
+   "ref": "September"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-10-29",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-10-29",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-11-05",
+   "time": "19:30",
+   "ref": "Oktober"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-11-10",
+   "time": "20:30",
+   "ref": "Oktober"
+  },
+  {
+   "kind": "fomc",
+   "day": "2027-11-18",
+   "time": "02:00",
+   "proj": true
+  },
+  {
+   "kind": "pce",
+   "day": "2027-11-24",
+   "time": "20:30",
+   "ref": "Oktober"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-11-26",
+   "time": "15:00"
+  },
+  {
+   "kind": "nfp",
+   "day": "2027-12-03",
+   "time": "20:30",
+   "ref": "November"
+  },
+  {
+   "kind": "cpi",
+   "day": "2027-12-10",
+   "time": "20:30",
+   "ref": "November"
+  },
+  {
+   "kind": "boj",
+   "day": "2027-12-17",
+   "time": "10:00",
+   "approx": true
+  },
+  {
+   "kind": "pce",
+   "day": "2027-12-22",
+   "time": "20:30",
+   "ref": "November"
+  },
+  {
+   "kind": "expiry",
+   "day": "2027-12-31",
+   "time": "15:00",
+   "q": true
+  }
+ ]
+}

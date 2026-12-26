@@ -6,8 +6,8 @@ Hanya membaca data dan memberi notifikasi. Tidak pernah menempatkan order atau m
 | Tab | Isi | File |
 |---|---|---|
 | Beranda | Fear & Greed, likuidasi, bias pasar, heatmap volume (Price / Vol / MA200), coin di atas MA200, volatilitas & korelasi BTC | `home.js` |
-| Siklus pasar | Fase BTC, kondisi pasar, seberapa murah, hasil historis per fase | `cycle.js` |
-| Event | Timeline event brief harian + unlock 30 hari ke depan | `brief.js` |
+| Siklus pasar | Hari ke berapa (siklus & fase), fase BTC, kondisi pasar, perbandingan siklus, seberapa murah, hasil historis per fase | `cycle.js` |
+| Event | Timeline event besar 100 hari ke depan (saringan di `market.js` `eventKind`, daftar porto `PORTO`) | `brief.js` |
 | ETF analysis | Ringkasan, Arus ETF (panel harga dan panel arus, masing-masing berskala), Altcoin | `brief.js` |
 | Teknikal BTC | Candle harian, EMA20/50/200, posisi Elliott A-B-C otomatis, zona, skenario | `brief.js`, `market.js` |
 | Fundamental | Skor framework Adhi, valuasi, tanda bahaya | `fund.js` |
@@ -36,6 +36,7 @@ Bersama: `app.js` (harga live, menu, chart), `engine.js` (format angka), `market
 | `data/etf.json` | Arus ETF BTC/ETH/SOL (CoinMarketCap), penerbit BTC (bitbo.io) | `recorder/etf.cjs`, tiap jam |
 | `data/fundamental-live.json` | Market cap, supply (CoinGecko), TVL, fee, pendapatan (DefiLlama) | `recorder/fundamental.cjs`, tiap 3 jam |
 | `data/unlocks.json` | Unlock 12 bulan: DefiLlama + `config/unlocks.json` (angka yang ditinjau manual, perlu dicek ulang berkala) | `recorder/unlocks.cjs`, tiap 12 jam |
+| `data/calendar.json` | Tanggal FOMC, CPI, PCE, NFP, BoJ, expiry, upgrade 2027 | Manual; perlu diisi ulang untuk 2028 |
 | `data/brief.json` | Brief harian Senin–Jumat ±07.00 WIB | Routine Claude + `recorder/brief-build.cjs` |
 
 `.github/workflows/recorder.yml` menjalankan `recorder/record.cjs` dalam sesi 5,5 jam yang saling menyambung.

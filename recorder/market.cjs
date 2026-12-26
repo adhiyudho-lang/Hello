@@ -35,11 +35,19 @@ async function build() {
       S.stable = { at: d[n].t, now: Math.round(d[n].v), d30: g(30), d90: g(90), d365: g(365), series: d.slice(-365).filter((_, i) => i % 7 === 0).map(x => [x.t, Math.round(x.v / 1e6)]) };
     }),
     step("dominance", async () => { const g = await get("https://api.coinpaprika.com/v1/global"); S.dominance = { at: Date.now(), pct: g.bitcoin_dominance_percentage, mcap: g.market_cap_usd }; }),
+    // open interest per BTC option expiry (Deribit), in USD
+    step("options", async () => {
+      const r = (await get("https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=BTC&kind=option")).result, by = {}, MON = "JANFEBMARAPRMAYJUNJULAUGSEPOCTNOVDEC";
+      for (const x of r) { const m = /^BTC-(\d+)([A-Z]{3})(\d\d)-/.exec(x.instrument_name); if (!m) continue; const d = `20${m[3]}-${String(MON.indexOf(m[2]) / 3 + 1).padStart(2, "0")}-${m[1].padStart(2, "0")}`; by[d] = (by[d] || 0) + x.open_interest * x.underlying_price; }
+      for (const d in by) by[d] = Math.round(by[d]);
+      if (Object.keys(by).length < 4) throw new Error("data kurang");
+      S.options = { at: Date.now(), by };
+    }),
     step("btc", async () => {
       const cs = await btcDaily(); if (cs.length < 1000) throw new Error("candle kurang");
       const top = cs.reduce((a, c) => (c.h > a.h ? c : a));
       S.btc = { at: Date.now(), from: cs[0].t, days: cs.length, ath: top.h, athAt: top.t, history: M.phaseHistory(cs) };
-      S.tech = M.emaSet(cs); S.wave = M.elliott(cs);
+      S.cycle = M.cycles(cs); S.tech = M.emaSet(cs); S.wave = M.elliott(cs);
       S.regime = M.regime(cs, Date.now()) || S.regime;
     })
   ]);

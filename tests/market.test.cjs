@@ -97,3 +97,16 @@ test("unlocks: unpublished amounts stay null, repeated amounts are marked as est
   assert.equal(h.length, 12); assert.equal(h[0].tokens, 226376); assert.equal(h[1].tokens, null); assert.equal(h[1].est, false);
   const s = U.manual({ monthly: { day: 1, tokens: 5 }, confirmedUntil: "2027-01-01" }, now); assert.equal(s[0].est, false); assert.equal(s[1].est, true);
 });
+test("cycles: finds peaks that fell 50% and lasted a year, with days to the low and to the next peak", () => {
+  const cs = []; let t = DAY; const seg = (a, b, n) => { for (let j = 0; j < n; j++) { const v = a + (b - a) * j / n; cs.push({ t: t += D, o: v, h: v, l: v, c: v }); } };
+  seg(10, 100, 250); seg(100, 20, 360); seg(20, 200, 1000); seg(200, 70, 400); seg(70, 90, 50);
+  const c = M.cycles(cs); assert.equal(c.list.length, 2); assert.equal(c.est, 1360); assert.equal(c.list[0].low.day, 360); assert.equal(c.day, 449); assert.equal(c.list[1].low.day, 400); assert.equal(c.list[1].len, null);
+  assert.ok(c.list[0].same.d180 > 0);
+});
+test("events: only big ones pass, weekly expiries and minor data do not", () => {
+  const k = (title, day = "2027-01-13", scope = "US") => M.eventKind({ title, day, scope });
+  assert.equal(k("Keputusan FOMC, lalu CPI November"), "fomc"); assert.equal(k("Notulen FOMC"), null); assert.equal(k("PPI November + Empire State"), null); assert.equal(k("PCE + GDP Q3"), "pce");
+  assert.equal(k("Expiry opsi bulanan", "2027-01-29"), "expiry"); assert.equal(k("Expiry opsi mingguan", "2027-01-01"), null); assert.equal(k("Close mingguan BTC"), null);
+  assert.equal(k("Upgrade mainnet", "2027-01-26", "ETH"), "upgrade"); assert.equal(k("Upgrade mainnet", "2027-01-26", "WLD"), null);
+  const m = M.bigEvents([{ kind: "cpi", day: "2027-01-13", time: "20:30" }, { kind: "cpi", day: "2027-02-11", time: "20:30" }], [{ title: "CPI Desember", day: "2027-01-13", time: "20:30" }]); assert.equal(m.length, 2); assert.equal(m[0].title, "CPI Desember");
+});
