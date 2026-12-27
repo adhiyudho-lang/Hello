@@ -115,4 +115,5 @@ test("sameDate: aligns calendar dates, projects median and range, never invents 
   px.set(later(12), 150); px.set(later(8), 200); px.set(later(4), 400); px.set(dip(12), 60);
   const r = M.sameDate(px, today), z = r.off.length - 1;
   assert.deepEqual(r.old.map(x => x.year), [Y - 12, Y - 8, Y - 4]); assert.deepEqual(r.proj[z], { mid: 2, lo: 1.5, hi: 4 }); near(r.old[0].low, -0.4); assert.equal(r.cur.v[z], null); assert.equal(r.proj[r.off.indexOf(0)].mid, 1);
+  assert.ok(r.pairs.every(p => p.bear % 4 === 2 && p.next === p.bear + 1)); assert.equal(r.pairs[3].bear, 2026); assert.equal(r.pairs[3].rn, null);
 });

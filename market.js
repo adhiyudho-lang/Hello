@@ -104,16 +104,20 @@ function sameDate(px, today, back = [12, 8, 4], span = 365, step = 5) {
   const off = []; for (let o = -span; o <= span; o += step) off.push(o);
   const line = (b, year) => {
     const p = at(b, 0); if (!p) return null;
-    let peak = 0, low = 1; for (const [d, v] of px) if (d <= iso(b) && v > peak) peak = v;
-    const past = b < t0; if (past) for (let o = 1; o <= span; o++) { const v = at(b, o); if (v && v / p < low) low = v / p; }
-    return { year, date: iso(b), px: p, dd: r4(p / peak - 1), low: past ? r4(low - 1) : null, v: off.map(o => { const v = o > 0 && !past ? null : at(b, o); return v ? r4(v / p) : null; }) };
+    let peak = 0, low = 1, lowAt = null; for (const [d, v] of px) if (d <= iso(b) && v > peak) peak = v;
+    const past = b < t0; if (past) for (let o = 1; o <= span; o++) { const v = at(b, o); if (v && v / p < low) { low = v / p; lowAt = iso(b + o * D); } }
+    return { year, date: iso(b), px: p, dd: r4(p / peak - 1), low: past ? r4(low - 1) : null, lowAt, v: off.map(o => { const v = o > 0 && !past ? null : at(b, o); return v ? r4(v / p) : null; }) };
   };
   const old = back.map(k => { const d = new Date(t0); return line(Date.UTC(y - k, d.getUTCMonth(), d.getUTCDate()), y - k); }).filter(Boolean), cur = line(t0, y);
   if (!cur || old.length < 2) return null;
   const proj = off.map((o, i) => { if (o < 0) return null; const a = old.map(l => l.v[i]).filter(v => v != null).sort((m, n) => m - n), h = a.length >> 1; return a.length < old.length ? null : { mid: r4(a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2), lo: a[0], hi: a[a.length - 1] }; });
-  return { today, off, old, cur, proj };
+  // calendar-year results: the bear year of each cycle and the year after it
+  const end = k => px.get(k + "-12-31") || (k === y ? cur.px : null), ret = k => (end(k) && px.get(k - 1 + "-12-31") ? r4(end(k) / px.get(k - 1 + "-12-31") - 1) : null), bear = y - ((y - 2) % 4);
+  const pairs = back.concat(0).map(k => ({ bear: bear - k, r: ret(bear - k), next: bear - k + 1, rn: ret(bear - k + 1) }));
+  return { today, off, old, cur, proj, pairs };
 }
 /* ---------- which events are big enough for the Event tab ---------- */
+const YEAR_ROLE = { 2: "bear", 3: "pemulihan", 0: "halving", 1: "puncak" }; // year % 4, from the 2013-2025 cycles
 const PORTO = ["BTC", "ETH", "SOL", "HYPE", "LINK", "NEAR", "TAO", "ONDO", "INJ", "PENDLE"];
 const isLastFriday = day => { const d = new Date(day + "T00:00:00Z"); return d.getUTCDay() === 5 && new Date(+d + 7 * 864e5).getUTCMonth() !== d.getUTCMonth(); };
 // kind of a brief event, or null when it is not on the strict list
@@ -223,7 +227,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);
