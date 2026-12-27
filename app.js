@@ -433,6 +433,7 @@ function showView(v) {
   try { history.replaceState(null, "", VIEWS[v] ? "#" + VIEWS[v] : location.pathname); } catch {}
   window.scrollTo(0, 0);
   ({ home: () => HOME.open(), event: () => openBrief(), brief: () => openBrief(), tech: () => openBrief(), cycle: () => CYCLE.open(), fund: () => FUND.open(), alts: () => ALTS.open(), whale: () => HLW.open() })[v]();
+  FOLD.chips();
 }
 document.querySelectorAll(".nb").forEach(b => b.addEventListener("click", () => showView(b.dataset.view)));
 

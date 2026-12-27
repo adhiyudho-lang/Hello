@@ -68,12 +68,12 @@ const CYCLE = (() => {
     // yearly results can be missing for a while when an older recorder wrote the file: keep the card, drop the table
     const full = S.m.yearPairs, by = q.cur.year - ((q.cur.year - 2) % 4), Y = full || [12, 8, 4, 0].map(k => ({ bear: by - k, next: by - k + 1 }));
     const p = btcNow(), i = o => q.off.indexOf(o), H = [90, 180, 365], e = q.proj[i(365)], F = new Date(Date.parse(q.today) + 183 * 864e5).getUTCFullYear(), B = Y[Y.length - 1];
-    return `<article class="bf-card"><div class="k">BTC di tanggal yang sama · tiap 4 tahun</div><h3>${F} dibaca dengan ${olds(q, F).join(", ")}</h3>
+    return `<article class="bf-card cmp"><div class="k">BTC di tanggal yang sama · tiap 4 tahun</div><h3>${F} dibaca dengan ${olds(q, F).join(", ")}</h3>
       <p>${B.bear} adalah tahun bear, sama seperti ${Y.slice(0, -1).map(x => x.bear).join(", ")}. Karena itu ${B.next} disejajarkan dengan tahun setelahnya: ${Y.slice(0, -1).map(x => x.next).join(", ")}.</p>
-      ${full ? `<div class="tblw"><table class="tbl hist"><thead><tr><th>Tahun bear</th><th class="n">Hasil</th><th class="n">Tahun berikutnya</th><th class="n">Hasil</th></tr></thead><tbody>${Y.map(x => `<tr${x === B ? ' class="on"' : ""}><td><b>${x.bear}</b></td><td class="n">${x.r == null ? "--" : pv(x.r)}</td><td class="n"><b>${x.next}</b></td><td class="n">${x.rn == null ? "?" : pv(x.rn)}</td></tr>`).join("")}</tbody></table></div>` : ""}
+      ${full ? `<div class="tblw cmp-y"><table class="tbl hist"><thead><tr><th>Tahun bear</th><th class="n">Hasil</th><th class="n">Tahun berikutnya</th><th class="n">Hasil</th></tr></thead><tbody>${Y.map(x => `<tr${x === B ? ' class="on"' : ""}><td><b>${x.bear}</b></td><td class="n">${x.r == null ? "--" : pv(x.r)}</td><td class="n"><b>${x.next}</b></td><td class="n">${x.rn == null ? "?" : pv(x.rn)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <p>Kalau mengikuti siklus lama, BTC setahun lagi ada di sekitar <b>${usd0(e.mid * p)}</b>, dengan rentang ${usd0(e.lo * p)} sampai ${usd0(e.hi * p)}.</p>
-      <div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year} → ${x.year + 1}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span><span><i style="height:0;border-top:3px dashed ${COL[3]};border-radius:0;width:20px"></i>Proyeksi tengah</span><span><i style="background:${COL[3]}40;height:11px"></i>Rentang</span></div><div class="fl" id="cyCmp"></div>
-      <div class="tblw"><table class="tbl hist"><thead><tr><th>Dari</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${mShort.format(new Date(x.date))}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
+      <div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year} → ${x.year + 1}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span><span><i style="height:0;border-top:3px dashed ${COL[3]};border-radius:0;width:20px"></i>Proyeksi tengah</span><span><i style="background:${COL[3]}40;height:11px"></i>Rentang</span></div><div class="fl cmp-l" id="cyCmp"></div>
+      <div class="tblw cmp-r"><table class="tbl hist"><thead><tr><th>Dari</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${mShort.format(new Date(x.date))}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
       <tr class="on"><td><b>${mShort.format(new Date(q.today))}</b></td><td class="n">$${n0(p)}<div class="foot">${sp(q.cur.dd)}</div></td>${H.map(o => `<td class="n"><b>±${usd0(q.proj[i(o)].mid * p)}</b></td>`).join("")}</tr></tbody></table></div>
       <div class="foot">Angka kecil di bawah harga = jarak dari puncak saat itu. Baris terakhir = proyeksi tengah.</div>
       <p><b>Hati-hati:</b> sebelum naik, harga sempat turun lagi dari tanggal ini: ${q.old.map(x => `${sp(x.low)}${x.lowAt ? ` (${mShort.format(new Date(x.lowAt))})` : ""}`).join(", ")}.</p>
@@ -81,7 +81,7 @@ const CYCLE = (() => {
   }
   function drawCompare() {
     const el = $("cyCmp"), q = S.m && S.m.sameDate; if (!el || !q) return;
-    const p = btcNow(), W = Math.max(260, el.clientWidth), H = 330, l = 52, r = 10, t = 48, b = 26, Ls = q.old.concat(q.cur), N = q.off.length, z = q.off.indexOf(0), all = Ls.flatMap(x => x.v).filter(Boolean), lo = Math.log(Math.min(...all) * 0.93), hi = Math.log(Math.max(...all) * 1.06);
+    const p = btcNow(), W = Math.max(260, el.clientWidth), H = FOLD.two() ? clamp(FOLD.h() - 350, 195, 330) : FOLD.on() ? 270 : 330, l = 52, r = 10, t = 48, b = 26, Ls = q.old.concat(q.cur), N = q.off.length, z = q.off.indexOf(0), all = Ls.flatMap(x => x.v).filter(Boolean), lo = Math.log(Math.min(...all) * 0.93), hi = Math.log(Math.max(...all) * 1.06);
     const X = i => l + (W - l - r) * i / (N - 1), Y = v => t + (H - t - b) * (1 - (Math.log(v) - lo) / (hi - lo)), day = i => new Date(Date.parse(q.today) + q.off[i] * 864e5);
     const path = (v, from = 0) => { let on = false; return v.map((x, i) => { if (x == null || i < from) { on = false; return ""; } const c = (on ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1); on = true; return c; }).join(""); };
     const pr = q.proj.map((x, i) => (x && i >= z ? { i, x } : null)).filter(Boolean), band = "M" + pr.map(o => X(o.i).toFixed(1) + " " + Y(o.x.hi).toFixed(1)).join("L") + "L" + pr.slice().reverse().map(o => X(o.i).toFixed(1) + " " + Y(o.x.lo).toFixed(1)).join("L") + "Z";
@@ -104,6 +104,7 @@ const CYCLE = (() => {
     const mv = e => pick(clamp(Math.round((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r) * (N - 1)), 0, N - 1)), svg = el.querySelector("svg");
     svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
   }
+  document.addEventListener("fold", e => { if (e.detail === "cycle") drawCompare(); });
   let rz = null, rw = innerWidth; window.addEventListener("resize", () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(rz); rz = setTimeout(drawCompare, 200); });
   const word = s => (s >= 65 ? ["Mendukung", "up"] : s >= 40 ? ["Campuran", "swing"] : ["Lemah", "down"]);
   function render() {

@@ -166,10 +166,11 @@ function niceTicks(lo, hi, n) {
 }
 const flowAx = v => { const a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + (a >= 1e9 ? "$" + idn1(a / 1e9) + " mlr" : a ? "$" + idn1(a / 1e6) + " jt" : "0"); };
 const idn1 = v => v.toLocaleString("id-ID", { maximumFractionDigits: 1 }), pxAx = v => "$" + v.toLocaleString("id-ID", { maximumFractionDigits: v < 10 ? 2 : v < 1000 ? 1 : 0 });
+document.addEventListener("fold", e => { if (e.detail === "brief") mountFlows(); });
 function mountFlows() { for (const el of document.querySelectorAll("[data-flow]")) flowChart(el, el.dataset.flow); }
 function flowChart(el, sym) {
   const m = etfMetrics(sym), W = Math.max(260, el.clientWidth); if (!m) return;
-  const d = m.days.slice(-30), L = 58, R = 6, pT = 10, pH = 130, fT = pT + pH + 30, fH = 110, H = fT + fH + 24, bw = (W - L - R) / d.length;
+  const d = m.days.slice(-30), L = 58, R = 6, k = FOLD.on() ? 0.8 : 1, pT = 10, pH = 130 * k, fT = pT + pH + 30, fH = 110 * k, H = fT + fH + 24, bw = (W - L - R) / d.length;
   let lo = Math.min(...d.map(x => x.price)), hi = Math.max(...d.map(x => x.price)); const pad = (hi - lo || hi * .02) * .08; lo -= pad; hi += pad;
   const fmx = Math.max(1e6, ...d.map(x => x.flow)) * 1.05, fmn = Math.min(-1e6, ...d.map(x => x.flow)) * 1.05;
   const X = i => L + bw * (i + .5), PY = v => pT + pH * (1 - (v - lo) / (hi - lo)), FY = v => fT + fH * (1 - (v - fmn) / (fmx - fmn)), z = FY(0);
@@ -194,7 +195,7 @@ window.addEventListener("resize", () => { if (innerWidth === flowW) return; flow
 function etfCard(m) {
   const ph = PHASE[m.phase];
   const row = (k, f, p) => `<tr><td>${k}</td><td class="n tone-${f > 0 ? "up" : f < 0 ? "down" : "flat"}">${fUsd(f)}</td><td class="n">${tPct(p * 100)}</td></tr>`;
-  return `<article class="bf-card t-${ph.tone}">
+  return `<article class="bf-card etf t-${ph.tone}">
     <div style="display:flex;align-items:center;gap:12px">${logo(m.sym, "lg")}<div style="flex:1;min-width:0"><b style="font-size:17px">${m.sym} ETF/ETP</b><div style="margin-top:4px">${tchip(ph.tone, ph.label)}</div></div>${bigRing(m.score)}</div>
     <p>${ph.why}</p>
     <div class="fl" data-flow="${m.sym}"></div>
@@ -360,6 +361,7 @@ function elliottLevels(sc, price) {
   }
   return out;
 }
+const chartH = () => (FOLD.on() ? clamp(FOLD.h() - 235, 220, 400) : 400);
 function bfTeknikal(D) {
   const B = D.btc;
   const zs = B.zones.slice().sort((a, b) => b.hi - a.hi);
@@ -370,7 +372,7 @@ function bfTeknikal(D) {
   <article class="bf-card glow">
     <div class="k">BTC/USDT · candle harian · semua level kunci</div>
     <div class="fbar">${chip("ema", "EMA 20/50/200")}${chip("abc", "Gelombang A-B-C")}${chip("sr", "Support & resistance")}${chip("fib", "Fibonacci")}${chip("main", "Skenario utama")}${chip("alt", "Skenario alternatif")}</div>
-    <div id="bfBtcChart" style="height:400px;border-radius:12px;overflow:hidden;background:var(--panel)"><div class="empty">Memuat candle BTC…</div></div>
+    <div id="bfBtcChart" style="height:${chartH()}px;border-radius:12px;overflow:hidden;background:var(--panel)"><div class="empty">Memuat candle BTC…</div></div>
     <div class="legend"><span><i style="background:#22d3ee"></i>EMA20</span><span><i style="background:#f3ba2f"></i>EMA50</span><span><i style="background:#a78bfa"></i>EMA200</span><span><i style="background:#e7eef8"></i>Gelombang A-B-C</span><span><i style="background:#16c784"></i>Support</span><span><i style="background:#ea3943"></i>Resistance</span></div>
   </article>
   <div class="bf-grid two">${waveCard()}${emaCard()}</div>
@@ -393,7 +395,7 @@ async function mountBtcChart(D) {
   if (!cs) { el.innerHTML = `<div class="empty">Candle BTC belum bisa diambil.</div>`; return; }
   if (!window.LightweightCharts) return noLib(el);
   el.innerHTML = "";
-  const { chart, s } = makeCandleChart(el, cs, 400);
+  const { chart, s } = makeCandleChart(el, cs, chartH());
   BF.btcSeries = s; BF.btcLines = [];
   const B = D.btc, groups = { sr: [], fib: [], main: [], alt: [] };
   for (const z of B.zones) {
@@ -453,7 +455,7 @@ function bfAltcoin(D) {
     return `<article class="bf-card alt-row t-${t.tone}">
       <div class="alt-main">
         <div style="display:flex;align-items:center;gap:10px">${logo(t.sym)}<div style="flex:1;min-width:0"><b style="font-size:16px">${esc(t.sym)}</b> <span class="chip dim">${esc(t.bucket)}</span><div style="display:flex;gap:12px;font-size:12.5px;margin-top:2px"><span><span class="k">7H</span> ${tPct(t.d7)}</span><span><span class="k">30H</span> ${tPct(t.d30)}</span></div></div><span class="num" style="font-size:16px;font-weight:600">$${esc(t.price)}</span></div>
-        <div class="alt-chart" data-altchart="${esc(t.sym)}" style="height:240px;border-radius:12px;overflow:hidden;background:var(--panel)"><div class="empty">Memuat candle…</div></div>
+        <div class="alt-chart" data-altchart="${esc(t.sym)}" style="height:${FOLD.on() ? 210 : 240}px;border-radius:12px;overflow:hidden;background:var(--panel)"><div class="empty">Memuat candle…</div></div>
         <div class="lane up"><em>▲ Support</em><span class="num">${esc(t.sup)}</span></div>
         <div class="lane down"><em>▼ Resistance</em><span class="num">${esc(t.res)}</span></div>
         <div class="foot">Tren: <span class="tone-${t.tone}">${TONE_ICON[t.tone]} ${esc(t.trend)}</span> · posisi ${Math.round(r.pos * 100)}% dari range 50 hari</div>
@@ -480,7 +482,7 @@ function mountAltCharts(D) {
     if (!cs) { el.innerHTML = `<div class="empty">Candle ${esc(t.sym)} belum bisa diambil.</div>`; return; }
     if (!window.LightweightCharts) return noLib(el);
     el.innerHTML = "";
-    const { chart, s } = makeCandleChart(el, cs, 240);
+    const { chart, s } = makeCandleChart(el, cs, FOLD.on() ? 210 : 240);
     idLevels(t.sup).forEach((z, i) => { s.createPriceLine({ price: z.hi, color: "#16c784", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "S" + (i + 1) }); if (z.lo !== z.hi) s.createPriceLine({ price: z.lo, color: "#16c784", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" }); });
     idLevels(t.res).forEach((z, i) => { s.createPriceLine({ price: z.lo, color: "#ea3943", lineWidth: 2, lineStyle: 0, axisLabelVisible: true, title: "R" + (i + 1) }); if (z.lo !== z.hi) s.createPriceLine({ price: z.hi, color: "#ea3943", lineWidth: 1, lineStyle: 2, axisLabelVisible: false, title: "" }); });
     const act = (D.actions || []).find(a => a.sym === t.sym), inv = act && idNum(String(act.inval).replace(/[<>\s]/g, ""));

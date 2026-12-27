@@ -66,7 +66,7 @@ const HOME = (() => {
     if (VIEW !== "home" || !S.coins.length) return;
     S.drawAt = Date.now();
     const box = $("heat"), W = box.clientWidth, ready = S.at > 0 && S.vol.size > 0, miss = S.coins.length - S.coins.filter(x => S.vol.has(x.coin)).length; if (!W) return;
-    const H = W < 560 ? 600 : W < 900 ? 640 : 560, live = new Map(topCoins(120).map(x => [x.coin, x]));
+    const H = FOLD.two() ? Math.max(340, FOLD.h() - 136) : FOLD.on() ? Math.max(430, FOLD.h() - 150) : W < 900 ? 640 : 560, live = new Map(topCoins(120).map(x => [x.coin, x]));
     const items = S.coins.filter(x => S.big || (x.coin !== "BTC" && x.coin !== "ETH")).slice(0, W < 560 ? 22 : N).map(x => { const v = S.vol.get(x.coin), r = (live.get(x.coin) || x).r; return { it: x, r, v, value: ready ? (v ? v.vol : 0) : x.r.q }; });
     const one = [...S.vol.values()][0], closed = one && one.mode === "closed";
     $("heatNote").innerHTML = !ready ? `Menghitung volume harian ${S.prog}/${S.coins.length}… sementara ukuran memakai volume 24 jam.`
@@ -135,7 +135,7 @@ const HOME = (() => {
       ${s.short ? `<div class="foot">Riwayat baru ${s.days} hari.</div>` : ""}<div class="acts"><button type="button" class="pri" data-heat="${r.mk}|${esc(r.coin)}">Buka chart</button></div></div>`;
   }
   function scatter(list) {
-    const W = Math.max(300, $("riskBox").clientWidth - 30), H = W < 560 ? 340 : 400, L = 38, B = 40, T = 12, R = 14, lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.s.corr)) * 5) / 5), top = Math.ceil(Math.max(...list.map(r => r.s.range)) * 50 + .2) / 50;
+    const W = Math.max(300, (FOLD.two() ? $("riskBox").clientWidth / 2 : $("riskBox").clientWidth) - 30), H = FOLD.two() ? Math.max(230, FOLD.h() - 268) : W < 560 ? (FOLD.on() ? 290 : 340) : 400, L = 38, B = 40, T = 12, R = 14, lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.s.corr)) * 5) / 5), top = Math.ceil(Math.max(...list.map(r => r.s.range)) * 50 + .2) / 50;
     const X = c => L + (W - L - R) * (c - lo) / (1 - lo), Y = v => T + (H - T - B) * (1 - v / top), mx = Math.max(...list.map(r => r.v.vol)), rad = r => 5 + 17 * Math.sqrt(r.v.vol / mx);
     const xt = []; for (let c = lo; c <= 1.001; c += 0.2) xt.push(+c.toFixed(1));
     const yt = Array.from({ length: 5 }, (_, i) => top * i / 4), taken = [];

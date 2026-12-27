@@ -1,0 +1,107 @@
+/* Compact mode (phones, foldables). Loaded after the main styles; fold.js groups each tab into .win sections. */
+#winbar { display: none; }
+@media (max-width: 999px) {
+  :root { --nav-h: 52px; }
+  html { overflow-anchor: none; scroll-padding-top: calc(var(--top, 80px) + 6px); }
+  body { font-size: 13px; line-height: 1.4; }
+  main { padding-inline: 10px; padding-block: 6px 10px; }
+  .view { gap: 8px; }
+
+  /* one-row top bar: brand | ticker | buttons, then the window chips */
+  .appbar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto auto; align-items: center; }
+  .appbar-in { display: contents; }
+  .brand { gap: 8px; padding: 5px 0 5px 10px; margin: 0; } .brand svg { width: 28px; height: 28px; }
+  .brand b { font-size: 13.5px; line-height: 1.2; } .brand small { font-size: 10.5px; }
+  .appbar .ibtn { order: 2; width: 34px; height: 34px; border-radius: 10px; margin-right: 6px; } .appbar .ibtn svg { width: 17px; height: 17px; }
+  .ticker { order: 1; border: 0; background: none; margin: 0 8px; -webkit-mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent); mask: linear-gradient(90deg, transparent, #000 14px calc(100% - 14px), transparent); }
+  .ticker-track { padding: 6px 10px; gap: 16px; } .tk { font-size: 12px; } .tk .logo.sm { width: 18px; height: 18px; }
+  #winbar:not([hidden]) { order: 3; grid-column: 1 / -1; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 10px 6px; position: relative; } #winbar::-webkit-scrollbar { display: none; }
+  #winbar button { flex: none; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 0 12px; height: 30px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  #winbar button[aria-current] { background: var(--glow-bg); border-color: var(--glow); color: var(--glow); }
+  .nb { gap: 2px; font-size: 10px; } .nb svg { width: 20px; height: 20px; }
+
+  /* windows */
+  .win { display: grid; gap: 8px; min-width: 0; align-content: start; grid-template-columns: minmax(0, 1fr); }
+
+  /* tighter shared parts */
+  .panel, .bf-card, .ik { padding: 9px 11px; border-radius: 13px; } .bf-card, .ik { gap: 6px; }
+  .bf-card p, .bf-card ul, .bf-card li { font-size: 12.5px; line-height: 1.4; } .bf-card h3 { font-size: 14px; } .bf-card ul { margin: 0; }
+  .sec-h { margin: 2px 0 -3px; } .sec-h h2 { font-size: 14.5px; } .sec-h small { font-size: 11.5px; }
+  .k { font-size: 10.5px; letter-spacing: .06em; } .foot, .disclaimer { font-size: 11px; line-height: 1.35; } .foot { color: #7486a6; }
+  .bf-grid, .ikgrid { gap: 8px; } .bf-big { font-size: 24px; }
+  .mstats { gap: 6px; } .ms { padding: 6px 9px; border-radius: 10px; } .ms .v { font-size: 15.5px; margin-top: 1px; } .ms .s { font-size: 11px; margin-top: 0; }
+  .seg button { padding: 5px 6px; font-size: 12.5px; } .fc { padding: 5px 11px; font-size: 12px; } .fbar { gap: 6px; }
+  .tbl td, .tbl th { padding-top: 4px; padding-bottom: 4px; } .tbl { font-size: 12.5px; }
+  .legend { gap: 3px 10px; font-size: 11px; } .fl-r { padding: 4px 9px; margin-bottom: 5px; font-size: 12px; gap: 2px 12px; }
+  .acts button, .acts a, .copyb { padding: 6px 10px; font-size: 12px; }
+  .logo.lg { width: 32px; height: 32px; } .logo { width: 28px; height: 28px; } .logo.sm { width: 19px; height: 19px; }
+  .lane { padding: 5px 9px; font-size: 12.5px; }
+  .risk-box { padding: 9px 12px; } .risk-box h3 { margin: 0 0 3px; font-size: 13.5px; } .risk-box ul { margin: 0; } .risk-box li { font-size: 12.5px; }
+
+  /* tab heads become one line */
+  .bf-head { display: flex; align-items: center; gap: 2px 12px; padding: 5px 8px 5px 12px; } .bf-head > .bf-h1 { order: 2; margin-left: auto; } .bf-head > .bf-h1 h1 { display: none; } .bf-head .copyb { padding: 4px 10px; white-space: nowrap; } .bf-head .bf-stale { margin: 0; padding: 3px 8px; font-size: 11.5px; }
+  .bf-meta { font-size: 11.5px; line-height: 1.25; gap: 0 12px; }
+  .bf-tabs { position: static; padding: 0; background: none; } .bf-tabs button { padding: 5px 12px; font-size: 12px; }
+
+  /* home */
+  .home-top { gap: 8px; } .fng-v { font-size: 32px; } .fng-l { font-size: 14px; margin-top: 2px; } .fng-cmp { margin-top: 5px; gap: 8px; } .spark30 { height: 40px; margin-top: 5px; } .fng-note { margin-top: 6px; padding: 7px 10px; font-size: 12.5px; }
+  .lsbar { margin-top: 4px; } .src { margin-top: 4px; font-size: 11px; } #homeBias p { margin-top: 5px; font-size: 12px; line-height: 1.4; }
+  #v-home .win > .foot { margin-top: 0 !important; }
+  .mal { margin: 5px 0; gap: 0 16px; } .mal button { padding: 3px 0; font-size: 12.5px; }
+  .risk th, .risk td { padding: 3px 4px; } .risk td small { display: inline; margin-left: 5px; }
+  /* cycle */
+  .cy { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } .cyr { width: 92px; height: 92px; } .cy p { margin-top: 2px; font-size: 12px; line-height: 1.38; } .cy p.foot { font-size: 11px; } .cyg { gap: 8px 16px; }
+  .ph { padding: 5px 9px; border-radius: 9px; } .cbars { gap: 6px; } .cbars div { gap: 2px 8px; font-size: 12.5px; } .rollc { height: 52px; margin-top: 2px; }
+  .tblw .hist th, .tblw .hist td { padding: 4px 5px; } .tblw { margin-top: 0; }
+  /* event, technical, fundamentals, alts */
+  .tl { padding: 0 2px 4px; } .tl-n { padding: 5px 4px; gap: 1px; } .tl-n i { width: 34px; height: 34px; } .tl-g { margin-top: 73px; } .scn { gap: 5px; }
+  .wvs { gap: 4px; } .wv { padding: 4px 10px; font-size: 12.5px; } .wv b { font-size: 16px; }
+  .fd-h { gap: 9px; } .fd-h b { font-size: 15px; } .fd-s b { font-size: 20px; line-height: 1.1; } .fd-s small { font-size: 10.5px; } .fd-f li { padding: 3px 8px; font-size: 12px !important; }
+  /* one line per figure: label, what it means, value */
+  .fd-kv { grid-template-columns: minmax(0, 1fr) !important; gap: 0; } .fd-kv div { display: flex; align-items: baseline; gap: 5px; padding: 1px 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: none; } .fd-kv small { flex: none; font-size: 11px; } .fd-kv em { font-size: 10px; line-height: 1.2; flex: 1; min-width: 0; } .fd-kv span { order: 2; margin-left: auto; flex: none; font-size: 12.5px; }
+  .fd { position: relative; gap: 4px; padding-block: 7px; } .fd-kv div:last-child { border: 0; } .fd > .copyb { position: absolute; top: 12px; right: 64px; padding: 4px 9px; font-size: 11.5px; }
+  .fd-sum { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12.5px; }
+  .tvlx { padding: 7px 11px; margin: 4px 0 6px; font-size: 12px; line-height: 1.38; } .tvlx p { margin: 1px 0; } .tvlx ul { margin-top: 2px; }
+  .ul-r { min-height: 25px; } .ul-h { min-height: 27px; line-height: 1.1; } .ul-d { height: 25px; } #altsBox .panel > .foot { margin-block: 2px 5px !important; } #altsBox .panel > .sec-h { margin-bottom: 0 !important; } #altsBox .legend { font-size: 10.5px; gap: 2px 9px; } .ul-w { margin: 6px 0 4px; } .ul-s { padding: 7px 11px; margin: 6px 0; gap: 10px; font-size: 12.5px; } .ul-s p { margin: 2px 0; }
+  .fbars { gap: 4px; }
+  /* whale */
+  .hl-w .lv span span { display: inline; } 
+  .hl-coin { padding: 4px 0; grid-template-columns: 74px 1fr; } .hl-coin small { margin-top: 1px; } .hl-evt { font-size: 12px; } .hl-evt td.when .hms { font-size: 12px; }
+  .lv { gap: 5px; } .lv div { padding: 4px 8px; } .lv small { font-size: 10px; letter-spacing: .03em; } .ik-h .id b { font-size: 15px; } .hl-pos td, .hl-pos th { padding: 2px 4px; } .hl-w .btn, .morebtn { padding: 6px 12px; font-size: 12px; } .fbar input { padding: 5px 10px; } #hlAddr { flex: 1; }
+}
+
+/* unfolded: two columns, each window at least one screen tall, scrolling settles on a window */
+@media (min-width: 540px) and (max-width: 999px) {
+  html { scroll-snap-type: y proximity; } main { scroll-snap-align: start; }
+  .win { min-height: var(--win, 540px); scroll-snap-align: start; padding-bottom: 6px; } .win:first-child { scroll-snap-align: none; }
+  .win.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .win.c2 > .w-full { grid-column: 1 / -1; }
+  .home-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } .hero-row { grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: center; text-align: center; } .hero .gauge { max-width: 270px; } .hero .fng-cmp { justify-content: center; }
+  .cyg { grid-template-columns: 1fr 1fr; } .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* head and category tabs share a line */
+  #v-brief { grid-template-columns: auto minmax(0, 1fr); } #v-brief > #bfBody { grid-column: 1 / -1; } #bfTabs { order: -1; align-self: center; }
+  /* comparison: chart left, tables right */
+  .cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; } .cmp th { white-space: normal !important; letter-spacing: 0 !important; font-size: 9.5px !important; } .cmp td { font-size: 11px; padding: 3px !important; } .cmp td .foot { font-size: 10px; line-height: 1.1; } .cmp > * { grid-column: 1 / -1; } .cmp > .k { grid-row: 1; } .cmp > h3 { grid-row: 2; } .cmp > p:nth-of-type(1) { grid-row: 3; } .cmp > p:nth-of-type(2) { grid-row: 4; } .cmp > .legend { grid-row: 5; } .cmp > .cmp-l { grid-column: 1; grid-row: 6 / span 2; } .cmp > .cmp-y { grid-column: 2; grid-row: 6; } .cmp > .cmp-r { grid-column: 2; grid-row: 7; }
+  /* volatility: map left, table right */
+  #riskBox .cbar { display: none; } #riskBox th { letter-spacing: 0; font-size: 10px; } #riskBox th button { white-space: normal; text-align: right; } #riskBox td { font-size: 11.5px; } #riskBox td.n { white-space: nowrap; }
+  #tkBody .mstats { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .win.lw { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .win.lw .tbl { font-size: 11.5px; } .win.lw .tbl td { padding-inline: 2px; white-space: nowrap; }
+  #riskBox { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; } #riskBox > * { grid-column: 1 / -1; } #riskBox > .panel { grid-column: auto; } #riskBox > .panel:only-of-type { grid-column: 1 / -1; }
+  #riskBox > .panel { max-height: calc(var(--win) - 212px); overflow-y: auto; }
+  /* ETF and altcoin cards: text left, chart right */
+  .etf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 14px; align-content: start; } .etf > * { grid-column: 1; } .etf > .fl { grid-column: 2; grid-row: 1 / span 5; } .etf > .legend { grid-column: 2; grid-row: 6; }
+  .alt-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; } .alt-main, .alt-side { gap: 6px; align-content: start; }
+  .fd-kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tvlx ul { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 4px 22px; }
+  /* whale: two columns of coins, activity scrolls inside its window */
+  #hlCoins > .panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  #hlEvents > .panel { max-height: calc(var(--win) - 34px); overflow: auto; padding-top: 0; } #hlEvents .tblw { overflow: visible; }
+  .hl-evt thead th { position: sticky; top: 0; background: #0e182b; z-index: 1; } .hl-evt td { padding: 3px 6px; line-height: 1.25; } .hl-evt td small { margin-top: 0 !important; } .hl-evt td.desc { min-width: 0; line-height: 1.4; font-size: 11.5px; }
+  .hl-w .lv { grid-template-columns: repeat(2, minmax(0, .85fr)) minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1.4fr); } .hl-w .lv span { font-size: 10.5px; white-space: nowrap; letter-spacing: -.02em; } .hl-w .lv div { padding-inline: 6px; }
+  .hl-w { position: relative; grid-template-columns: repeat(2, minmax(0, 1fr)); } .hl-w > * { grid-column: 1 / -1; } .hl-w > .btn { grid-column: 1; } .hl-w > .btn + .acts { grid-column: 2; } .hl-w .hl-tags { position: absolute; top: 9px; right: 11px; } .hl-pos .chip { padding: 0 6px; }
+}
+
+/* larger display zoom on the unfolded screen, and the cover screen */
+@media (min-width: 540px) and (max-width: 660px) {
+  .win.lw { grid-template-columns: repeat(2, minmax(0, 1fr)); } .win.lw .tbl { font-size: 11px; } .win.lw .tbl td { white-space: normal; } .win.lw .tbl td.n .foot { font-family: var(--font-sans); }
+  .hl-w .lv span { white-space: normal; font-size: 10.5px; } #riskBox td { font-size: 10.5px; } #riskBox td, #riskBox th { padding-inline: 2px; } #riskBox .cn { gap: 4px; }
+}
+@media (max-width: 480px) { .al th, .al td { padding-inline: 2px; } .al th { font-size: 9.5px; } .al .cn { gap: 3px; } }

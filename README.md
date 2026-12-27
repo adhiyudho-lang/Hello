@@ -50,3 +50,7 @@ Jenis notifikasi di `config/notify.json`: whale Hyperliquid dan perubahan rezim 
 **Tes**: `node --test tests/*.test.cjs`
 
 Bukan nasihat keuangan.
+
+## Mode ringkas (HP dan ponsel lipat)
+
+Di bawah lebar 1000 px, `fold.js` mengelompokkan isi tiap tab menjadi beberapa jendela dengan tombol lompat di atas, dan `fold.css` merapatkan tampilannya. Di layar dalam Galaxy Z Fold satu jendela pas satu layar. Tidak ada informasi yang dihapus. Desktop tidak berubah.

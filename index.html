@@ -355,7 +355,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 .hl-evt tbody tr:hover td { background: rgba(34,211,238,.05); }
 .hl-evt td.when .hms { display: block; font-family: var(--font-mono); font-size: 12.5px; }
 .hl-evt td.when small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 2px; }
-.hl-evt td.when b.live { color: var(--glow); font-weight: 600; }
+.hl-evt td.when b.live { color: var(--glow); font-weight: 600; width: auto; height: auto; background: none; box-shadow: none; }
 .hl-evt td.acct b { display: block; color: var(--glow); font-weight: 700; }
 .hl-evt td.acct small { display: block; color: var(--muted); font-size: 10.5px; }
 .hl-evt td .coin { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
@@ -467,6 +467,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 @media (max-width: 480px) { .nb { font-size: 9.5px; } .nb svg { width: 20px; height: 20px; } .al td.n { font-size: 11px; } .al .cn { gap: 4px; } }
 @media (min-width: 1000px) and (max-height: 720px) { .bnav { grid-auto-rows: 66px; padding-top: 60px; } .nb { height: 66px; } }
 </style>
+<link rel="stylesheet" href="fold.css">
 </head>
 <body>
 
@@ -481,6 +482,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
     <button class="ibtn" id="btnSettings" title="Pengaturan" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
   </div>
   <div class="ticker" aria-label="Harga pasar"><div class="ticker-track" id="ticker"><span class="tk"><span class="num">Menghubungkan ke Binance &amp; OKX…</span></span></div></div>
+  <nav id="winbar" aria-label="Bagian di tab ini" hidden></nav>
 </header>
 
 <main>
@@ -622,6 +624,7 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 <script src="fund.js"></script>
 <script src="alts.js"></script>
 <script src="whale.js"></script>
+<script src="fold.js"></script>
 <script>boot();</script>
 </body>
 </html>
