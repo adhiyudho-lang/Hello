@@ -40,6 +40,7 @@ async function build() {
       const px = new Map(), D = 86400, starts = []; for (let t = Date.UTC(2013, 0, 1) / 1000; t < Date.now() / 1000; t += 1000 * D) starts.push(t);
       for (const a of await Promise.all(starts.map(t => get(`https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&start=${t}`)))) for (const x of a.data.ohlc) px.set(new Date(x.timestamp * 1000).toISOString().slice(0, 10), +x.close);
       const r = M.sameDate(px, [...px.keys()].sort().pop()); if (!r || r.old.length < 3) throw new Error("riwayat kurang");
+      S.yearPairs = r.pairs; delete r.pairs;
       S.sameDate = Object.assign({ at: Date.now() }, r);
     }),
     // open interest per BTC option expiry (Deribit), in USD
