@@ -64,11 +64,13 @@ const CYCLE = (() => {
   const btcNow = () => { const b = bestRec("BTC"), q = S.m.sameDate; return b ? b.r.p : q.cur.px; };
   const role = y => MARKET.YEAR_ROLE[y % 4], olds = (q, y) => q.old.map(x => y - (q.cur.year - x.year));
   function compareCard() {
-    const q = S.m && S.m.sameDate; const Y = S.m && S.m.yearPairs; if (!q || !Y) return "";
+    const q = S.m && S.m.sameDate; if (!q) return "";
+    // yearly results can be missing for a while when an older recorder wrote the file: keep the card, drop the table
+    const full = S.m.yearPairs, by = q.cur.year - ((q.cur.year - 2) % 4), Y = full || [12, 8, 4, 0].map(k => ({ bear: by - k, next: by - k + 1 }));
     const p = btcNow(), i = o => q.off.indexOf(o), H = [90, 180, 365], e = q.proj[i(365)], F = new Date(Date.parse(q.today) + 183 * 864e5).getUTCFullYear(), B = Y[Y.length - 1];
     return `<article class="bf-card"><div class="k">BTC di tanggal yang sama · tiap 4 tahun</div><h3>${F} dibaca dengan ${olds(q, F).join(", ")}</h3>
       <p>${B.bear} adalah tahun bear, sama seperti ${Y.slice(0, -1).map(x => x.bear).join(", ")}. Karena itu ${B.next} disejajarkan dengan tahun setelahnya: ${Y.slice(0, -1).map(x => x.next).join(", ")}.</p>
-      <div class="tblw"><table class="tbl hist"><thead><tr><th>Tahun bear</th><th class="n">Hasil</th><th class="n">Tahun berikutnya</th><th class="n">Hasil</th></tr></thead><tbody>${Y.map(x => `<tr${x === B ? ' class="on"' : ""}><td><b>${x.bear}</b></td><td class="n">${x.r == null ? "--" : pv(x.r)}</td><td class="n"><b>${x.next}</b></td><td class="n">${x.rn == null ? "?" : pv(x.rn)}</td></tr>`).join("")}</tbody></table></div>
+      ${full ? `<div class="tblw"><table class="tbl hist"><thead><tr><th>Tahun bear</th><th class="n">Hasil</th><th class="n">Tahun berikutnya</th><th class="n">Hasil</th></tr></thead><tbody>${Y.map(x => `<tr${x === B ? ' class="on"' : ""}><td><b>${x.bear}</b></td><td class="n">${x.r == null ? "--" : pv(x.r)}</td><td class="n"><b>${x.next}</b></td><td class="n">${x.rn == null ? "?" : pv(x.rn)}</td></tr>`).join("")}</tbody></table></div>` : ""}
       <p>Kalau mengikuti siklus lama, BTC setahun lagi ada di sekitar <b>${usd0(e.mid * p)}</b>, dengan rentang ${usd0(e.lo * p)} sampai ${usd0(e.hi * p)}.</p>
       <div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year} → ${x.year + 1}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span><span><i style="height:0;border-top:3px dashed ${COL[3]};border-radius:0;width:20px"></i>Proyeksi tengah</span><span><i style="background:${COL[3]}40;height:11px"></i>Rentang</span></div><div class="fl" id="cyCmp"></div>
       <div class="tblw"><table class="tbl hist"><thead><tr><th>Dari</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${mShort.format(new Date(x.date))}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
