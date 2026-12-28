@@ -71,7 +71,9 @@ async function candles(mk, coin, tf, limit = 210) {
   if (hit && Date.now() - hit.at < ttl) return hit.cs;
   const okxBar = { "1m": "1m", "15m": "15m", "1h": "1H", "4h": "4H", "1d": "1Dutc" }[tf];
   const bin = base => getJSON(`${base}?symbol=${coin}USDT&interval=${tf}&limit=${limit}`).then(k => k.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[7] })));
-  const okx = inst => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${inst}&bar=${okxBar}&limit=${Math.min(limit, 300)}`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[7] })).reverse());
+  const okxPage = (inst, n, after) => getJSON(`https://www.okx.com/api/v5/market/candles?instId=${inst}&bar=${okxBar}&limit=${n}${after ? "&after=" + after : ""}`).then(j => j.data.map(x => ({ t: +x[0], o: +x[1], h: +x[2], l: +x[3], c: +x[4], v: +x[7] })).reverse());
+  // OKX gives at most 300 candles per request: longer histories take a second page
+  const okx = async inst => { const a = await okxPage(inst, Math.min(limit, 300)); return limit > 300 && a.length === 300 ? (await okxPage(inst, limit - 300, a[0].t).catch(() => [])).concat(a) : a; };
   const spot = () => bin("https://data-api.binance.vision/api/v3/klines");
   const fut = () => bin("https://fapi.binance.com/fapi/v1/klines"), os = () => okx(`${coin}-USDT`), of = () => okx(`${coin}-USDT-SWAP`);
   const order = mk === "BF" ? [["BF", fut], ["OF", of], ["BS", spot]] : mk === "BS" ? [["BS", spot], ["OS", os]] : mk === "OF" ? [["OF", of], ["BS", spot]] : [["OS", os], ["BS", spot]];

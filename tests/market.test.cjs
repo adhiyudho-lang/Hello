@@ -134,3 +134,15 @@ test("volDays: closed days only", () => {
   const d = Array.from({ length: 15 }, (_, i) => ({ t: DAY - (14 - i) * D, v: i < 7 ? 100 : i < 14 ? 150 : 9999 }));
   near(M.volDays(d, 7, DAY + 5 * H), 0.5); assert.equal(M.volDays(d, 30, DAY + 5 * H), null); assert.equal(M.volDays(d, 7, DAY + 2 * D + H), null);
 });
+
+test("maStreak: closed days on the same side of MA200", () => {
+  const mk = a => a.map((c, i) => ({ t: DAY + i * D, c }));
+  const down = Array.from({ length: 250 }, (_, i) => 500 - i), r = M.maStreak(mk([...down, ...Array(5).fill(900)]));
+  assert.deepEqual(r, { up: true, days: 5, capped: false });
+  assert.deepEqual(M.maStreak(mk(down)), { up: false, days: 51, capped: true });
+  assert.equal(M.maStreak(mk(down.slice(0, 199))), null);
+  // same answer as recomputing every average from scratch
+  const w = mk(Array.from({ length: 420 }, (_, i) => 100 + 20 * Math.sin(i / 23))), side = i => w[i].c > M.mean(w.slice(i - 199, i + 1).map(c => c.c));
+  let n = 1; while (side(419 - n) === side(419)) n++;
+  assert.deepEqual(M.maStreak(w), { up: side(419), days: n, capped: false });
+});
