@@ -626,6 +626,14 @@ details.why ul { margin: 6px 0 0; padding-left: 16px; font-size: 12px; color: va
 <script src="alts.js"></script>
 <script src="whale.js"></script>
 <script src="fold.js"></script>
+<script data-build="">
+/* a tab left open picks up a new version when the reader comes back to it (build.txt is written at deploy) */
+(() => {
+  const mine = document.currentScript.dataset.build; if (!mine) return;
+  const check = async () => { try { const r = await fetch("build.txt?t=" + Date.now(), { cache: "no-store" }), v = r.ok ? (await r.text()).trim() : ""; if (!/^[0-9a-f]{10}$/.test(v) || v === mine || sessionStorage.getItem("build") === v) return; sessionStorage.setItem("build", v); const u = new URL(location.href); u.searchParams.set("v", v); location.replace(u); } catch {} };
+  check(); document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
+})();
+</script>
 <script>boot();</script>
 </body>
 </html>

@@ -30,6 +30,12 @@ jobs:
           mkdir -p _site
           cp index.html engine.js market.js hl.js app.js home.js brief.js cycle.js fund.js alts.js whale.js fold.js fold.css .nojekyll _site/
           cp -r data config _site/
+          # new code gets new file addresses, so browsers never mix a new page with cached old scripts
+          cd _site
+          V=$(cat index.html *.js *.css | sha256sum | cut -c1-10)
+          sed -i -E "s/(src|href)=\"([a-z]+\.(js|css))\"/\1=\"\2?b=$V\"/; s/data-build=\"\"/data-build=\"$V\"/" index.html
+          echo "$V" > build.txt
+          grep -c "?b=$V" index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
