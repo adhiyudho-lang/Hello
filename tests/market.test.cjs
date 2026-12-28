@@ -117,3 +117,20 @@ test("sameDate: aligns calendar dates, projects median and range, never invents 
   assert.deepEqual(r.old.map(x => x.year), [Y - 12, Y - 8, Y - 4]); assert.deepEqual(r.proj[z], { mid: 2, lo: 1.5, hi: 4 }); near(r.old[0].low, -0.4); assert.equal(r.cur.v[z], null); assert.equal(r.proj[r.off.indexOf(0)].mid, 1);
   assert.ok(r.pairs.every(p => p.bear % 4 === 2 && p.next === p.bear + 1)); assert.equal(r.pairs[3].bear, 2026); assert.equal(r.pairs[3].rn, null);
 });
+
+test("range24: position in the 24-hour range, live price widens it, no old candles", () => {
+  const now = DAY + 10 * H + 5 * 60e3, cs = Array.from({ length: 97 }, (_, i) => ({ t: DAY + 10 * H - (96 - i) * H / 4, l: 90, h: 110 }));
+  near(M.range24(cs, 95, now).pos, 0.25);
+  const up = M.range24(cs, 130, now); assert.equal(up.hi, 130); assert.equal(up.pos, 1);
+  assert.equal(M.range24(cs.slice(-10), 95, now), null);
+  assert.equal(M.range24([{ t: now - 40 * H, l: 1, h: 999 }, ...cs], 95, now).hi, 110);
+});
+test("volRolling: last 24 hours vs the 24 before, border hour shared, gap gives null", () => {
+  const now = DAY + 10.5 * H, h = [...hours(DAY - 38 * H, 24, () => 100), ...hours(DAY - 14 * H, 24, () => 200), { t: DAY + 10 * H, v: 100 }];
+  near(M.volRolling(h, D, now), (50 * 2 + 23 * 200 + 100) / (50 + 23 * 100 + 100) - 1);
+  assert.equal(M.volRolling(h.filter((_, i) => i !== 12), D, now), null);
+});
+test("volDays: closed days only", () => {
+  const d = Array.from({ length: 15 }, (_, i) => ({ t: DAY - (14 - i) * D, v: i < 7 ? 100 : i < 14 ? 150 : 9999 }));
+  near(M.volDays(d, 7, DAY + 5 * H), 0.5); assert.equal(M.volDays(d, 30, DAY + 5 * H), null); assert.equal(M.volDays(d, 7, DAY + 2 * D + H), null);
+});

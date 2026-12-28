@@ -27,6 +27,25 @@ function dayVolume(h1, now) {
   return { vol, prev, chg: prev > 0 ? vol / prev - 1 : null, mode: "running", from: d0, to: now };
 }
 
+/* ---------- price range and volume change of one coin ---------- */
+// low and high of the last 24 hours; the live price widens the range when it breaks out
+function range24(cs, price, now) {
+  const w = cs.filter(c => c.t > now - D - (cs.length > 1 ? cs[1].t - cs[0].t : 0) && c.t <= now); if (!w.length || !(price > 0) || w[0].t > now - D + H) return null;
+  const lo = Math.min(price, ...w.map(c => c.l)), hi = Math.max(price, ...w.map(c => c.h));
+  return { lo, hi, pos: hi > lo ? (price - lo) / (hi - lo) : 0.5 };
+}
+// volume of the last span against the span before it; an hour on the border counts for the part inside. Null when a candle is missing.
+function volRolling(h1, span, now) {
+  const need = Math.floor((now - 2 * span) / H) * H; for (let t = need; t <= now - 1; t += H) if (!h1.some(c => c.t === t)) return null;
+  const sum = (a, b) => h1.reduce((s, c) => { const end = Math.min(c.t + H, now), part = Math.min(end, b) - Math.max(c.t, a); return part > 0 ? s + c.v * part / (end - c.t) : s; }, 0);
+  const prev = sum(now - 2 * span, now - span); return prev > 0 ? sum(now - span, now) / prev - 1 : null;
+}
+// the last n closed days against the n days before them
+function volDays(d1, n, now) {
+  const w = closedDays(d1, now).slice(-2 * n); if (w.length < 2 * n || w[w.length - 1].t !== dayStart(now) - D || w[0].t !== dayStart(now) - 2 * n * D) return null;
+  const s = a => a.reduce((x, c) => x + c.v, 0), prev = s(w.slice(0, n)); return prev > 0 ? s(w.slice(n)) / prev - 1 : null;
+}
+
 /* ---------- volatility and correlation with BTC (closed daily candles only) ---------- */
 const closedDays = (cs, now) => cs.filter(c => c.t + D <= now);
 function returns(cs) { const m = new Map(); for (let i = 1; i < cs.length; i++) if (cs[i].t - cs[i - 1].t === D) m.set(cs[i].t, Math.log(cs[i].c / cs[i - 1].c)); return m; }
@@ -227,7 +246,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, volRolling, volDays, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

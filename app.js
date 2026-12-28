@@ -369,7 +369,34 @@ function renderTicker() {
     }
   });
 }
+// Beranda: where the BTC price sits in its 24-hour range, and how its volume changed
+const BD = { m15: null, h1: null, d1: null, at: 0, busy: false, tried: false };
+async function loadBtcDay() {
+  const b = bestRec("BTC"); if (!b || BD.busy || Date.now() - BD.at < 60000) return;
+  BD.busy = true;
+  try {
+    // one market for all three, so range and volume describe the same thing
+    const [m, h, d] = await Promise.all([candles(b.mk, "BTC", "15m", 97), candles(b.mk, "BTC", "1h", 50), candles(b.mk, "BTC", "1d", 62)]);
+    Object.assign(BD, { m15: m, h1: h, d1: d });
+  } finally { BD.at = Date.now(); BD.busy = false; BD.tried = true; }
+}
+const vol1 = v => (v == null ? `<b>--</b>` : `<b class="${v >= 0 ? "up" : "down"}">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v * 100).toFixed(0)}%</b>`);
+function renderBtcDay() {
+  loadBtcDay();
+  const b = bestRec("BTC"), now = Date.now(), r = b && BD.m15 && MARKET.range24(BD.m15, b.r.p, now), el = $("btcDay");
+  if (!r) { if (BD.tried && b) el.innerHTML = `<div class="k">Range Bitcoin · 24 jam</div><div class="foot">Data range belum bisa dimuat. Dicoba lagi tiap menit.</div>`; return; }
+  const pos = Math.round(r.pos * 100), usd0 = v => "$" + Math.round(v).toLocaleString("en-US");
+  const where = pos <= 20 ? ["Dekat low", "down"] : pos >= 80 ? ["Dekat high", "up"] : ["Di tengah range", "flat"];
+  if (!el.querySelector(".pin")) el.innerHTML = `<div class="k">Range Bitcoin · 24 jam</div><div class="bias"><div class="now"></div><div class="track" role="img"><span class="pin"></span></div><div class="ends"></div><div class="vols"></div></div>`;
+  const q = s => el.querySelector(s);
+  q(".now").innerHTML = `${usd0(b.r.p)} <span class="${where[1]}" style="color:var(--${where[1] === "up" ? "buy" : where[1] === "down" ? "sell" : "warn"})">${where[0]}</span>`;
+  q(".pin").style.left = clamp(pos, 0, 100) + "%"; q(".track").setAttribute("aria-label", `Harga di ${pos}% dari range 24 jam`);
+  q(".ends").innerHTML = `<span class="tone-down">◀ Low ${usd0(r.lo)}</span><span class="tone-up">High ${usd0(r.hi)} ▶</span>`;
+  q(".vols").innerHTML = `Volume<span>1D ${vol1(BD.h1 && MARKET.volRolling(BD.h1, MARKET.D, now))}</span><span>7D ${vol1(BD.d1 && MARKET.volDays(BD.d1, 7, now))}</span><span>30D ${vol1(BD.d1 && MARKET.volDays(BD.d1, 30, now))}</span>`;
+  q(".vols").title = "Dibanding periode sebelumnya yang sama panjang: 24 jam, 7 hari dan 30 hari penuh";
+}
 function renderStats() {
+  renderBtcDay();
   const set = (c, idv, ids) => {
     const b = bestRec(c);
     if (!b) return;

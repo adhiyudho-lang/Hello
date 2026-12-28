@@ -45,6 +45,7 @@
 
   /* home */
   .home-top { gap: 8px; } .fng-v { font-size: 32px; } .fng-l { font-size: 14px; margin-top: 2px; } .fng-cmp { margin-top: 5px; gap: 8px; } .spark30 { height: 40px; margin-top: 5px; } .fng-note { margin-top: 6px; padding: 7px 10px; font-size: 12.5px; }
+  #btcDay { margin-top: 6px; } #btcDay .now { font-size: 17px; } #btcDay .bias { gap: 5px; margin-top: 2px; } #btcDay .vols { padding-top: 5px; }
   .lsbar { margin-top: 4px; } .src { margin-top: 4px; font-size: 11px; } #homeBias p { margin-top: 5px; font-size: 12px; line-height: 1.4; }
   #v-home .win > .foot { margin-top: 0 !important; }
   .mal { margin: 5px 0; gap: 0 16px; } .mal button { padding: 3px 0; font-size: 12.5px; }
@@ -78,7 +79,7 @@
   html { scroll-snap-type: y proximity; } main { scroll-snap-align: start; }
   .win { min-height: var(--win, 540px); scroll-snap-align: start; padding-bottom: 6px; } .win:first-child { scroll-snap-align: none; }
   .win.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .win.c2 > .w-full { grid-column: 1 / -1; }
-  .home-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } .hero-row { grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: center; text-align: center; } .hero .gauge { max-width: 270px; } .hero .fng-cmp { justify-content: center; }
+  .home-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } .hero-row { grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: center; text-align: center; } .hero .gauge { max-width: 226px; } .hero .fng-cmp { justify-content: center; }
   .cyg { grid-template-columns: 1fr 1fr; } .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* head and category tabs share a line */
   #v-brief { grid-template-columns: auto minmax(0, 1fr); } #v-brief > #bfBody { grid-column: 1 / -1; } #bfTabs { order: -1; align-self: center; }
