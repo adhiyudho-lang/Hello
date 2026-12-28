@@ -49,6 +49,9 @@
   #v-home .win > .foot { margin-top: 0 !important; }
   .mal { margin: 5px 0; gap: 0 16px; } .mal button { padding: 3px 0; font-size: 12.5px; }
   .risk th, .risk td { padding: 3px 4px; } .risk td small { display: inline; margin-left: 5px; }
+  /* right after folding the old wide charts are still there: they must not stretch the page */
+  .win { overflow-x: clip; } .cmp, #riskMap { grid-template-columns: minmax(0, 1fr); } .cmp > *, #cyCmp, #riskMap > * { min-width: 0; } #cyCmp > svg, .scat { max-width: 100%; }
+  .scat { touch-action: pan-y; margin-top: 0; } #riskMap .pt.off { fill-opacity: .45; } #mapR { align-items: center; margin: 5px 0 4px; } #mapR .copyb { margin-left: auto; padding: 3px 10px; }
   /* cycle */
   .cy { grid-template-columns: 92px minmax(0, 1fr); gap: 10px; } .cyr { width: 92px; height: 92px; } .cy p { margin-top: 2px; font-size: 12px; line-height: 1.38; } .cy p.foot { font-size: 11px; } .cyg { gap: 8px 16px; }
   .ph { padding: 5px 9px; border-radius: 9px; } .cbars { gap: 6px; } .cbars div { gap: 2px 8px; font-size: 12.5px; } .rollc { height: 52px; margin-top: 2px; }
@@ -79,13 +82,11 @@
   .cyg { grid-template-columns: 1fr 1fr; } .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* head and category tabs share a line */
   #v-brief { grid-template-columns: auto minmax(0, 1fr); } #v-brief > #bfBody { grid-column: 1 / -1; } #bfTabs { order: -1; align-self: center; }
-  /* comparison: chart left, tables right */
-  .cmp { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; } .cmp th { white-space: normal !important; letter-spacing: 0 !important; font-size: 9.5px !important; } .cmp td { font-size: 11px; padding: 3px !important; } .cmp td .foot { font-size: 10px; line-height: 1.1; } .cmp > * { grid-column: 1 / -1; } .cmp > .k { grid-row: 1; } .cmp > h3 { grid-row: 2; } .cmp > p:nth-of-type(1) { grid-row: 3; } .cmp > p:nth-of-type(2) { grid-row: 4; } .cmp > .legend { grid-row: 5; } .cmp > .cmp-l { grid-column: 1; grid-row: 6 / span 2; } .cmp > .cmp-y { grid-column: 2; grid-row: 6; } .cmp > .cmp-r { grid-column: 2; grid-row: 7; }
-  /* volatility: map left, table right */
-  #riskBox .cbar { display: none; } #riskBox th { letter-spacing: 0; font-size: 10px; } #riskBox th button { white-space: normal; text-align: right; } #riskBox td { font-size: 11.5px; } #riskBox td.n { white-space: nowrap; }
-  #tkBody .mstats { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; } .win.lw { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); } .win.lw .tbl { font-size: 11.5px; } .win.lw .tbl td { padding-inline: 2px; white-space: nowrap; }
-  #riskBox { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); align-items: start; } #riskBox > * { grid-column: 1 / -1; } #riskBox > .panel { grid-column: auto; } #riskBox > .panel:only-of-type { grid-column: 1 / -1; }
-  #riskBox > .panel { max-height: calc(var(--win) - 212px); overflow-y: auto; }
+  /* cycle numbers: both tables side by side */
+  .cmpn { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px 16px; align-items: start; } .cmpn > * { grid-column: 1 / -1; } .cmpn > .cmp-y { grid-column: 1; grid-row: 5; } .cmpn > .cmp-r { grid-column: 2; grid-row: 5; } .cmpn > .k { grid-row: 1; } .cmpn > h3 { grid-row: 2; } .cmpn > p:nth-of-type(1) { grid-row: 3; } .cmpn > p:nth-of-type(2) { grid-row: 4; }
+  .cmpn th { white-space: normal !important; letter-spacing: 0 !important; font-size: 10px !important; } .cmpn td { font-size: 11.5px; padding: 5px 3px !important; } .cmpn p { font-size: 13px; }
+  .cmp .fx { font-size: 12.5px; } .cmp .fx.b { font-size: 13px; } .cmp .fl-r, #mapR { font-size: 13px; }
+  #riskBox { grid-template-columns: minmax(0, 1fr); } #riskBox > .panel { max-height: calc(var(--win) - 212px); overflow-y: auto; } #riskBox thead th { position: sticky; top: -9px; background: #0e182b; z-index: 1; }
   /* ETF and altcoin cards: text left, chart right */
   .etf { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 6px 14px; align-content: start; } .etf > * { grid-column: 1; } .etf > .fl { grid-column: 2; grid-row: 1 / span 5; } .etf > .legend { grid-column: 2; grid-row: 6; }
   .alt-row { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; } .alt-main, .alt-side { gap: 6px; align-content: start; }
@@ -102,6 +103,7 @@
 /* larger display zoom on the unfolded screen, and the cover screen */
 @media (min-width: 540px) and (max-width: 660px) {
   .win.lw { grid-template-columns: repeat(2, minmax(0, 1fr)); } .win.lw .tbl { font-size: 11px; } .win.lw .tbl td { white-space: normal; } .win.lw .tbl td.n .foot { font-family: var(--font-sans); }
-  .hl-w .lv span { white-space: normal; font-size: 10.5px; } #riskBox td { font-size: 10.5px; } #riskBox td, #riskBox th { padding-inline: 2px; } #riskBox .cn { gap: 4px; }
+  .hl-w .lv span { white-space: normal; font-size: 10.5px; }
 }
-@media (max-width: 480px) { .al th, .al td { padding-inline: 2px; } .al th { font-size: 9.5px; } .al .cn { gap: 3px; } }
+@media (max-width: 480px) { .cmpn td { font-size: 10.5px !important; padding: 4px 2px !important; } .cmpn th { padding-inline: 2px !important; } #riskBox td small { display: block; margin: 0; } #riskBox td, #riskBox th { padding-inline: 2px; }
+  .al th, .al td { padding-inline: 2px; } .al th { font-size: 9.5px; } .al .cn { gap: 3px; } }

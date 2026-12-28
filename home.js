@@ -102,20 +102,41 @@ const HOME = (() => {
   function drawRisk() {
     if (VIEW !== "home") return;
     const all = rows(), has = all.filter(r => r.s), alt = has.filter(r => r.coin !== "BTC");
-    if (has.length < 5) { $("riskBox").innerHTML = `<article class="panel"><div class="empty">${S.busy || !S.at ? "Menghitung volatilitas dan korelasi…" : "Candle harian belum bisa diambil dari exchange."}</div></article>`; return; }
+    if (has.length < 5) { $("riskMap").hidden = true; $("riskBox").innerHTML = `<article class="panel"><div class="empty">${S.busy || !S.at ? "Menghitung volatilitas dan korelasi…" : "Candle harian belum bisa diambil dari exchange."}</div></article>`; return; }
     const get = { rank: r => -r.rank, vol: r => r.v.vol, chg: r => r.v.chg, range: r => r.s && r.s.range, corr: r => r.s && r.s.corr, beta: r => r.s && r.s.beta }[S.sort.k];
     const list = all.slice().sort((a, b) => { const x = get(a), y = get(b); return x == null ? 1 : y == null ? -1 : (x - y) * S.sort.dir; });
     const avg = k => MARKET.mean(alt.map(r => r.s[k])), calm = alt.reduce((a, b) => (b.s.corr < a.s.corr ? b : a)), wild = alt.reduce((a, b) => (b.s.range > a.s.range ? b : a));
     const th = (k, t) => `<th${S.sort.k === k ? ` aria-sort="${S.sort.dir < 0 ? "descending" : "ascending"}"` : ""}><button type="button" data-rsort="${k}">${t}${S.sort.k === k ? (S.sort.dir < 0 ? " ▼" : " ▲") : ""}</button></th>`;
     const tile = (k, v, s) => `<div class="ms"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-    $("riskBox").innerHTML = `
-      <div class="seg" role="group" aria-label="Jendela waktu">${WINS.map(w => `<button type="button" data-rwin="${w}" aria-pressed="${w === S.win}">${w} hari</button>`).join("")}</div>
+    // compact mode: the risk map fills a window of its own (riskMap), tiles and table stay in riskBox
+    const own = FOLD.on(), seg = `<div class="seg" role="group" aria-label="Jendela waktu">${WINS.map(w => `<button type="button" data-rwin="${w}" aria-pressed="${w === S.win}">${w} hari</button>`).join("")}</div>`, map = () => `<article class="panel"><div class="k">Peta risiko · ukuran titik = volume · ${own ? "geser atau ketuk titik" : "ketuk titik"}</div>${own ? `<div class="fl-r" id="mapR"></div>` : ""}${scatter(alt)}</article>`;
+    $("riskMap").hidden = !own;
+    if (own) {
+      const box = $("riskMap"), put = () => { box.innerHTML = seg + map(); mapPick(alt); };
+      put(); const h = clamp(FOLD.h() - (box.offsetHeight - (S.mapH || 300)), 240, 1000); if (Math.abs(h - (S.mapH || 300)) > 3) { S.mapH = h; put(); }
+    }
+    $("riskBox").innerHTML = `${seg}
       <div class="mstats four">${tile("Rerata gerak harian", d1(avg("range") * 100) + "%", `${alt.length} coin, tanpa BTC`)}${tile("Rerata korelasi", d1(avg("corr"), 2), strength(avg("corr")) + " dengan BTC")}${tile("Paling lepas dari BTC", esc(calm.coin), "korelasi " + d1(calm.s.corr, 2))}${tile("Paling bergejolak", esc(wild.coin), d1(wild.s.range * 100) + "% per hari")}</div>
-      <article class="panel"><div class="k">Peta risiko · ukuran titik = volume · ketuk titik</div>${scatter(alt)}</article>
+      ${own ? "" : map()}
       <article class="panel" style="padding:6px 10px"><table class="tbl risk"><thead><tr>${th("rank", "#")}<th>Coin</th>${th("vol", "Volume")}${th("range", "Gerak harian")}${th("corr", "Korelasi")}</tr></thead><tbody>
         ${(S.all ? list : list.slice(0, 15)).map(row).join("")}</tbody></table>
         ${list.length > 15 ? `<button type="button" class="btn ghost morebtn" data-rall style="display:block;margin:10px auto 6px">${S.all ? "Ringkas" : `Tampilkan ${list.length - 15} coin lagi`}</button>` : ""}</article>
       <details class="why"><summary>Cara membaca</summary><ul><li><b>Gerak harian</b>: rata-rata jarak harga tertinggi ke terendah dalam satu hari, dibagi harga buka.</li><li><b>Korelasi</b>: 1 = selalu searah BTC, 0 = tidak berhubungan, negatif = cenderung berlawanan.</li><li><b>Beta</b>: besarnya gerak dibanding BTC. Beta 1,5 berarti saat BTC turun 10%, coin itu rata-rata ikut turun 15%.</li><li>Dihitung dari candle harian yang sudah tutup (07.00 WIB). Angka masa lalu, bukan ramalan.</li></ul></details>`;
+  }
+  // sliding or tapping on the map selects the nearest coin and shows its numbers above the map
+  function mapPick(alt) {
+    const svg = document.querySelector("#riskMap .scat"), out = $("mapR"); if (!svg) return;
+    const dots = [...svg.querySelectorAll(".pt")].map(c => ({ c, r: alt.find(r => r.coin === c.dataset.c), x: +c.getAttribute("cx"), y: +c.getAttribute("cy"), q: +c.getAttribute("r") }));
+    const lab = [...svg.querySelectorAll(".sl")], tip = svg.querySelector(".maptip");
+    const show = (d, user) => {
+      if (user) S.sel = d.r.coin;
+      for (const o of dots) { o.c.classList.toggle("on", o === d); o.c.classList.toggle("off", o !== d); } for (const t of lab) t.classList.toggle("on", t.dataset.c === d.r.coin);
+      tip.setAttribute("cx", d.x); tip.setAttribute("cy", d.y); tip.setAttribute("r", d.q + 5);
+      const v = d.r.v; out.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px">${logo(d.r.coin, "sm")}<b>${esc(d.r.coin)}</b></span><span>Korelasi <b>${d1(d.r.s.corr, 2)}</b></span><span>Gerak harian <b>${d1(d.r.s.range * 100)}%</b></span><span>Volume <b>${short(v.vol)}</b>${v.chg == null ? "" : ` <b class="${tone(v.chg)}">${p0(v.chg)}</b>`}</span><button type="button" class="copyb" data-heat="${d.r.mk}|${esc(d.r.coin)}">Chart ›</button>`;
+    };
+    const near = e => { const b = svg.getBoundingClientRect(), k = svg.viewBox.baseVal.width / b.width, x = (e.clientX - b.left) * k, y = (e.clientY - b.top) * k; let m = null, best = 1e9; for (const d of dots) { const g = Math.hypot(d.x - x, d.y - y); if (g < best) { best = g; m = d; } } if (m) show(m, true); };
+    svg.addEventListener("pointerdown", near); svg.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || e.buttons) near(e); });
+    const d = dots.find(o => o.r.coin === S.sel) || dots.slice().sort((a, b) => b.r.v.vol - a.r.v.vol)[0]; if (d) show(d);
   }
   function row(r) {
     const open = S.sel === r.coin, s = r.s, c = s && s.corr;
@@ -135,7 +156,7 @@ const HOME = (() => {
       ${s.short ? `<div class="foot">Riwayat baru ${s.days} hari.</div>` : ""}<div class="acts"><button type="button" class="pri" data-heat="${r.mk}|${esc(r.coin)}">Buka chart</button></div></div>`;
   }
   function scatter(list) {
-    const W = Math.max(300, (FOLD.two() ? $("riskBox").clientWidth / 2 : $("riskBox").clientWidth) - 30), H = FOLD.two() ? Math.max(230, FOLD.h() - 268) : W < 560 ? (FOLD.on() ? 290 : 340) : 400, L = 38, B = 40, T = 12, R = 14, lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.s.corr)) * 5) / 5), top = Math.ceil(Math.max(...list.map(r => r.s.range)) * 50 + .2) / 50;
+    const W = Math.max(300, (FOLD.on() ? $("riskMap") : $("riskBox")).clientWidth - (FOLD.on() ? 24 : 30)), H = FOLD.on() ? S.mapH || 300 : W < 560 ? 340 : 400, L = 38, B = 40, T = 12, R = 14, lo = Math.min(0, Math.floor(Math.min(...list.map(r => r.s.corr)) * 5) / 5), top = Math.ceil(Math.max(...list.map(r => r.s.range)) * 50 + .2) / 50;
     const X = c => L + (W - L - R) * (c - lo) / (1 - lo), Y = v => T + (H - T - B) * (1 - v / top), mx = Math.max(...list.map(r => r.v.vol)), rad = r => 5 + 17 * Math.sqrt(r.v.vol / mx);
     const xt = []; for (let c = lo; c <= 1.001; c += 0.2) xt.push(+c.toFixed(1));
     const yt = Array.from({ length: 5 }, (_, i) => top * i / 4), taken = [];
@@ -146,14 +167,14 @@ const HOME = (() => {
       for (const [dx, dy, an] of [[p.q + 4, 5, "start"], [-p.q - 4, 5, "end"], [0, -p.q - 5, "middle"], [0, p.q + 16, "middle"]]) {
         const x0 = an === "start" ? p.x + dx : an === "end" ? p.x + dx - w : p.x - w / 2, b = [x0, p.y + dy - 14, x0 + w, p.y + dy + 3];
         if (b[0] < L || b[2] > W || b[1] < 0 || b[3] > H - B || taken.some(t => b[0] < t[2] && b[2] > t[0] && b[1] < t[3] && b[3] > t[1])) continue;
-        taken.push(b); p.lab = `<text x="${(p.x + dx).toFixed(1)}" y="${(p.y + dy).toFixed(1)}" text-anchor="${an}" class="sl${p.r.coin === S.sel ? " on" : ""}">${esc(p.r.coin)}</text>`; break;
+        taken.push(b); p.lab = `<text x="${(p.x + dx).toFixed(1)}" y="${(p.y + dy).toFixed(1)}" text-anchor="${an}" class="sl${p.r.coin === S.sel ? " on" : ""}" data-c="${esc(p.r.coin)}">${esc(p.r.coin)}</text>`; break;
       }
     }
     return `<svg viewBox="0 0 ${W} ${H}" class="scat" role="img" aria-label="Korelasi dengan BTC dan gerak harian tiap coin">
       ${yt.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="g"/><text x="${L - 6}" y="${Y(v) + 5}" text-anchor="end" class="ax">${(v * 100).toFixed(0)}%</text>`).join("")}
       ${xt.map(c => `<text x="${X(c)}" y="${H - B + 20}" text-anchor="middle" class="ax">${d1(c)}</text>`).join("")}
       <text x="${W - R}" y="${H - 3}" text-anchor="end" class="ax">korelasi dengan BTC →</text><text x="${L}" y="${H - 3}" class="ax">↑ gerak harian</text>
-      ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.q.toFixed(1)}" class="pt${p.r.coin === S.sel ? " on" : S.sel ? " off" : ""}"/>`).join("")}${pts.map(p => p.lab || "").join("")}
+      ${pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${p.q.toFixed(1)}" class="pt${p.r.coin === S.sel ? " on" : S.sel ? " off" : ""}" data-c="${esc(p.r.coin)}"/>`).join("")}${FOLD.on() ? `<circle class="maptip" fill="none" stroke="#e7eef8" stroke-width="1.5"/>` : ""}${pts.map(p => p.lab || "").join("")}
       ${pts.slice().reverse().map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${Math.max(20, p.q).toFixed(1)}" fill="transparent" data-rsel="${esc(p.r.coin)}" style="cursor:pointer"><title>${esc(p.r.coin)}: korelasi ${d1(p.r.s.corr, 2)}, gerak harian ${d1(p.r.s.range * 100)}%, volume ${short(p.r.v.vol)}</title></circle>`).join("")}</svg>`;
   }
 
@@ -172,11 +193,12 @@ const HOME = (() => {
     if (b.dataset.rwin) { S.win = +b.dataset.rwin; store.set("awt.volWin", S.win); }
     else if (b.dataset.rsort) { const k = b.dataset.rsort; S.sort = S.sort.k === k ? { k, dir: -S.sort.dir } : { k, dir: -1 }; }
     else if (b.dataset.rall !== undefined) S.all = !S.all;
-    else { const fromMap = !!b.closest("svg"); S.sel = S.sel === b.dataset.rsel && !fromMap ? null : b.dataset.rsel; if (fromMap && !S.all) S.all = rows().findIndex(r => r.coin === S.sel) >= 15 || S.sort.k !== "vol"; drawRisk(); if (fromMap) { const t = document.querySelector("tr.on"); if (t) t.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
+    else { const fromMap = !!b.closest("svg"); if (fromMap && FOLD.on()) return; S.sel = S.sel === b.dataset.rsel && !fromMap ? null : b.dataset.rsel; if (fromMap && !S.all) S.all = rows().findIndex(r => r.coin === S.sel) >= 15 || S.sort.k !== "vol"; drawRisk(); if (fromMap) { const t = document.querySelector("tr.on"); if (t) t.scrollIntoView({ block: "center", behavior: "smooth" }); } return; }
     drawRisk();
   });
   const syncBig = () => { for (const b of document.querySelectorAll("[data-hbig]")) b.setAttribute("aria-pressed", String((b.dataset.hbig === "1") === S.big)); };
-  let rz = null; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { draw(); drawRisk(); }, 200); });
+  document.addEventListener("foldsize", () => { if (VIEW === "home") { draw(); drawRisk(); } });
+  let rz = null, rw = innerWidth; window.addEventListener("resize", () => { if (FOLD.on() && innerWidth === rw) return; rw = innerWidth; clearTimeout(rz); rz = setTimeout(() => { draw(); drawRisk(); }, 200); });
   syncBig();
   return {
     open() { draw(); drawRisk(); load(); homeBias(); },
