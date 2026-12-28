@@ -146,3 +146,11 @@ test("maStreak: closed days on the same side of MA200", () => {
   let n = 1; while (side(419 - n) === side(419)) n++;
   assert.deepEqual(M.maStreak(w), { up: side(419), days: n, capped: false });
 });
+
+test("rangeDays: last 30 daily candles with the running one, never narrower than the 24-hour range", () => {
+  const d = Array.from({ length: 40 }, (_, i) => ({ t: DAY - (39 - i) * D, l: i < 10 ? 1 : 80, h: i < 10 ? 999 : 120 })), now = DAY + 3 * H;
+  assert.deepEqual(M.rangeDays(d, 30, 90, now), { lo: 80, hi: 120, pos: 0.25 });
+  assert.equal(M.rangeDays(d, 30, 90, now, { lo: 70, hi: 100 }).lo, 70);
+  assert.equal(M.rangeDays(d.slice(-29), 30, 90, now), null);
+  assert.equal(M.rangeDays(d, 30, 90, now + 3 * D), null);
+});

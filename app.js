@@ -387,13 +387,20 @@ function renderBtcDay() {
   loadBtcDay();
   const b = bestRec("BTC"), now = Date.now(), r = b && BD.m15 && MARKET.range24(BD.m15, b.r.p, now), el = $("btcDay");
   if (!r) { if (BD.tried && b) el.innerHTML = `<div class="k">Range Bitcoin · 24 jam</div><div class="foot">Data range belum bisa dimuat. Dicoba lagi tiap menit.</div>`; return; }
-  const pos = Math.round(r.pos * 100), usd0 = v => "$" + Math.round(v).toLocaleString("en-US");
-  const where = pos <= 20 ? ["Dekat low", "down"] : pos >= 80 ? ["Dekat high", "up"] : ["Di tengah range", "flat"];
-  if (!el.querySelector(".pin")) el.innerHTML = `<div class="k">Range Bitcoin · 24 jam</div><div class="bias"><div class="now"></div><div class="track" role="img"><span class="pin"></span></div><div class="ends"></div><div class="vols"></div></div>`;
+  const usd0 = v => "$" + Math.round(v).toLocaleString("en-US");
+  const bar = n => `<div class="track" role="img" data-r="${n}"><span class="pin"></span></div><div class="ends" data-e="${n}"></div>`;
+  if (!el.querySelector(".pin")) el.innerHTML = `<div class="k">Range Bitcoin · 24 jam</div><div class="bias"><div class="now"></div>${bar(1)}<div class="m30"><span class="k">Range Bitcoin · 30 hari</span><b data-w="30"></b></div>${bar(30)}<div class="vols"></div></div>`;
   const q = s => el.querySelector(s);
-  q(".now").innerHTML = `${usd0(b.r.p)} <span class="${where[1]}" style="color:var(--${where[1] === "up" ? "buy" : where[1] === "down" ? "sell" : "warn"})">${where[0]}</span>`;
-  q(".pin").style.left = clamp(pos, 0, 100) + "%"; q(".track").setAttribute("aria-label", `Harga di ${pos}% dari range 24 jam`);
-  q(".ends").innerHTML = `<span class="tone-down">◀ Low ${usd0(r.lo)}</span><span class="tone-up">High ${usd0(r.hi)} ▶</span>`;
+  // word and colour for the place in the range, then the pin and both ends
+  const put = (n, x) => {
+    if (!x) { q(`[data-e="${n}"]`).textContent = "Data belum tersedia"; q(`[data-r="${n}"] .pin`).style.display = "none"; return ""; }
+    const pos = Math.round(x.pos * 100), [t, c] = pos <= 20 ? ["Dekat low", "sell"] : pos >= 80 ? ["Dekat high", "buy"] : ["Di tengah range", "warn"], pin = q(`[data-r="${n}"] .pin`);
+    pin.style.display = ""; pin.style.left = clamp(pos, 0, 100) + "%"; q(`[data-r="${n}"]`).setAttribute("aria-label", `Harga di ${pos}% dari range`);
+    q(`[data-e="${n}"]`).innerHTML = `<span class="tone-down">◀ Low ${usd0(x.lo)}</span><span class="tone-up">High ${usd0(x.hi)} ▶</span>`;
+    return `<span style="color:var(--${c})">${t}</span>`;
+  };
+  q(".now").innerHTML = `${usd0(b.r.p)} ${put(1, r)}`;
+  q('[data-w="30"]').innerHTML = put(30, BD.d1 && MARKET.rangeDays(BD.d1, 30, b.r.p, now, r));
   q(".vols").innerHTML = `Volume<span>1D ${vol1(BD.h1 && MARKET.volRolling(BD.h1, MARKET.D, now))}</span><span>7D ${vol1(BD.d1 && MARKET.volDays(BD.d1, 7, now))}</span><span>30D ${vol1(BD.d1 && MARKET.volDays(BD.d1, 30, now))}</span>`;
   q(".vols").title = "Dibanding periode sebelumnya yang sama panjang: 24 jam, 7 hari dan 30 hari penuh";
 }

@@ -34,6 +34,12 @@ function range24(cs, price, now) {
   const lo = Math.min(price, ...w.map(c => c.l)), hi = Math.max(price, ...w.map(c => c.h));
   return { lo, hi, pos: hi > lo ? (price - lo) / (hi - lo) : 0.5 };
 }
+// low and high of the last n daily candles, the running one included; "day" (range24) and the live price can only widen it
+function rangeDays(d1, n, price, now, day) {
+  const w = d1.slice(-n); if (w.length < n || !(price > 0) || w[n - 1].t < dayStart(now) - D || w[n - 1].t - w[0].t !== (n - 1) * D) return null;
+  const lo = Math.min(price, day ? day.lo : price, ...w.map(c => c.l)), hi = Math.max(price, day ? day.hi : price, ...w.map(c => c.h));
+  return { lo, hi, pos: hi > lo ? (price - lo) / (hi - lo) : 0.5 };
+}
 // how many closed days in a row the close has been on the same side of its own 200-day average.
 // capped: the side did not change within the available history, so the real number can be higher
 function maStreak(d, n = 200) {
@@ -258,7 +264,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, volRolling, volDays, maStreak, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);
