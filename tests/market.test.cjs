@@ -154,3 +154,18 @@ test("rangeDays: last 30 daily candles with the running one, never narrower than
   assert.equal(M.rangeDays(d.slice(-29), 30, 90, now), null);
   assert.equal(M.rangeDays(d, 30, 90, now + 3 * D), null);
 });
+
+test("maSignals: hold, golden cross and breakout on volume", () => {
+  const mk = (cs, v = () => 100) => cs.map((c, i) => ({ t: DAY + i * D, c, v: v(i) })), rep = (n, c) => Array(n).fill(c);
+  // 61 closes above qualifies, 60 does not
+  assert.equal(M.maSignals(mk([...rep(260, 100), ...rep(61, 130)])).hold, true);
+  assert.equal(M.maSignals(mk([...rep(260, 100), ...rep(60, 130)])).hold, false);
+  // breakout: volume of the day it closed above, within 7 closes
+  const b = (n, x) => M.maSignals(mk([...rep(260, 100), ...rep(n, 130)], i => (i === 260 ? x : 100))).brk;
+  assert.deepEqual(b(3, 180), { days: 3, x: 1.8 }); assert.equal(b(3, 140), null); assert.equal(b(7, 150).days, 7); assert.equal(b(8, 500), null);
+  // golden cross: falling, then rising; compare with a full recomputation
+  const w = [...Array.from({ length: 230 }, (_, i) => 300 - i), ...Array.from({ length: 120 }, (_, i) => 70 + 3 * i)], d = mk(w), av = (i, m) => M.mean(w.slice(i - m + 1, i + 1));
+  let x = 200; while (!(av(x, 50) > av(x, 200) && av(x - 1, 50) <= av(x - 1, 200))) x++;
+  assert.equal(M.maSignals(d.slice(0, x + 1)).golden, 1); assert.equal(M.maSignals(d.slice(0, x + 14)).golden, 14); assert.equal(M.maSignals(d.slice(0, x + 15)).golden, 0); assert.equal(M.maSignals(d.slice(0, x)).golden, 0);
+  assert.deepEqual(M.maSignals(d.slice(0, 150)), { hold: false, golden: 0, brk: null });
+});

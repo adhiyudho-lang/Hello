@@ -52,6 +52,20 @@ function maStreak(d, n = 200) {
   }
   return { up, days, capped: true };
 }
+// trading candidates around the 200-day average, from closed daily candles only (rules chosen by the owner):
+//   hold   - more than 60 closes in a row above MA200
+//   golden - MA50 crossed above MA200 at most 14 closes ago and is still above it (value = closes since, 1 = latest)
+//   brk    - closed above MA200 at most 7 closes ago, with volume on that day at least 1.5 x the 20 days before it
+const MA_RULE = { hold: 60, golden: 14, brk: 7, vol: 1.5, base: 20 };
+function maSignals(d, R = MA_RULE) {
+  const s = maStreak(d), out = { hold: false, golden: 0, brk: null }; if (!s) return out;
+  const n = d.length, avg = (i, m) => mean(d.slice(i - m + 1, i + 1).map(c => c.c)), over = i => avg(i, 50) > avg(i, 200);
+  out.hold = s.up && s.days > R.hold;
+  for (let k = 1; k <= R.golden && n - k - 1 >= 199; k++) { if (!over(n - k)) break; if (!over(n - k - 1)) { out.golden = k; break; } }
+  const i = n - s.days;
+  if (s.up && !s.capped && s.days <= R.brk && i >= R.base) { const base = mean(d.slice(i - R.base, i).map(c => c.v)), x = base > 0 ? d[i].v / base : 0; if (x >= R.vol) out.brk = { days: s.days, x }; }
+  return out;
+}
 // volume of the last span against the span before it; an hour on the border counts for the part inside. Null when a candle is missing.
 function volRolling(h1, span, now) {
   const need = Math.floor((now - 2 * span) / H) * H; for (let t = need; t <= now - 1; t += H) if (!h1.some(c => c.t === t)) return null;
@@ -264,7 +278,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, maSignals, MA_RULE, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

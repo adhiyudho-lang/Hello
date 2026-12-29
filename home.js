@@ -5,7 +5,7 @@
 "use strict";
 const HOME = (() => {
   const born = Date.now(), N = 30, WINS = [30, 90, 180];
-  const S = { coins: [], vol: new Map(), day: new Map(), btc: null, at: 0, busy: false, drawAt: 0, prog: 0,
+  const S = { coins: [], extra: [], vol: new Map(), day: new Map(), btc: null, at: 0, busy: false, drawAt: 0, prog: 0,
     win: store.get("awt.volWin", 90), big: store.get("awt.heatBig", true), sort: { k: "vol", dir: -1 }, sel: null, all: false, maUp: true };
   if (!WINS.includes(S.win)) S.win = 90;
   const short = v => { const a = Math.abs(v), f = (x, u) => "$" + (x >= 100 ? x.toFixed(0) : x.toFixed(1)).replace(".", ",") + " " + u; return a >= 1e9 ? f(v / 1e9, "mlr") : a >= 1e6 ? f(v / 1e6, "jt") : f(v / 1e3, "rb"); };
@@ -17,18 +17,18 @@ const HOME = (() => {
   async function pool(items, n, fn) { let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const x = items[i++]; try { await fn(x); } catch {} } })); }
   // closed daily candles, kept per device for the current trading day (they only change at 07:00 WIB)
   const dayKey = () => new Date(Date.now()).toISOString().slice(0, 10);
-  try { localStorage.removeItem("awt.daily"); } catch {}   // older format without the MA200 streak
-  let disk = store.get("awt.daily2", null);
+  try { for (const k of ["awt.daily", "awt.daily2"]) localStorage.removeItem(k); } catch {}   // older formats without the MA200 signals
+  let disk = store.get("awt.daily3", null);
   if (!disk || disk.day !== dayKey()) disk = { day: dayKey(), c: {} };
   async function daily(mk, coin) {
     if (disk.day !== dayKey()) disk = { day: dayKey(), c: {} };
     const k = mk + coin, hit = disk.c[k];
-    if (hit) return Object.assign(hit.r.map(x => ({ t: x[0], o: x[1], h: x[2], l: x[3], c: x[4] })), { ma: hit.s });
+    if (hit) return Object.assign(hit.r.map(x => ({ t: x[0], o: x[1], h: x[2], l: x[3], c: x[4] })), { ma: hit.s, sig: hit.g });
     const cs = await candles(mk, coin, "1d", 499); if (!cs) return null;
     // the long history is only needed to count the days since the last MA200 cross; the rest uses the last 214 days
-    const all = MARKET.closedDays(cs, Date.now()), c = all.slice(-214), s = MARKET.maStreak(all);
-    disk.c[k] = { r: c.map(x => [x.t, x.o, x.h, x.l, x.c]), s };
-    return Object.assign(c, { ma: s });
+    const all = MARKET.closedDays(cs, Date.now()), c = all.slice(-214), s = MARKET.maStreak(all), g = MARKET.maSignals(all);
+    disk.c[k] = { r: c.map(x => [x.t, x.o, x.h, x.l, x.c]), s, g };
+    return Object.assign(c, { ma: s, sig: g });
   }
   async function load() {
     if (S.busy || (S.vol.size && Date.now() - S.at < 5 * 60e3)) return;
@@ -45,7 +45,10 @@ const HOME = (() => {
         if (d) S.day.set(x.coin, d);
         S.prog++; if (S.prog % 6 === 0) draw();
       });
-      store.set("awt.daily2", disk);
+      // the owner's focus coins are checked against MA200 too, even when they are not among the most traded
+      const has = new Set(top.map(x => x.coin)); S.extra = [...new Set([...FOCUS, "SUI", "WLD"])].filter(c => c !== "XAU" && !has.has(c) && bestRec(c));
+      await pool(S.extra, 6, async c => { const d = await daily(bestRec(c).mk, c); if (d) S.day.set(c, d); });
+      store.set("awt.daily3", disk);
       S.at = Date.now();
     } finally { S.busy = false; }
     draw(); drawRisk();
@@ -87,14 +90,23 @@ const HOME = (() => {
   }
   // closed days on the current side of the MA200; a cross that happened today has no closed day yet
   const maDays = a => { const d = S.day.get(a.x.coin), m = d && d.ma; return !m ? "--" : m.up !== (a.d > 0) ? "hari ini" : m.days + (m.capped ? "+" : "") + " hari"; };
+  // the three trading marks; a mark only shows while the live price is still on the matching side
+  const SIG = {
+    hold: ["Di atas >60 hari", "#16c784", `<path d="M1.5 12 6 7.5l3 2.5 5-6M10.5 4H14v3.5"/>`],
+    golden: ["Golden cross", "#f3ba2f", `<path d="M1.5 12.5C6 12 9 8 14.5 2.5"/><path d="M1.5 6.5c5 0 8 1.5 13 3.5" opacity=".55"/><circle cx="8" cy="8.2" r="2.1" fill="#f3ba2f" stroke="none"/>`],
+    brk: ["Tembus + volume", "#22d3ee", `<path d="M1.5 9h13" stroke-dasharray="2 2" opacity=".7"/><path d="M8 7V1.5M5.5 4 8 1.5 10.5 4M3.5 14.5v-2M8 14.5V11M12.5 14.5v-3"/>`]
+  };
+  const sigIcon = (k, t = SIG[k][0]) => `<svg class="sg" viewBox="0 0 16 16" role="img" aria-label="${t}" fill="none" stroke="${SIG[k][1]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>${t}</title>${SIG[k][2]}</svg>`;
+  const sigOf = a => { const g = (S.day.get(a.x.coin) || {}).sig; return g ? [a.d > 0 && g.hold && "hold", g.golden && "golden", a.d > 0 && g.brk && "brk"].filter(Boolean) : []; };
   function drawMa(live) {
-    const xs = S.coins.map(x => ({ x, d: maOf(live.get(x.coin) || x) })).filter(a => a.d != null), up = xs.filter(a => a.d > 0).sort((a, b) => b.d - a.d), dn = xs.filter(a => a.d <= 0).sort((a, b) => b.d - a.d), list = S.maUp ? up : dn;
+    const all = S.coins.concat(S.extra.map(c => { const b = bestRec(c); return b && { coin: c, mk: b.mk, r: b.r }; }).filter(Boolean));
+    const xs = all.map(x => ({ x, d: maOf(live.get(x.coin) || x) })).filter(a => a.d != null), up = xs.filter(a => a.d > 0).sort((a, b) => b.d - a.d), dn = xs.filter(a => a.d <= 0).sort((a, b) => b.d - a.d), list = S.maUp ? up : dn;
     if (!xs.length) { $("maBox").innerHTML = `<div class="empty">Menghitung posisi terhadap MA200…</div>`; return; }
     const mx = Math.max(...list.map(a => Math.abs(a.d)), 0.01);
-    $("maBox").innerHTML = `<div class="sec-h" style="margin:0 0 8px"><h2>Di atas MA200 harian</h2><small>${up.length} dari ${xs.length} coin teramai (${d1(up.length / xs.length * 100, 0)}%)</small></div>
+    $("maBox").innerHTML = `<div class="sec-h" style="margin:0 0 8px"><h2>Di atas MA200 harian</h2><small>${up.length} dari ${xs.length} coin teramai + fokus (${d1(up.length / xs.length * 100, 0)}%)</small></div>
       <div class="seg" role="group" aria-label="Posisi terhadap MA200"><button type="button" data-ma="1" aria-pressed="${S.maUp}">Di atas (${up.length})</button><button type="button" data-ma="0" aria-pressed="${!S.maUp}">Di bawah (${dn.length})</button></div>
-      <div class="mal${list.length > 12 ? " many" : ""}"><div class="mal-h">jarak dari MA200 · lama di ${S.maUp ? "atas" : "bawah"}nya</div>${list.map(a => `<button type="button" data-heat="${a.x.mk}|${esc(a.x.coin)}">${logo(a.x.coin, "sm")}<b>${esc(a.x.coin)}</b><i><u style="width:${(Math.abs(a.d) / mx * 100).toFixed(1)}%;background:var(--${a.d > 0 ? "buy" : "sell"})"></u></i><span class="num ${tone(a.d)}">${p0(a.d)}</span><span class="num d">${maDays(a)}</span></button>`).join("") || `<div class="empty">Tidak ada.</div>`}</div>
-      <div class="foot">MA200 = rata-rata harga penutupan 200 hari. Di atasnya berarti tren jangka panjang naik. Lama = jumlah penutupan harian berturut-turut di sisi yang sama; tanda + berarti bisa lebih lama dari data yang ada.${xs.length < S.coins.length ? ` ${S.coins.length - xs.length} coin belum punya riwayat 200 hari.` : ""}</div>`;
+      <div class="mal${list.length > 12 ? " many" : ""}"><div class="mal-h"><span class="sgs">${Object.keys(SIG).map(k => `<span>${sigIcon(k)} ${SIG[k][0]} <b>${xs.filter(a => sigOf(a).includes(k)).length}</b></span>`).join("")}</span><span>jarak dari MA200 · lama di ${S.maUp ? "atas" : "bawah"}nya</span></div>${list.map(a => `<button type="button" data-heat="${a.x.mk}|${esc(a.x.coin)}">${logo(a.x.coin, "sm")}<b>${esc(a.x.coin)}</b><i><u style="width:${(Math.abs(a.d) / mx * 100).toFixed(1)}%;background:var(--${a.d > 0 ? "buy" : "sell"})"></u></i><span class="num ${tone(a.d)}">${p0(a.d)}</span><span class="num d">${maDays(a)}</span><em>${sigOf(a).map(k => sigIcon(k)).join("")}</em></button>`).join("") || `<div class="empty">Tidak ada.</div>`}</div>
+      <div class="foot">Ikon = kandidat untuk dicek, bukan sinyal beli. <b>Golden cross</b>: MA50 memotong naik MA200, maks. 14 hari lalu. <b>Tembus + volume</b>: tutup di atas MA200 maks. 7 hari lalu dengan volume ≥ 1,5× rata-rata 20 hari. Lama = penutupan harian berturut-turut di sisi yang sama (+ = bisa lebih lama).${xs.length < all.length ? ` ${all.length - xs.length} coin belum punya riwayat 200 hari.` : ""}</div>`;
   }
 
   /* ---------- volatility & correlation ---------- */

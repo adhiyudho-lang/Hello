@@ -5,7 +5,7 @@ Hanya membaca data dan memberi notifikasi. Tidak pernah menempatkan order atau m
 
 | Tab | Isi | File |
 |---|---|---|
-| Beranda | Fear & Greed, likuidasi, bias pasar, heatmap volume (Price / Vol / MA200), coin di atas MA200, volatilitas & korelasi BTC | `home.js` |
+| Beranda | Fear & Greed, likuidasi, bias pasar, heatmap volume (Price / Vol / MA200), coin di atas MA200 (dengan ikon >60 hari, golden cross, tembus + volume), volatilitas & korelasi BTC | `home.js` |
 | Siklus pasar | Hari ke berapa (siklus & fase), fase BTC, kondisi pasar, perbandingan siklus, seberapa murah, hasil historis per fase | `cycle.js` |
 | Event | Timeline event besar 100 hari ke depan (saringan di `market.js` `eventKind`, daftar porto `PORTO`) | `brief.js` |
 | ETF analysis | Ringkasan, Arus ETF (panel harga dan panel arus, masing-masing berskala), Altcoin | `brief.js` |
