@@ -96,6 +96,11 @@ const HOME = (() => {
     golden: ["Golden cross", "#f3ba2f", `<path d="M1.5 12.5C6 12 9 8 14.5 2.5"/><path d="M1.5 6.5c5 0 8 1.5 13 3.5" opacity=".55"/><circle cx="8" cy="8.2" r="2.1" fill="#f3ba2f" stroke="none"/>`],
     brk: ["Tembus + volume", "#22d3ee", `<path d="M1.5 9h13" stroke-dasharray="2 2" opacity=".7"/><path d="M8 7V1.5M5.5 4 8 1.5 10.5 4M3.5 14.5v-2M8 14.5V11M12.5 14.5v-3"/>`]
   };
+  const SIG_TXT = {
+    hold: "Lebih dari 60 hari berturut-turut tutup di atas MA200. Tren naik sudah mapan.",
+    golden: "MA50 baru memotong naik MA200, maksimal 14 hari lalu. Tren mulai berbalik naik.",
+    brk: "Tutup di atas MA200 maks. 7 hari lalu, volume ≥ 1,5× rata-rata 20 hari."
+  };
   const sigIcon = (k, t = SIG[k][0]) => `<svg class="sg" viewBox="0 0 16 16" role="img" aria-label="${t}" fill="none" stroke="${SIG[k][1]}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><title>${t}</title>${SIG[k][2]}</svg>`;
   const sigOf = a => { const g = (S.day.get(a.x.coin) || {}).sig; return g ? [a.d > 0 && g.hold && "hold", g.golden && "golden", a.d > 0 && g.brk && "brk"].filter(Boolean) : []; };
   function drawMa(live) {
@@ -106,7 +111,8 @@ const HOME = (() => {
     $("maBox").innerHTML = `<div class="sec-h" style="margin:0 0 8px"><h2>Di atas MA200 harian</h2><small>${up.length} dari ${xs.length} coin teramai + fokus (${d1(up.length / xs.length * 100, 0)}%)</small></div>
       <div class="seg" role="group" aria-label="Posisi terhadap MA200"><button type="button" data-ma="1" aria-pressed="${S.maUp}">Di atas (${up.length})</button><button type="button" data-ma="0" aria-pressed="${!S.maUp}">Di bawah (${dn.length})</button></div>
       <div class="mal${list.length > 12 ? " many" : ""}"><div class="mal-h"><span class="sgs">${Object.keys(SIG).map(k => `<span>${sigIcon(k)} ${SIG[k][0]} <b>${xs.filter(a => sigOf(a).includes(k)).length}</b></span>`).join("")}</span><span>jarak dari MA200 · lama di ${S.maUp ? "atas" : "bawah"}nya</span></div>${list.map(a => `<button type="button" data-heat="${a.x.mk}|${esc(a.x.coin)}">${logo(a.x.coin, "sm")}<b>${esc(a.x.coin)}</b><i><u style="width:${(Math.abs(a.d) / mx * 100).toFixed(1)}%;background:var(--${a.d > 0 ? "buy" : "sell"})"></u></i><span class="num ${tone(a.d)}">${p0(a.d)}</span><span class="num d">${maDays(a)}</span><em>${sigOf(a).map(k => sigIcon(k)).join("")}</em></button>`).join("") || `<div class="empty">Tidak ada.</div>`}</div>
-      <div class="foot">Ikon = kandidat untuk dicek, bukan sinyal beli. <b>Golden cross</b>: MA50 memotong naik MA200, maks. 14 hari lalu. <b>Tembus + volume</b>: tutup di atas MA200 maks. 7 hari lalu dengan volume ≥ 1,5× rata-rata 20 hari. Lama = penutupan harian berturut-turut di sisi yang sama (+ = bisa lebih lama).${xs.length < all.length ? ` ${all.length - xs.length} coin belum punya riwayat 200 hari.` : ""}</div>`;
+      <div class="sgx">${Object.keys(SIG).map(k => `<div>${sigIcon(k)}<p><b style="color:${SIG[k][1]}">${SIG[k][0]}</b>${SIG_TXT[k]}</p></div>`).join("")}</div>
+      <div class="foot">Ikon = kandidat untuk dicek, bukan sinyal beli. Tanda + = bisa lebih lama.${xs.length < all.length ? ` ${all.length - xs.length} coin belum punya riwayat 200 hari.` : ""}</div>`;
   }
 
   /* ---------- volatility & correlation ---------- */

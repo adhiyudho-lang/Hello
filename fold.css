@@ -48,6 +48,7 @@
   #btcDay { margin-top: 6px; } #btcDay .now { font-size: 17px; } #btcDay .bias { gap: 4px; margin-top: 1px; } #btcDay .vols, #btcDay .m30 { padding-top: 4px; } #btcDay .m30 b { font-size: 12px; } #btcDay .track { height: 10px; } #btcDay .pin { height: 20px; }
   .lsbar { margin-top: 4px; } .src { margin-top: 4px; font-size: 11px; } #homeBias p { margin-top: 5px; font-size: 12px; line-height: 1.4; }
   #v-home .win > .foot { margin-top: 0 !important; }
+  .sgx { gap: 6px; margin: 6px 0; }
   .mal { margin: 5px 0; gap: 0 16px; } .mal button { padding: 3px 0; font-size: 12.5px; }
   .risk th, .risk td { padding: 3px 4px; } .risk td small { display: inline; margin-left: 5px; }
   /* right after folding the old wide charts are still there: they must not stretch the page */
@@ -80,7 +81,7 @@
   .win { min-height: var(--win, 540px); scroll-snap-align: start; padding-bottom: 6px; } .win:first-child { scroll-snap-align: none; }
   .win.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } .win.c2 > .w-full { grid-column: 1 / -1; }
   .home-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; } .hero-row { grid-template-columns: minmax(0, 1fr); gap: 4px; justify-items: center; text-align: center; } .hero .gauge { max-width: 206px; } .hero .spark30 { height: 32px; margin-top: 3px; } .hero .fng-cmp { justify-content: center; }
-  .mal { grid-template-columns: minmax(0, 1fr); } .mal.many { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mal.many button { grid-template-columns: 22px 66px minmax(0, 1fr) 42px 69px 34px; gap: 5px; }
+  .mal { grid-template-columns: minmax(0, 1fr); } .mal.many { grid-template-columns: repeat(2, minmax(0, 1fr)); } .mal.many button { padding: 1.5px 0; grid-template-columns: 22px 66px minmax(0, 1fr) 42px 69px 34px; gap: 5px; }
   .cyg { grid-template-columns: 1fr 1fr; } .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* head and category tabs share a line */
   #v-brief { grid-template-columns: auto minmax(0, 1fr); } #v-brief > #bfBody { grid-column: 1 / -1; } #bfTabs { order: -1; align-self: center; }
