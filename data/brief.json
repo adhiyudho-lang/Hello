@@ -1,13 +1,13 @@
 {
  "kind": "daily",
- "period": "Selasa, 29 Desember 2026",
- "date": "2026-12-29",
- "snapshot": "Selasa, 29 Des 2026 · 07:04 WIB",
- "source": "Harga & EMA: OKX candle harian (close 2026-12-28 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
+ "period": "Rabu, 30 Desember 2026",
+ "date": "2026-12-30",
+ "snapshot": "Rabu, 30 Des 2026 · 07:03 WIB",
+ "source": "Harga & EMA: OKX candle harian (close 2026-12-29 UTC = 07:00 WIB) · Narasi: Claude (riset web)",
  "bias": {
-  "score": -25,
+  "score": -40,
   "label": "Waspada",
-  "note": "BTC konsolidasi ±49k, sedikit di atas EMA20 yang naik; EMA50/EMA200 masih turun. Arus ETF campuran: Lookonchain mencatat inflow ±$141 juta pada 28 Des, tetapi lima sesi terakhir −$396 juta dan Desember ±−$1,7 miliar. Notulen FOMC 30 Des jadi uji berikutnya. Tanpa ADD BTC; porsi ADD ETH/HYPE tetap dipegang."
+  "note": "BTC close ±48,1k, kembali di bawah EMA20; EMA50/EMA200 masih turun. Tekanan: yield 10 tahun AS menuju 5,1%, serangan AS ke Kuba, dan dompet Mt. Gox memindahkan ±34.358 BTC. ETF BTC justru inflow tiga sesi beruntun. Porsi ADD kecil ETH dan HYPE dilepas karena close di bawah EMA25; notulen FOMC rilis malam ini."
  },
  "coins": {
   "BTC": {
@@ -48,52 +48,52 @@
  },
  "summary": [
   {
-   "tone": "flat",
-   "title": "ETF: inflow 28 Des, Desember tetap negatif",
-   "text": "US BTC ETF +2.912 BTC (±$141 juta) pada 28 Des (Lookonchain via KuCoin). Desember s.d. 24 Des −$1,7 miliar dalam 18 hari bursa; IBIT −$1,4 miliar (TFTC/SoSoValue). Lima sesi: BTC −$396 juta, ETH +$86 juta; YTD BTC −$8,5 miliar (ETF Action)."
+   "tone": "down",
+   "title": "Yield naik, risk-off",
+   "text": "BTC −1,09% ke $47.980 pada Selasa sore GMT; yield 10 tahun AS menuju 5,1% karena ekspektasi pengetatan 2027, saham kripto (COIN, MSTR, HOOD) ikut melemah (Economies.com). BTC menuju rugi tahunan ±45%. Fear & Greed 12 (Grafa)."
   },
   {
-   "tone": "swing",
-   "title": "Notulen FOMC 30 Des",
-   "text": "Notulen rapat 8–9 Des rilis Rabu 30 Des 14:00 ET = 02:00 WIB Kamis (Federal Reserve). Pasar akan membaca seberapa besar dukungan untuk hike lanjutan sebelum FOMC 26–27 Jan."
+   "tone": "down",
+   "title": "Kuba dan Mt. Gox",
+   "text": "Trump mengumumkan serangan ke program drone/rudal Kuba; BTC sempat ±47,65k dan likuidasi long >$250 juta. Dua dompet Mt. Gox memindahkan ±34.358 BTC (±$1,66 miliar), pertama dalam ±7 bulan; belum ada bukti dijual, tenggat pembayaran 31 Okt 2027 (IBTimes/Arkham)."
   },
   {
-   "tone": "flat",
-   "title": "Hitungan A-B-C: C di 40,8k",
-   "text": "Dari puncak ±126,2k: A ±57,8k, B ±87,4k, C ±40,8k. Swing high baru ±50,7k (25 Des) di atas higher low 42,5k; konfirmasi selesainya C tetap butuh close mingguan > 51,6k."
+   "tone": "up",
+   "title": "ETF BTC inflow 3 sesi",
+   "text": "Spot ETF BTC +$147,8 juta pada Senin (BlackRock $78,1 juta, Fidelity $67,6 juta), positif tiga sesi beruntun; ETF ETH −$9,7 juta (Economies.com). Notulen FOMC 8–9 Des rilis 30 Des 14:00 ET = 02:00 WIB Kamis (Federal Reserve)."
   }
  ],
  "events": [
   {
-   "day": "2027-01-28",
-   "short": "FOMC",
-   "icon": "cpi",
-   "date": "Kam 28 Jan",
-   "time": "02:00",
+   "day": "2027-01-08",
+   "short": "NFP",
+   "icon": "chart",
+   "date": "Jum 8 Jan",
+   "time": "20:30",
    "scope": "US",
-   "tone": "down",
-   "title": "Keputusan FOMC 26–27 Januari",
-   "detail": "Rapat 26–27 Jan 2027, tanggal tentatif sampai dikonfirmasi (Federal Reserve); keputusan ±02:00 WIB 28 Jan.",
-   "up": "Fed menahan: relief aset berisiko.",
-   "down": "Hike lagi: tekanan berlanjut."
+   "tone": "swing",
+   "title": "Nonfarm payrolls Desember",
+   "detail": "Employment Situation 8:30 ET = 20:30 WIB (BLS).",
+   "up": "Pasar kerja melunak: tekanan hike mereda.",
+   "down": "Payrolls kuat: yield naik, ekspektasi hike Januari menguat."
   }
  ],
- "eventsNote": "Hanya event berdampak besar. Waktu WIB = ET + 12 jam; jam FOMC estimasi.",
+ "eventsNote": "Hanya event berdampak besar. Waktu WIB = ET + 12 jam.",
  "btc": {
-  "price": 49017.7,
-  "d7": 8.81,
-  "d30": -17.44,
-  "hi50": 75598,
+  "price": 48076.1,
+  "d7": 0.09,
+  "d30": -19.89,
+  "hi50": 75443.5,
   "lo50": 40787.1,
   "range": [
    39500,
-   77500
+   77000
   ],
   "zones": [
    {
     "side": "up",
     "lo": 40787,
-    "hi": 40833,
+    "hi": 40900,
     "label": "S3",
     "basis": "Low 5 Des · akhir gelombang C"
    },
@@ -106,73 +106,80 @@
    },
    {
     "side": "up",
-    "lo": 48806,
-    "hi": 49000,
+    "lo": 47650,
+    "hi": 47751,
     "label": "S1",
+    "basis": "Low intraday 28–29 Des"
+   },
+   {
+    "side": "down",
+    "lo": 48737,
+    "hi": 49000,
+    "label": "R1",
     "basis": "EMA20"
    },
    {
     "side": "down",
     "lo": 50067,
     "hi": 50710,
-    "label": "R1",
+    "label": "R2",
     "basis": "Fib 3,0 · swing high 25 Des"
    },
    {
     "side": "down",
     "lo": 51100,
     "hi": 51600,
-    "label": "R2",
+    "label": "R3",
     "basis": "Swing high 9 Des · ambang re-entry"
    },
    {
     "side": "down",
-    "lo": 54821,
-    "hi": 55005,
-    "label": "R3",
-    "basis": "Fib 2,618 · EMA50"
+    "lo": 54733,
+    "hi": 54821,
+    "label": "R4",
+    "basis": "EMA50 · Fib 2,618"
    }
   ],
   "ema": [
    {
     "name": "EMA20",
-    "value": "48.806",
+    "value": "48.737",
     "tone": "up",
-    "status": "Harga tipis di atas EMA20 yang naik"
+    "status": "Close kembali di bawah EMA20 (masih naik)"
    },
    {
     "name": "EMA50",
-    "value": "55.005",
+    "value": "54.733",
     "tone": "down",
     "status": "Jauh di bawah EMA50 yang menurun"
    },
    {
     "name": "EMA200",
-    "value": "66.682",
+    "value": "66.358",
     "tone": "down",
     "status": "Jauh di bawah EMA200 yang menurun"
    }
   ],
-  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). EMA20 naik dan menahan harga; EMA50 dan EMA200 masih turun.",
+  "emaNote": "EMA dari candle harian OKX BTC-USDT (close 07:00 WIB). Harga kehilangan EMA20; EMA50 dan EMA200 masih turun.",
   "main": {
-   "title": "Skenario utama: range 48,8–51k sebelum arah baru",
+   "title": "Skenario utama: range 42,5–50,7k",
    "tone": "swing",
    "path": [
     0,
+    0.3,
+    0.2,
     0.25,
     0.15,
-    0.4,
-    0.3,
-    0.45
+    0.3
    ],
    "items": [
-    "C selesai di 40,8k; struktur higher low 42,5k dan high 50,7k.",
-    "Tembus 50,7k lalu 51,6k mingguan membuka EMA50 ±55k.",
-    "Notulen FOMC hawkish bisa menunda tembusan."
+    "Gelombang C selesai di 40,8k; harga berayun di antara higher low 42,5k dan high 50,7k.",
+    "Yield tinggi dan notulen FOMC membatasi pemulihan.",
+    "Re-entry BTC hanya bila close mingguan > 51,6k."
    ]
   },
   "alt": {
-   "title": "Skenario alternatif: gagal di EMA20",
+   "title": "Skenario alternatif: uji ulang 42,5k",
    "tone": "down",
    "path": [
     0,
@@ -183,8 +190,8 @@
     0
    ],
    "items": [
-    "Close di bawah EMA20 dan outflow ETF berlanjut.",
-    "Uji ulang 42,5k lalu 40,8k.",
+    "Gagal merebut EMA20; yield menembus 5%+ dan suplai Mt. Gox membebani.",
+    "Break 47,65k membuka 42,5k lalu 40,8k.",
     "Close mingguan < 40,8k: trim 20% BTC sesuai rencana."
    ]
   },
@@ -193,13 +200,13 @@
     "name": "Ext 2,618",
     "lv": "54.821",
     "role": "down",
-    "fn": "Resistance (zona R3)"
+    "fn": "Resistance (zona R4)"
    },
    {
     "name": "Ext 3,0",
     "lv": "50.067",
     "role": "down",
-    "fn": "Resistance (zona R1)"
+    "fn": "Resistance (zona R2)"
    },
    {
     "name": "Ext 3,618",
@@ -219,100 +226,100 @@
   {
    "sym": "ETH",
    "bucket": "Core",
-   "price": "1.575",
-   "p": 1574.59,
+   "price": "1.538",
+   "p": 1537.71,
    "lo50": 1243,
-   "hi50": 2160.55,
-   "d7": 5.86,
-   "d30": -4.42,
-   "sup": "1.569 · 1.551",
-   "res": "1.862",
+   "hi50": 2136.83,
+   "d7": -0.59,
+   "d30": -7.15,
+   "sup": "1.243",
+   "res": "1.550 · 1.559",
    "tone": "up",
-   "trend": "Bullish (5: 1.569 > 25: 1.551)"
+   "trend": "Bullish (5: 1.559 > 25: 1.550)"
   },
   {
    "sym": "SOL",
    "bucket": "Core",
-   "price": "60,110",
-   "p": 60.11,
+   "price": "59,340",
+   "p": 59.34,
    "lo50": 51.9,
-   "hi50": 88.46,
-   "d7": 3.57,
-   "d30": -14.77,
-   "sup": "60,1 · 51,9",
-   "res": "61,3",
+   "hi50": 86.82,
+   "d7": -1.77,
+   "d30": -16.89,
+   "sup": "51,9",
+   "res": "59,8 · 61,1",
    "tone": "down",
-   "trend": "Bearish (5: 60,078 < 25: 61,270)"
+   "trend": "Bearish (5: 59,832 < 25: 61,122)"
   },
   {
    "sym": "HYPE",
    "bucket": "Satellite",
-   "price": "68,997",
-   "p": 68.997,
+   "price": "64,837",
+   "p": 64.837,
    "lo50": 54.553,
-   "hi50": 76.763,
-   "d7": 5.71,
-   "d30": 9.94,
-   "sup": "69,1 · 66,4",
-   "res": "70,0 · 76,8",
+   "hi50": 75.372,
+   "d7": -5.4,
+   "d30": -1.68,
+   "sup": "55,8 · 54,6",
+   "res": "66,3 · 67,7",
    "tone": "up",
-   "trend": "Bullish (5: 69,071 > 25: 66,371)"
+   "trend": "Bullish (5: 67,659 > 25: 66,253)"
   },
   {
    "sym": "LINK",
    "bucket": "Satellite",
-   "price": "7,587",
-   "p": 7.587,
+   "price": "7,411",
+   "p": 7.411,
    "lo50": 6.712,
-   "hi50": 10.83,
-   "d7": -1.43,
-   "d30": -16.13,
+   "hi50": 10.691,
+   "d7": -5.93,
+   "d30": -19.09,
    "sup": "6,87",
-   "res": "7,73 · 7,85",
+   "res": "7,62 · 7,82",
    "tone": "down",
-   "trend": "Bearish (5: 7,727 < 25: 7,853)"
+   "trend": "Bearish (5: 7,622 < 25: 7,819)"
   },
   {
    "sym": "PENDLE",
    "bucket": "10x",
-   "price": "1,021",
-   "p": 1.0209,
+   "price": "0,9671",
+   "p": 0.9671,
    "lo50": 0.8012,
-   "hi50": 1.626,
-   "d7": 12.5,
-   "d30": -12.52,
-   "sup": "0,993 · 0,801",
-   "res": "1,39",
+   "hi50": 1.613,
+   "d7": 1.37,
+   "d30": -17.69,
+   "sup": "0,801",
+   "res": "0,970 · 0,991",
    "tone": "down",
-   "trend": "Bearish (5: 0,9721 < 25: 0,9935)"
+   "trend": "Bearish (5: 0,9704 < 25: 0,9915)"
   },
   {
    "sym": "INJ",
    "bucket": "10x",
-   "price": "5,000",
-   "p": 5,
+   "price": "4,928",
+   "p": 4.928,
    "lo50": 4.416,
    "hi50": 8.454,
-   "d7": 1.83,
-   "d30": -20.46,
+   "d7": -2.42,
+   "d30": -19.33,
    "sup": "4,42",
-   "res": "5,08 · 5,23",
+   "res": "5,03 · 5,21",
    "tone": "down",
-   "trend": "Bearish (5: 5,076 < 25: 5,229)"
+   "trend": "Bearish (5: 5,027 < 25: 5,206)"
   },
   {
    "sym": "TAO",
    "bucket": "10x",
-   "price": "177,42",
-   "p": 177.42,
+   "price": "177,31",
+   "p": 177.31,
    "lo50": 131.27,
    "hi50": 226.58,
-   "d7": 6.36,
-   "d30": -2.47,
-   "sup": "177,4 · 169,9",
-   "res": "199,5",
+   "d7": 5.73,
+   "d30": -4.39,
+   "sup": "170,5 · 131,3",
+   "res": "177,4 · 199,0",
    "tone": "up",
-   "trend": "Bullish (5: 177,39 > 25: 169,91)"
+   "trend": "Bullish (5: 177,36 > 25: 170,48)"
   }
  ],
  "actions": [
@@ -320,7 +327,7 @@
    "bucket": "Core",
    "sym": "BTC",
    "action": "HOLD sisa · WAIT",
-   "tone": "swing",
+   "tone": "down",
    "long": "Tidak ada ADD; re-entry kecil hanya bila close mingguan > 51,6k",
    "trim": "Kurangi lagi 20% bila close mingguan < 40,8k",
    "inval": "< 40.800 (mingguan)"
@@ -328,27 +335,28 @@
   {
    "bucket": "Core",
    "sym": "ETH",
-   "action": "HOLD (termasuk ADD kecil)",
-   "tone": "up",
-   "long": "Close tetap di atas EMA25 yang naik; tidak ada tambahan lagi",
-   "inval": "< 1.551 (close harian di bawah EMA25) untuk porsi ADD; < 1.243 untuk posisi inti"
+   "action": "TRIM porsi ADD · HOLD inti",
+   "tone": "down",
+   "long": "Close di bawah EMA25: invalidasi porsi ADD kena, lepas porsi itu. Posisi inti tetap",
+   "trim": "Lepas porsi ADD kecil (sesuai stop)",
+   "inval": "< 1.243 untuk posisi inti"
   },
   {
    "bucket": "Core",
    "sym": "SOL",
    "action": "HOLD sisa · WAIT",
-   "tone": "flat",
+   "tone": "down",
    "long": "Di bawah EMA25 yang turun. Tidak ada ADD",
    "inval": "< 51,9"
   },
   {
    "bucket": "Satellite",
    "sym": "HYPE",
-   "action": "HOLD (termasuk ADD kecil)",
-   "tone": "up",
-   "long": "Tetap di atas EMA25 yang naik; tidak ada tambahan lagi",
-   "trim": "Kurangi 20% bila close < 55,8",
-   "inval": "< 66,4 (close harian di bawah EMA25) untuk porsi ADD"
+   "action": "TRIM porsi ADD · HOLD inti",
+   "tone": "down",
+   "long": "Close di bawah EMA25: invalidasi porsi ADD kena, lepas porsi itu. Posisi inti tetap",
+   "trim": "Lepas porsi ADD kecil; kurangi 20% posisi inti bila close < 55,8",
+   "inval": "< 55,8"
   },
   {
    "bucket": "Satellite",
@@ -363,8 +371,8 @@
    "bucket": "10x",
    "sym": "PENDLE",
    "action": "EXIT · WAIT",
-   "tone": "swing",
-   "long": "Posisi sudah keluar; memantul di atas EMA25, tapi bucket 10x tanpa re-entry selama BTC < 51,6k",
+   "tone": "flat",
+   "long": "Posisi sudah keluar",
    "inval": "—"
   },
   {
@@ -379,40 +387,40 @@
    "bucket": "10x",
    "sym": "TAO",
    "action": "EXIT · WAIT",
-   "tone": "up",
+   "tone": "swing",
    "long": "Posisi sudah keluar; bucket 10x tanpa re-entry selama BTC < 51,6k",
    "inval": "—"
   }
  ],
  "risk": [
   "Spot saja, tanpa leverage; risiko 1% per trade.",
-  "BTC masih di bawah EMA50/EMA200 yang turun; tren besar belum berbalik.",
-  "Notulen FOMC 30 Des bisa memicu volatilitas di jam 02:00 WIB.",
-  "Data ETF antar tracker berbeda; Desember tetap net outflow.",
-  "ADD ETH dan HYPE hanya porsi kecil dengan stop di bawah EMA25.",
-  "Re-entry BTC hanya setelah close mingguan > 51,6k."
+  "Yield 10 tahun AS menuju 5,1% menekan aset berisiko.",
+  "Notulen FOMC 02:00 WIB Kamis bisa memicu volatilitas.",
+  "Pergerakan dompet Mt. Gox: potensi suplai, meski belum ada bukti penjualan.",
+  "Risiko geopolitik (AS–Kuba) mendorong dolar menguat.",
+  "Disiplin stop sudah dijalankan pada porsi ADD ETH/HYPE; jangan masuk ulang sebelum konfirmasi baru."
  ],
  "sources": [
   [
-   "KuCoin (Lookonchain) – US Bitcoin ETF Sees Daily Net Inflow of 2,912 BTC",
-   "https://www.kucoin.com/news/flash/us-bitcoin-etf-sees-daily-net-inflow-of-2-912-btc-ethereum-etf-gains-16-eth"
+   "Economies.com – Bitcoin falls below $48,000 amid rising Treasury yields",
+   "https://www.economies.com/crypto/news/bitcoin-falls-below-48-000-amid-rising-treasury-yields-and-declining-risk-appetite-51405"
   ],
   [
-   "TFTC – Bitcoin ETF Flows December 2026",
-   "https://www.tftc.io/bitcoin-etf-flows/december-2026"
+   "IBTimes AU – Bitcoin falls after US strike on Cuba; Mt. Gox move",
+   "https://www.ibtimes.com.au/bitcoin-falls-after-us-strike-cuba-1882135"
   ],
   [
-   "ETF Action – Crypto ETFs Bounce on Price, Bleed on Flows",
-   "https://www.etfaction.com/crypto-etfs-bounce-on-price-bleed-on-flows-as-bitcoin-funds-see-outflows/"
+   "Grafa – Bitcoin falls below $48,000 after US strikes Cuba",
+   "https://grafa.com/en/news/crypto/bitcoin-falls-below-48-000-after-us-strikes-cuba"
   ],
   [
    "Federal Reserve – December 2026 calendar",
    "https://www.federalreserve.gov/newsevents/2026-december.htm"
   ],
   [
-   "Federal Reserve – FOMC calendars",
-   "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+   "BLS – Employment Situation schedule",
+   "https://www.bls.gov/schedule/news_release/empsit.htm"
   ]
  ],
- "syncedAt": "2026-12-29T00:04:28.624Z"
+ "syncedAt": "2026-12-30T00:03:53.204Z"
 }
