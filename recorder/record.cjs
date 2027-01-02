@@ -14,7 +14,7 @@ const W = require("../engine.js");
 if (process.argv[2] === "merge") { console.log("merge: tidak dipakai lagi"); process.exit(0); }
 
 const ROOT = path.join(__dirname, ".."), DATA = path.join(ROOT, "data");
-const OWN = ["hl.json", "market.json", "fundamental-live.json", "etf.json", "unlocks.json"];
+const OWN = ["hl.json", "market.json", "forecast.json", "fundamental-live.json", "etf.json", "unlocks.json"];
 const RUN_MS = +(process.env.RUN_MINUTES || 330) * 60e3, MIN = 60e3, start = Date.now();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);

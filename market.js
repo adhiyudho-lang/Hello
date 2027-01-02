@@ -167,6 +167,60 @@ function sameDate(px, today, back = [12, 8, 4], span = 365, step = 5) {
   const pairs = back.concat(0).map(k => ({ bear: bear - k, r: ret(bear - k), next: bear - k + 1, rn: ret(bear - k + 1) }));
   return { today, off, old, cur, proj, pairs };
 }
+/* ---------- BTC forecast for the next 12 months ----------
+   Equal-weight mean of three simple forecasts of the log price change over h days:
+     1. trend   - power law of price vs age of Bitcoin, with the distance to it shrinking at the speed seen so far
+     2. cycle   - median change after the same date 4, 8 and 12 years earlier (15-day average of the end point)
+     3. no change
+   The spread comes from a walk-forward test: every 10 days since 2015 the same forecast is made with only the data
+   known then, and its real errors give the quantiles. The ranges of that test were too narrow for long horizons, so the
+   spread is widened (factor g, never smaller for a longer horizon) until the 80% range really held 80% of the time. */
+const QS = [0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95];
+const quant = (sorted, p) => { const x = p * (sorted.length - 1), i = Math.floor(x); return sorted[i] + (x - i) * ((sorted[i + 1] ?? sorted[i]) - sorted[i]); };
+function forecast(px, knots = [10, 30, 60, 90, 120, 180, 240, 300, 365], from = "2015-01-01") {
+  const D0 = 864e5, GEN = Date.UTC(2009, 0, 3) / D0, CY = 1461, WARM = 200, days = [...px.keys()].sort(), t0 = Date.parse(days[0]) / D0, n = Date.parse(days[days.length - 1]) / D0 - t0 + 1;
+  const L = []; for (let i = 0; i < n; i++) { const v = px.get(new Date((t0 + i) * D0).toISOString().slice(0, 10)); L.push(v > 0 ? Math.log(v) : L[i - 1]); }
+  const X = L.map((_, i) => Math.log(t0 + i - GEN)), lx = i => Math.log(t0 + i - GEN), start = Date.parse(from) / D0 - t0; if (n < start + 730) return null;
+  const line = (xs, ys) => { const mx = mean(xs), my = mean(ys); let a = 0, b = 0; for (let i = 0; i < xs.length; i++) { a += (xs[i] - mx) * (ys[i] - my); b += (xs[i] - mx) ** 2; } const k = b ? a / b : 0; return [my - k * mx, k]; };
+  // the trend as known on day i, and how much of the distance to it was left after h days (0..1)
+  const trend = i => { const xs = [], ys = []; for (let j = WARM; j <= i; j += 5) { xs.push(X[j]); ys.push(L[j]); } return line(xs, ys); };
+  const keep = (i, h, [a, b]) => { const xs = [], ys = []; for (let j = WARM; j + h <= i; j += 5) { xs.push(L[j] - a - b * X[j]); ys.push(L[j + h] - a - b * X[j + h]); } return xs.length > 20 ? clamp(line(xs, ys)[1], 0, 1) : 1; };
+  const byTrend = (i, h, T, k) => T[1] * (lx(i + h) - X[i]) + (k - 1) * (L[i] - T[0] - T[1] * X[i]);
+  const byCycle = (i, h) => { const w = Math.min(7, h - 1), v = [1, 2, 3].map(k => i - k * CY).filter(j => j >= 0).map(j => { let s = 0; for (let o = -w; o <= w; o++) s += L[j + h + o]; return s / (2 * w + 1) - L[j]; }).sort((a, b) => a - b), m = v.length >> 1; return v.length ? (v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2) : 0; };
+  const origins = []; for (let i = start; i < n; i += 10) origins.push([i, trend(i)]);
+  const r4 = v => +v.toFixed(4), i = n - 1, T = trend(i), K = [], rep = []; let g = 1;
+  for (const h of knots) {
+    const E = [], old = [], flat = [], hit = [], ups = [], need = [];
+    for (const [o, t] of origins) {
+      if (o + h >= n) break;
+      const c = byCycle(o, h), f = (byTrend(o, h, t, keep(o, h, t)) + c) / 3, act = L[o + h] - L[o], e = act - f;
+      // was the real price inside the 80% range given at that time? uses only errors that were known by then
+      const known = E.filter(x => x.o + h <= o).map(x => x.e); if (known.length >= 60) { known.sort((a, b) => a - b); const m = quant(known, 0.5); need.push(e >= m ? (e - m) / (quant(known, 0.9) - m) : (m - e) / (m - quant(known, 0.1))); }
+      E.push({ o, e }); old.push(Math.abs(act - c)); flat.push(Math.abs(act)); hit.push(Math.sign(f) === Math.sign(act) ? 1 : 0); ups.push(act > 0 ? 1 : 0);
+    }
+    const es = E.map(x => x.e).sort((a, b) => a - b);
+    need.sort((a, b) => a - b); g = Math.max(g, need.length ? quant(need, 0.8) : 1); // need = widening that would just have included the real price
+    const m = quant(es, 0.5); K.push({ h, k: keep(i, h, T), q: QS.map(p => m + g * (quant(es, p) - m)) });
+    rep.push({ h, n: E.length, err: r4(mean(es.map(Math.abs))), old: r4(mean(old)), flat: r4(mean(flat)), raw: need.length ? r4(need.filter(v => v <= 1).length / need.length) : null, cov: need.length ? r4(need.filter(v => v <= g + 1e-9).length / need.length) : null, g: r4(g), hit: r4(mean(hit)), up: r4(mean(ups)) });
+  }
+  // every 5 days: centre exactly, spread between the tested horizons by interpolation (zero today, growing with the square root at first)
+  const at = (h, f) => { const j = K.findIndex(k => k.h >= h), b = K[j]; if (j === 0) return [b, b, 0]; const a = K[j - 1]; return [a, b, (h - a.h) / (b.h - a.h)]; };
+  const off = [], q = [];
+  for (let h = 0; h <= 365; h += 5) {
+    off.push(h); if (!h) { q.push(QS.map(() => 1)); continue; }
+    const [a, b, w] = at(h), s = h < K[0].h ? Math.sqrt(h / K[0].h) : 1, k = h < K[0].h ? 1 - (1 - b.k) * h / b.h : a.k + (b.k - a.k) * w, c = (byTrend(i, h, T, k) + byCycle(i, h)) / 3;
+    q.push(QS.map((_, m) => r4(Math.exp(c + s * (a.q[m] + (b.q[m] - a.q[m]) * w)))));
+  }
+  const res = L.map((v, j) => v - T[0] - T[1] * X[j]).slice(WARM);
+  return { day: new Date((t0 + i) * D0).toISOString().slice(0, 10), from: days[0], qs: QS, off, q, rep, trend: { px: Math.round(Math.exp(T[0] + T[1] * X[i])), pct: r4(res.filter(v => v < res[res.length - 1]).length / res.length) } };
+}
+// forecast factors on day h (between the 5-day points), and the chance that the price is above factor x on that day
+function fcAt(F, h) { const j = clamp(h / 5, 0, F.off.length - 1), a = Math.floor(j), w = j - a, A = F.q[a], B = F.q[Math.min(a + 1, F.q.length - 1)]; return A.map((v, m) => Math.exp(Math.log(v) * (1 - w) + Math.log(B[m]) * w)); }
+function fcAbove(F, h, x) {
+  const v = fcAt(F, h); if (h < 1) return x < 1 ? 1 : 0;
+  if (x <= v[0]) return 0.97; if (x >= v[v.length - 1]) return 0.03;      // outside the tested range: only "under 5%" can be said
+  const i = v.findIndex(y => y >= x), w = (Math.log(x) - Math.log(v[i - 1])) / (Math.log(v[i]) - Math.log(v[i - 1]) || 1); return 1 - (F.qs[i - 1] + w * (F.qs[i] - F.qs[i - 1]));
+}
 /* ---------- which events are big enough for the Event tab ---------- */
 const YEAR_ROLE = { 2: "bear", 3: "pemulihan", 0: "halving", 1: "puncak" }; // year % 4, from the 2013-2025 cycles
 const PORTO = ["BTC", "ETH", "SOL", "HYPE", "LINK", "NEAR", "TAO", "ONDO", "INJ", "PENDLE"];
@@ -278,7 +332,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, maSignals, MA_RULE, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, maSignals, MA_RULE, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, forecast, fcAt, fcAbove, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);

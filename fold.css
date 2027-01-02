@@ -85,6 +85,8 @@
   .cyg { grid-template-columns: 1fr 1fr; } .mstats.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   /* head and category tabs share a line */
   #v-brief { grid-template-columns: auto minmax(0, 1fr); } #v-brief > #bfBody { grid-column: 1 / -1; } #bfTabs { order: -1; align-self: center; }
+  .dp label span { display: none; } .dp { gap: 5px; font-size: 12px; } .dp input { font-size: 13px; padding: 3px 7px; min-height: 31px; } .dp button { padding: 3px 7px; min-height: 31px; } .dp-h { gap: 4px 8px; flex-wrap: nowrap; } .cmp .dp-h h3 { font-size: 14px; }
+  .fcc { gap: 5px !important; } .fcc .tbl td, .fcc .tbl th { padding: 2px 6px; font-size: 11.5px; } .fcc .rap td { padding-block: 1.5px; } .fcc .lvl { gap: 2px 9px; margin-top: 4px; font-size: 11.5px; } .fcc .fcb { margin: 0; } .fcc .fcb .b { height: 16px; } .fcc .fcb .b u { height: 22px; } .fcc .fcb .b s { top: 2px; } .fcc .fcn { font-size: 12px; line-height: 1.35; margin: 0; } .fcc .mstats { margin: 0; } .fcc .ms { padding: 4px 9px; } .fcc .fc2 { gap: 5px 18px; }
   /* cycle numbers: both tables side by side */
   .cmpn { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px 16px; align-items: start; } .cmpn > * { grid-column: 1 / -1; } .cmpn > .cmp-y { grid-column: 1; grid-row: 5; } .cmpn > .cmp-r { grid-column: 2; grid-row: 5; } .cmpn > .k { grid-row: 1; } .cmpn > h3 { grid-row: 2; } .cmpn > p:nth-of-type(1) { grid-row: 3; } .cmpn > p:nth-of-type(2) { grid-row: 4; }
   .cmpn th { white-space: normal !important; letter-spacing: 0 !important; font-size: 10px !important; } .cmpn td { font-size: 11.5px; padding: 5px 3px !important; } .cmpn p { font-size: 13px; }

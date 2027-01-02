@@ -169,3 +169,14 @@ test("maSignals: hold, golden cross and breakout on volume", () => {
   assert.equal(M.maSignals(d.slice(0, x + 1)).golden, 1); assert.equal(M.maSignals(d.slice(0, x + 14)).golden, 14); assert.equal(M.maSignals(d.slice(0, x + 15)).golden, 0); assert.equal(M.maSignals(d.slice(0, x)).golden, 0);
   assert.deepEqual(M.maSignals(d.slice(0, 150)), { hold: false, golden: 0, brk: null });
 });
+test("forecast: ordered ranges, 80% range calibrated, chances fall with the level", () => {
+  // power-law growth with a 4-year wave and repeatable noise, 2011-08 to 2026-12
+  const px = new Map(), t0 = Date.UTC(2011, 7, 18), n = 5600; let z = 0, s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647 - 0.5;
+  for (let i = 0; i < n; i++) { z = z * 0.995 + rnd() * 0.12; const t = t0 + i * D; px.set(new Date(t).toISOString().slice(0, 10), Math.exp(5.5 * Math.log((t - Date.UTC(2009, 0, 3)) / D) - 38 + 0.6 * Math.sin(2 * Math.PI * i / 1461) + z)); }
+  const F = M.forecast(px), last = F.rep[F.rep.length - 1];
+  assert.equal(F.day, [...px.keys()].pop()); assert.equal(F.off.length, F.q.length); assert.ok(F.q[0].every(v => v === 1));
+  for (const q of F.q) for (let i = 1; i < q.length; i++) assert.ok(q[i] >= q[i - 1]);
+  for (const r of F.rep) assert.ok(r.cov >= 0.79, `h${r.h} ${r.cov}`); assert.ok(last.err < last.flat);
+  assert.ok(M.fcAbove(F, 200, 0.7) > M.fcAbove(F, 200, 1) && M.fcAbove(F, 200, 1) > M.fcAbove(F, 200, 1.6)); near(M.fcAbove(F, 200, M.fcAt(F, 200)[9]), 0.5);
+  assert.equal(M.forecast(new Map([...px].slice(0, 1500))), null);
+});

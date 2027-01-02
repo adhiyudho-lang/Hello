@@ -35,13 +35,14 @@ async function build() {
       S.stable = { at: d[n].t, now: Math.round(d[n].v), d30: g(30), d90: g(90), d365: g(365), series: d.slice(-365).filter((_, i) => i % 7 === 0).map(x => [x.t, Math.round(x.v / 1e6)]) };
     }),
     step("dominance", async () => { const g = await get("https://api.coinpaprika.com/v1/global"); S.dominance = { at: Date.now(), pct: g.bitcoin_dominance_percentage, mcap: g.market_cap_usd }; }),
-    // BTC closes since 2013 (Bitstamp; Binance only starts in 2017) for the same-date comparison
+    // BTC closes since August 2011 (Bitstamp; Binance only starts in 2017) for the same-date comparison and the forecast
     step("sameDate", async () => {
-      const px = new Map(), D = 86400, starts = []; for (let t = Date.UTC(2013, 0, 1) / 1000; t < Date.now() / 1000; t += 1000 * D) starts.push(t);
+      const px = new Map(), D = 86400, starts = []; for (let t = Date.UTC(2011, 7, 18) / 1000; t < Date.now() / 1000; t += 1000 * D) starts.push(t);
       for (const a of await Promise.all(starts.map(t => get(`https://www.bitstamp.net/api/v2/ohlc/btcusd/?step=86400&limit=1000&start=${t}`)))) for (const x of a.data.ohlc) px.set(new Date(x.timestamp * 1000).toISOString().slice(0, 10), +x.close);
       const r = M.sameDate(px, [...px.keys()].sort().pop()); if (!r || r.old.length < 3) throw new Error("riwayat kurang");
       S.yearPairs = r.pairs; delete r.pairs;
       S.sameDate = Object.assign({ at: Date.now() }, r);
+      const f = M.forecast(px); if (f) fs.writeFileSync(OUT.replace("market.json", "forecast.json"), JSON.stringify(Object.assign({ at: Date.now() }, f))); else throw new Error("prediksi: riwayat kurang");
     }),
     // open interest per BTC option expiry (Deribit), in USD
     step("options", async () => {

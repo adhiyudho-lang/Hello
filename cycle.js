@@ -6,7 +6,7 @@
    Weights are judgement calls, not optimised; the page says so. */
 "use strict";
 const CYCLE = (() => {
-  const S = { m: null, etf: null, btc: null, at: 0, busy: false };
+  const S = { m: null, f: null, etf: null, btc: null, at: 0, busy: false };
   const { short, d1 } = HOME;
   const sp = (v, n = 0) => (v > 0 ? "+" : v < 0 ? "−" : "") + d1(Math.abs(v * 100), n) + "%";
   const PLAN = {
@@ -19,8 +19,8 @@ const CYCLE = (() => {
     if (S.busy || (S.at && Date.now() - S.at < 10 * 60e3)) return;
     S.busy = true;
     try {
-      const [m, etf, cs] = await Promise.all([fetchData("data/market.json").catch(() => null), fetchData("data/etf.json").catch(() => null), candles("BS", "BTC", "1d", 260)]);
-      if (m) S.m = m; if (etf) S.etf = etf;
+      const [m, f, etf, cs] = await Promise.all([fetchData("data/market.json").catch(() => null), fetchData("data/forecast.json").catch(() => null), fetchData("data/etf.json").catch(() => null), candles("BS", "BTC", "1d", 260)]);
+      if (m) S.m = m; if (f) S.f = f; if (etf) S.etf = etf;
       if (cs) S.btc = MARKET.closedDays(cs, Date.now());
       if (S.btc) S.at = Date.now();
     } finally { S.busy = false; }
@@ -67,42 +67,80 @@ const CYCLE = (() => {
     const q = S.m && S.m.sameDate; if (!q) return "";
     // yearly results can be missing for a while when an older recorder wrote the file: keep the card, drop the table
     const full = S.m.yearPairs, by = q.cur.year - ((q.cur.year - 2) % 4), Y = full || [12, 8, 4, 0].map(k => ({ bear: by - k, next: by - k + 1 }));
-    const p = btcNow(), i = o => q.off.indexOf(o), H = [90, 180, 365], e = q.proj[i(365)], F = new Date(Date.parse(q.today) + 183 * 864e5).getUTCFullYear(), B = Y[Y.length - 1];
-    const head = `<div class="k">BTC di tanggal yang sama · tiap 4 tahun</div><h3>${F} dibaca dengan ${olds(q, F).join(", ")}</h3>`, intro = `<p>${B.bear} adalah tahun bear, sama seperti ${Y.slice(0, -1).map(x => x.bear).join(", ")}. Karena itu ${B.next} disejajarkan dengan tahun setelahnya: ${Y.slice(0, -1).map(x => x.next).join(", ")}.</p>
+    const p = btcNow(), i = o => q.off.indexOf(o), H = [90, 180, 365], F = new Date(Date.parse(q.today) + 183 * 864e5).getUTCFullYear(), B = Y[Y.length - 1];
+    const k = `<div class="k">BTC di tanggal yang sama · tiap 4 tahun</div>`, h3 = `<h3>${F} dibaca dengan ${olds(q, F).join(", ")}</h3>`, head = k + h3, intro = `<p>${B.bear} adalah tahun bear, sama seperti ${Y.slice(0, -1).map(x => x.bear).join(", ")}. Karena itu ${B.next} disejajarkan dengan tahun setelahnya: ${Y.slice(0, -1).map(x => x.next).join(", ")}.</p>
       ${full ? `<div class="tblw cmp-y"><table class="tbl hist"><thead><tr><th>Tahun bear</th><th class="n">Hasil</th><th class="n">Tahun berikutnya</th><th class="n">Hasil</th></tr></thead><tbody>${Y.map(x => `<tr${x === B ? ' class="on"' : ""}><td><b>${x.bear}</b></td><td class="n">${x.r == null ? "--" : pv(x.r)}</td><td class="n"><b>${x.next}</b></td><td class="n">${x.rn == null ? "?" : pv(x.rn)}</td></tr>`).join("")}</tbody></table></div>` : ""}
-      <p>Kalau mengikuti siklus lama, BTC setahun lagi ada di sekitar <b>${usd0(e.mid * p)}</b>, dengan rentang ${usd0(e.lo * p)} sampai ${usd0(e.hi * p)}.</p>`, chart = `<div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year} → ${x.year + 1}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span><span><i style="height:0;border-top:3px dashed ${COL[3]};border-radius:0;width:20px"></i>Proyeksi tengah</span><span><i style="background:${COL[3]}40;height:11px"></i>Rentang</span></div><div class="fl" id="cyCmp"></div>`, rest = `<div class="tblw cmp-r"><table class="tbl hist"><thead><tr><th>Dari</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${mShort.format(new Date(x.date))}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
-      <tr class="on"><td><b>${mShort.format(new Date(q.today))}</b></td><td class="n">$${n0(p)}<div class="foot">${sp(q.cur.dd)}</div></td>${H.map(o => `<td class="n"><b>±${usd0(q.proj[i(o)].mid * p)}</b></td>`).join("")}</tr></tbody></table></div>
-      <div class="foot">Angka kecil di bawah harga = jarak dari puncak saat itu. Baris terakhir = proyeksi tengah.</div>
+      ${S.f ? `<p>Model memperkirakan BTC setahun lagi di sekitar <b>${usd0(fc(365)[9] * p)}</b>. Peluang 80% ada di antara ${usd0(fc(365)[1] * p)} dan ${usd0(fc(365)[17] * p)}.</p>` : ""}`, chart = `<div class="legend">${q.old.map((x, k) => `<span><i style="background:${COL[k]};height:4px"></i>${x.year} → ${x.year + 1}</span>`).join("")}<span><i style="background:${COL[3]};height:4px"></i>${q.cur.year}</span>${S.f ? `<span><i style="height:0;border-top:3px dashed #5fdcf2;border-radius:0;width:20px"></i>Prediksi model</span><span><i style="background:${COL[3]}80;height:11px"></i>Peluang 50%</span><span><i style="background:${COL[3]}38;height:11px"></i>Peluang 80%</span>` : ""}</div><div class="fl" id="cyCmp"></div>`, rest = `<div class="tblw cmp-r"><table class="tbl hist"><thead><tr><th>Dari</th><th class="n">Harga</th><th class="n">+3 bln</th><th class="n">+6 bln</th><th class="n">+12 bln</th></tr></thead><tbody>${q.old.map(x => `<tr><td><b>${mShort.format(new Date(x.date))}</b></td><td class="n">$${n0(x.px)}<div class="foot">${sp(x.dd)}</div></td>${H.map(o => `<td class="n">${pv(x.v[i(o)] - 1)}</td>`).join("")}</tr>`).join("")}
+      <tr class="on"><td><b>${mShort.format(new Date(q.today))}</b></td><td class="n">$${n0(p)}<div class="foot">${sp(q.cur.dd)}</div></td>${H.map(o => `<td class="n"><b>${S.f ? "±" + usd0(fc(o)[9] * p) : "--"}</b></td>`).join("")}</tr></tbody></table></div>
+      <div class="foot">Angka kecil di bawah harga = jarak dari puncak saat itu. Baris terakhir = prediksi model.</div>
       <p><b>Hati-hati:</b> sebelum naik, harga sempat turun lagi dari tanggal ini: ${q.old.map(x => `${x.low > -0.005 ? "hampir tidak turun" : sp(x.low)}${x.lowAt ? ` (${mShort.format(new Date(x.lowAt))})` : ""}`).join(", ")}.</p>
-      <div class="foot">Persen di atas grafik = perubahan dari tanggal yang sama dengan hari ini. Garis lama digeser supaya bertemu di harga hari ini, jadi yang dibandingkan adalah persentase geraknya. Proyeksi hanya dari ${q.old.length} siklus: gambaran, bukan ramalan.</div>`;
+      <div class="foot">Persen di atas grafik = perubahan dari tanggal yang sama dengan hari ini. Garis lama digeser supaya bertemu di harga hari ini, jadi yang dibandingkan adalah persentase geraknya. Siklus lama hanya ${q.old.length}: gambaran, bukan kepastian.</div>`;
     // compact mode: the chart fills a window of its own, the numbers follow in the next one
-    return FOLD.on() ? `<article class="bf-card cmp">${head}${chart}</article><article class="bf-card cmpn">${head}${intro}${rest}</article>` : `<article class="bf-card">${head}${intro}${chart}${rest}</article>`;
+    const top = `${k}<div class="dp-h">${h3}${picker(q)}</div>`;
+    return (FOLD.on() ? `<article class="bf-card cmp">${top}${chart}</article>` : `<article class="bf-card">${top}${intro}${chart}${rest}</article>`) + (S.f ? `<article class="bf-card fcc" id="cyFc" data-w="Prediksi ${F}"></article>` : "") + (FOLD.on() ? `<article class="bf-card cmpn">${head}${intro}${rest}</article>` : "");
   }
-  let picked = null, cmpH = 0; // last touched day and the chart height that fills the window
+  // ---- forecast (MARKET.forecast, made by the recorder) ----
+  // sel = chosen day, counted from today (negative = past, 5-day steps); holdPick = the calendar is open, do not redraw under it
+  let sel = null, holdPick = 0, showDay = null, cmpH = 0;
+  const DAY = 864e5, iso = t => new Date(t).toISOString().slice(0, 10), fc = h => MARKET.fcAt(S.f, h), base = () => Date.parse(S.m.sameDate.today), pct = v => (v <= 0.05 ? "<5%" : v >= 0.95 ? ">95%" : Math.round(v * 100) + "%");
+  const dS = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", day: "numeric", month: "short" });
+  // quarter ends within the next 12 months
+  const quarters = () => { const t = base(), y = new Date(t).getUTCFullYear(), a = []; for (const k of [y, y + 1]) for (const d of ["-03-31", "-06-30", "-09-30", "-12-31"]) { const h = Math.round((Date.parse(k + d) - t) / DAY); if (h >= 14 && h <= 365) a.push({ h, t: Date.parse(k + d) }); } return a.slice(0, 4); };
+  const startDay = () => { const a = quarters(), e = a.find(x => iso(x.t).endsWith("-12-31")); return e ? e.h : 365; };
+  const picker = () => (S.f ? `<div class="dp"><label><span>Tanggal</span><input type="date" min="${iso(base() + DAY)}" max="${iso(base() + 365 * DAY)}" aria-label="Pilih tanggal prediksi"></label>${quarters().map(x => `<button type="button" data-fday="${x.h}">${dS.format(new Date(x.t))}</button>`).join("")}</div>` : "");
+  function setDay(h) {
+    sel = h;
+    document.querySelectorAll(".dp input").forEach(e => { e.value = h > 0 ? iso(base() + h * DAY) : ""; }); document.querySelectorAll("[data-fday]").forEach(e => e.setAttribute("aria-pressed", +e.dataset.fday === h));
+    if (showDay) showDay(h); drawFc();
+  }
+  function drawFc() {
+    const el = $("cyFc"); if (!el || !S.f) return;
+    const p = btcNow(), h = sel > 0 ? sel : startDay(), v = fc(h), day = new Date(base() + h * DAY), ath = S.m.btc ? S.m.btc.ath : null, up = MARKET.fcAbove(S.f, h, 1), R = S.f.rep, T = S.f.trend;
+    // range bar on a log scale, a little wider than the 80% range
+    const a = Math.log(Math.min(v[1], 1) * 0.84), z = Math.log(Math.max(v[17], 1) * 1.19), X = x => ((Math.log(x) - a) / (z - a) * 100).toFixed(1), mark = (x, t, c = "") => `<span class="${c}" style="left:${X(x)}%">${t}</span>`;
+    const all = [5, 10, 15, 20, 25, 30, 40, 50, 60, 70, 80, 100, 120, 150, 200, 250, 300, 400, 500, 700, 1000].map(x => x * 1e3).filter(x => x / p > v[0] && x / p < v[18]), st = Math.ceil(all.length / 7), lv = all.filter((_, i) => i % st === 0);
+    const tile = (k, x, s) => `<div class="ms"><div class="k">${k}</div><div class="v">${x}</div><div class="s">${s}</div></div>`, er = x => Math.round((Math.exp(x) - 1) * 100) + "%", weak = R.filter(x => x.err > x.flat * 0.95).map(x => x.h).pop(), L = R[R.length - 1];
+    el.innerHTML = `<div class="k">Prediksi statistik · ${h} hari lagi</div><div class="dp-h"><h3>BTC pada ${dt.format(day)}</h3>${picker()}</div>
+      <div class="fcb" role="img" aria-label="Harga tengah ${usd0(v[9] * p)}, peluang 50% antara ${usd0(v[4] * p)} dan ${usd0(v[14] * p)}, peluang 80% antara ${usd0(v[1] * p)} dan ${usd0(v[17] * p)}">
+        <div class="t">${mark(v[1], usd0(v[1] * p))}${mark(v[4], usd0(v[4] * p), "m")}${mark(v[14], usd0(v[14] * p), "m")}${mark(v[17], usd0(v[17] * p))}</div>
+        <div class="b"><i style="left:${X(v[1])}%;width:${X(v[17]) - X(v[1])}%"></i><i class="in" style="left:${X(v[4])}%;width:${X(v[14]) - X(v[4])}%"></i><u style="left:${X(v[9])}%"></u><s style="left:${X(1)}%"></s></div></div>
+      <div class="legend"><span><i style="background:${COL[3]};height:11px"></i>Peluang 50%</span><span><i style="background:${COL[3]}55;height:11px"></i>Peluang 80%</span><span><i style="background:#5fdcf2;width:3px;height:13px"></i>Harga tengah</span><span><i style="background:#e7eef8;width:9px;height:9px;border-radius:50%"></i>Harga kini</span></div>
+      <div class="mstats four">${tile("Harga tengah", "±" + usd0(v[9] * p), sp(v[9] - 1) + " dari harga kini")}${tile("Peluang naik", pct(up), `di atas ${usd0(p)}`)}${tile("Peluang turun >20%", pct(1 - MARKET.fcAbove(S.f, h, 0.8)), `di bawah ${usd0(p * 0.8)}`)}${ath ? tile("Peluang rekor baru", pct(MARKET.fcAbove(S.f, h, ath / p)), `di atas ${usd0(ath)}`) : ""}</div>
+      <div class="fc2"><div><div class="k">Peluang di atas level ini</div><div class="lvl">${lv.map(x => { const q = MARKET.fcAbove(S.f, h, x / p); return `<span>${usd0(x)}</span><i><b style="width:${Math.round(q * 100)}%"></b></i><em>${pct(q)}</em>`; }).join("")}</div></div>
+      <div><div class="k">Sepanjang tahun</div><table class="tbl"><thead><tr><th>Tanggal</th><th class="n">Tengah</th><th class="n">Peluang 80%</th><th class="n">Naik</th></tr></thead><tbody>${quarters().map(x => { const w = fc(x.h), k = y => n0(y * p / 1e3); return `<tr${x.h === h ? ' class="hl"' : ""}><td>${dS.format(new Date(x.t))}</td><td class="n"><b>${usd0(w[9] * p)}</b></td><td class="n">$${k(w[1])}–${k(w[17])} rb</td><td class="n">${pct(MARKET.fcAbove(S.f, x.h, 1))}</td></tr>`; }).join("")}</tbody></table></div></div>
+      <div class="k">Rapor model · diuji mundur sejak 2015</div><table class="tbl rap"><thead><tr><th>Jarak</th><th class="n">Meleset rata-rata</th><th class="n">Garis lama</th><th class="n">Anggap harga tetap</th><th class="n">Arah benar</th><th class="n">Selalu tebak naik</th></tr></thead><tbody>${[30, 90, 180, 365].map(d => R.find(x => x.h === d)).filter(Boolean).map(x => `<tr><td>${{ 30: "1 bulan", 90: "3 bulan", 180: "6 bulan", 365: "12 bulan" }[x.h]}</td><td class="n"><b>${er(x.err)}</b></td><td class="n">${er(x.old)}</td><td class="n">${er(x.flat)}</td><td class="n"><b>${Math.round(x.hit * 100)}%</b></td><td class="n">${Math.round(x.up * 100)}%</td></tr>`).join("")}</tbody></table>
+      <p class="fcn">${T.pct < 0.05 ? `<b>Hati-hati:</b> harga kini jauh di bawah tren jangka panjang (${usd0(T.px)}). Posisi serendah ini hanya terjadi di ${d1(T.pct * 100, 1)}% hari sejak 2011. Kalau tren itu sudah patah, prediksi ini terlalu optimistis. ` : ""}${weak ? `Di bawah ${weak} hari, model hampir tidak lebih baik dari menganggap harga tetap.` : ""}</p>
+      <details class="why"><summary>Cara menghitungnya</summary><p>Rata-rata tiga perkiraan: tren harga jangka panjang, pola tanggal yang sama 4, 8, dan 12 tahun lalu, dan harga tetap. Rentangnya dari kesalahan nyata: sejak 2015, setiap 10 hari model diminta menebak hanya dengan data yang sudah ada saat itu. Rentang jarak jauh dilebarkan sampai ${Math.round(L.cov * 100)}% harga nyata masuk ke rentang 80%; tanpa itu hanya ${Math.round(L.raw * 100)}%. Uji 12 bulan saling tumpang tindih dan hanya setara sekitar ${Math.round(L.n * 10 / 365)} tahun terpisah, jadi angka peluang ini kasar. Bukan nasihat keuangan.</p></details>`;
+    el.querySelectorAll(".dp input").forEach(e => { e.value = iso(base() + h * DAY); }); el.querySelectorAll("[data-fday]").forEach(e => e.setAttribute("aria-pressed", +e.dataset.fday === h));
+  }
+  document.addEventListener("change", e => { if (!e.target.matches(".dp input")) return; holdPick = 0; const h = Math.round((Date.parse(e.target.value) - base()) / DAY); setDay(h >= 1 && h <= 365 ? h : startDay()); });
+  document.addEventListener("click", e => { const b = e.target.closest("[data-fday]"); if (b) setDay(+b.dataset.fday); else if (e.target.matches(".dp input")) holdPick = Date.now(); });
   function drawCompare(again) {
     const el = $("cyCmp"), q = S.m && S.m.sameDate; if (!el || !q) return;
-    const p = btcNow(), W = Math.max(260, el.clientWidth), H = FOLD.on() ? cmpH || 300 : 330, l = FOLD.two() ? 62 : 52, r = 10, t = 48, b = 26, Ls = q.old.concat(q.cur), N = q.off.length, z = q.off.indexOf(0), all = Ls.flatMap(x => x.v).filter(Boolean), lo = Math.log(Math.min(...all) * 0.93), hi = Math.log(Math.max(...all) * 1.06);
+    const p = btcNow(), W = Math.max(260, el.clientWidth), H = FOLD.on() ? cmpH || 300 : 330, l = FOLD.two() ? 62 : 52, r = 10, t = 48, b = 26, F = S.f, fq = q.off.map(o => (F && o >= 0 ? fc(o) : null)), Ls = q.old.concat(q.cur), N = q.off.length, z = q.off.indexOf(0), all = Ls.flatMap(x => x.v).concat(fq.flatMap(v => (v ? [v[1], v[17]] : []))).filter(Boolean), lo = Math.log(Math.min(...all) * 0.93), hi = Math.log(Math.max(...all) * 1.06);
     const X = i => l + (W - l - r) * i / (N - 1), Y = v => t + (H - t - b) * (1 - (Math.log(v) - lo) / (hi - lo)), day = i => new Date(Date.parse(q.today) + q.off[i] * 864e5);
     const path = (v, from = 0) => { let on = false; return v.map((x, i) => { if (x == null || i < from) { on = false; return ""; } const c = (on ? "L" : "M") + X(i).toFixed(1) + " " + Y(x).toFixed(1); on = true; return c; }).join(""); };
-    const pr = q.proj.map((x, i) => (x && i >= z ? { i, x } : null)).filter(Boolean), band = "M" + pr.map(o => X(o.i).toFixed(1) + " " + Y(o.x.hi).toFixed(1)).join("L") + "L" + pr.slice().reverse().map(o => X(o.i).toFixed(1) + " " + Y(o.x.lo).toFixed(1)).join("L") + "Z";
+    const band = (lo, hi) => { const a = fq.map((v, i) => (v ? { i, v } : null)).filter(Boolean), pt = k => o => X(o.i).toFixed(1) + " " + Y(o.v[k]).toFixed(1); return a.length ? "M" + a.map(pt(hi)).join("L") + "L" + a.slice().reverse().map(pt(lo)).join("L") + "Z" : ""; };
     let py = 1e9; const ticks = [1, 1.5, 2, 3, 4, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200, 300, 400, 500, 700, 1000, 1500, 2000, 3000].map(k => k * 1e3).filter(v => Math.log(v / p) > lo && Math.log(v / p) < hi && (py - Y(v / p) >= 24 ? (py = Y(v / p), true) : false));
     // calendar-year bands: which past years each part of the chart is compared with
     const y0 = q.cur.year, xd = d => l + (W - l - r) * (clamp((Date.parse(d) - Date.parse(q.today)) / 864e5, q.off[0], q.off[N - 1]) - q.off[0]) / (q.off[N - 1] - q.off[0]);
     const bands = [y0 - 1, y0, y0 + 1].map(y => ({ y, a: xd(y + "-01-01"), z: xd(y + 1 + "-01-01") })).filter(k => k.z - k.a > 2), wide = W > 520;
     const mon = new Intl.DateTimeFormat("id-ID", { timeZone: "UTC", month: "short", year: "2-digit" }), xs = (W > 520 ? [-365, -270, -180, -90, 0, 90, 180, 270, 365] : [-365, -180, 0, 180, 365]).map(o => q.off.indexOf(o));
-    el.innerHTML = `<div class="fl-r"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BTC di tanggal yang sama pada siklus 4 tahunan, dengan proyeksi 12 bulan">${bands.map(k => `<rect x="${k.a.toFixed(1)}" width="${(k.z - k.a).toFixed(1)}" y="0" height="${H - b}" fill="#fff" fill-opacity="${k.y % 2 ? 0.045 : 0.012}"/>${k.z - k.a > 112 ? `<text x="${((k.a + k.z) / 2).toFixed(1)}" y="15" text-anchor="middle" class="fx b" style="font-size:13px">${k.y} · ${role(k.y)}</text><text x="${((k.a + k.z) / 2).toFixed(1)}" y="31" text-anchor="middle" class="fx" style="font-family:var(--font-sans)">${wide ? "dibanding" : "vs"} ${olds(q, k.y).join(", ")}</text>` : ""}`).join("")}${ticks.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v / p).toFixed(1)}" y2="${Y(v / p).toFixed(1)}" stroke="#1b2945"/><text x="${l - 6}" y="${(Y(v / p) + 4).toFixed(1)}" text-anchor="end" class="fx">$${n0(v / 1e3)} rb</text>`).join("")}
+    el.innerHTML = `<div class="fl-r"></div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="BTC di tanggal yang sama pada siklus 4 tahunan, dengan prediksi model 12 bulan">${bands.map(k => `<rect x="${k.a.toFixed(1)}" width="${(k.z - k.a).toFixed(1)}" y="0" height="${H - b}" fill="#fff" fill-opacity="${k.y % 2 ? 0.045 : 0.012}"/>${k.z - k.a > 112 ? `<text x="${((k.a + k.z) / 2).toFixed(1)}" y="15" text-anchor="middle" class="fx b" style="font-size:13px">${k.y} · ${role(k.y)}</text><text x="${((k.a + k.z) / 2).toFixed(1)}" y="31" text-anchor="middle" class="fx" style="font-family:var(--font-sans)">${wide ? "dibanding" : "vs"} ${olds(q, k.y).join(", ")}</text>` : ""}`).join("")}${ticks.map(v => `<line x1="${l}" x2="${W - r}" y1="${Y(v / p).toFixed(1)}" y2="${Y(v / p).toFixed(1)}" stroke="#1b2945"/><text x="${l - 6}" y="${(Y(v / p) + 4).toFixed(1)}" text-anchor="end" class="fx">$${n0(v / 1e3)} rb</text>`).join("")}
       ${xs.map((i, k) => `<text x="${X(i).toFixed(1)}" y="${H - 7}" text-anchor="${k === 0 ? "start" : k === xs.length - 1 ? "end" : "middle"}" class="fx">${mon.format(day(i))}</text>`).join("")}
-      <path d="${band}" fill="${COL[3]}" fill-opacity=".2"/>
-      ${q.old.map((x, k) => `<path d="${path(x.v)}" fill="none" stroke="${COL[k]}" stroke-width="1.6" stroke-linejoin="round" opacity=".85"/>`).join("")}
+      <path d="${band(1, 17)}" fill="${COL[3]}" fill-opacity=".17"/><path d="${band(4, 14)}" fill="${COL[3]}" fill-opacity=".3"/>
+      ${q.old.map((x, k) => `<path d="${path(x.v)}" fill="none" stroke="${COL[k]}" stroke-width="1.3" stroke-linejoin="round" opacity=".7"/>`).join("")}
       <line x1="${X(z)}" x2="${X(z)}" y1="${t - 6}" y2="${H - b}" stroke="#8a9bb8" stroke-dasharray="2 3"/><text x="${X(z) - 6}" y="${H - b - 7}" text-anchor="end" class="fx b">hari ini</text>
       <path d="${path(q.cur.v)}" fill="none" stroke="${COL[3]}" stroke-width="3.2" stroke-linejoin="round"/>
-      <path d="${path(q.proj.map(x => x && x.mid), z)}" fill="none" stroke="#5fdcf2" stroke-width="2.8" stroke-dasharray="7 5"/>
+      <path d="${path(fq.map(v => v && v[9]), z)}" fill="none" stroke="#5fdcf2" stroke-width="2.8" stroke-dasharray="7 5"/>
       <circle cx="${X(z)}" cy="${Y(1)}" r="4.5" fill="#e7eef8"/><line class="cur" y1="${t}" y2="${H - b}" stroke="#e7eef8"/></svg>`;
     const cur = el.querySelector(".cur"), out = el.querySelector(".fl-r"), chip = (c, k, v) => `<span><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${c};margin-right:5px"></i>${k} <b>${v}</b></span>`;
-    const pick = i => { picked = i; cur.setAttribute("x1", X(i)); cur.setAttribute("x2", X(i)); const x = q.proj[i], f = i > z; out.innerHTML = `<b>${dt.format(day(i))}</b>` + (f ? `<span>Proyeksi <b>±${usd0(x.mid * p)}</b> (${usd0(x.lo * p)}–${usd0(x.hi * p)})</span>` : chip(COL[3], q.cur.year, usd0(i === z ? p : q.cur.v[i] * q.cur.px))) + q.old.map((o, k) => chip(COL[k], mShort.format(new Date(Date.parse(o.date) + q.off[i] * 864e5)), i === z ? "$" + n0(o.px) : sp(o.v[i] - 1))).join(""); };
-    pick(picked == null || picked >= N ? N - 1 : picked);
+    // h = days from today; between two 5-day points of an old cycle the line is read by interpolation
+    const pos = h => z + h / 5, val = (v, x) => { const i = Math.floor(x), w = x - i; return !w ? v[i] : v[i] && v[i + 1] ? v[i] * (1 - w) + v[i + 1] * w : null; };
+    showDay = h => { const x = pos(h), cx = X(x), v = h > 0 && F ? fc(h) : null; cur.setAttribute("x1", cx); cur.setAttribute("x2", cx); out.innerHTML = `<b>${dt.format(new Date(base() + h * DAY))}</b>` + (h > 0 ? (v ? `<span>Tengah <b>±${usd0(v[9] * p)}</b></span><span>50%: <b>${usd0(v[4] * p)}–${usd0(v[14] * p)}</b></span><span>80%: ${usd0(v[1] * p)}–${usd0(v[17] * p)}</span>` : "") : chip(COL[3], q.cur.year, usd0(h ? q.cur.v[x] * q.cur.px : p))) + q.old.map((o, k) => { const y = val(o.v, x); return chip(COL[k], mShort.format(new Date(Date.parse(o.date) + h * DAY)), h ? (y ? sp(y - 1) : "--") : "$" + n0(o.px)); }).join(""); };
+    if (sel == null) sel = startDay(); setDay(sel);
     if (FOLD.on() && again !== true) { const h = clamp(FOLD.h() - (el.closest("article").offsetHeight - H), 260, 1000); if (Math.abs(h - H) > 3) { cmpH = h; return drawCompare(true); } }
-    const mv = e => pick(clamp(Math.round((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r) * (N - 1)), 0, N - 1)), svg = el.querySelector("svg");
+    const mv = e => { const d = (clamp((e.clientX - el.getBoundingClientRect().left - l) / (W - l - r), 0, 1) * (N - 1) - z) * 5; setDay(d > 0 ? Math.round(d) : Math.round(d / 5) * 5 + 0); }, svg = el.querySelector("svg");
     svg.addEventListener("pointermove", mv); svg.addEventListener("pointerdown", mv);
   }
   document.addEventListener("fold", e => { if (e.detail === "cycle") drawCompare(); });
@@ -110,7 +148,7 @@ const CYCLE = (() => {
   let rz = null, rw = innerWidth; window.addEventListener("resize", () => { if (FOLD.on() || innerWidth === rw) return; rw = innerWidth; clearTimeout(rz); rz = setTimeout(() => drawCompare(), 200); });
   const word = s => (s >= 65 ? ["Mendukung", "up"] : s >= 40 ? ["Campuran", "swing"] : ["Lemah", "down"]);
   function render() {
-    if (VIEW !== "cycle") return;
+    if (VIEW !== "cycle" || Date.now() - holdPick < 60e3) return;
     const r = calc();
     if (!r) { $("cycleBox").innerHTML = `<article class="panel"><div class="empty">${S.busy ? "Menghitung siklus pasar…" : "Candle BTC belum bisa diambil. Coba buka lagi sebentar."}</div></article>`; return; }
     const P = MARKET.PHASES[r.phase], plan = PLAN[r.phase], h = S.m && S.m.btc && S.m.btc.history, w = r.cond.score == null ? null : word(r.cond.score);

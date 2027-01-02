@@ -16,7 +16,7 @@ const FOLD = (() => {
     cycle: { root: "cycleBox", wins: r => {
       const c = [...r.children], cmp = c.find(e => q(e, "#cyCmp")), i = c.findIndex(e => e.matches(".mstats")); if (i < 0) return null;
       const g1 = c[i - 1], g2 = c[i + 1], first = c[0] === cmp || c[0] === g1 ? null : c[0], hist = c[i + 2] && c[i + 2].matches("article") ? c[i + 2] : null;
-      return [["Hari & fase", [full(first), ...g1.children], 1], cmp && ["Grafik siklus", [cmp]], cmp && ["Angka siklus", [cmp.nextElementSibling]], ["Kondisi pasar", [full(c[i]), ...g2.children], 1], hist && ["Riwayat fase", [hist, q(r, ":scope > .disclaimer")]]];
+      return [["Hari & fase", [full(first), ...g1.children], 1], cmp && ["Grafik siklus", [cmp]], q(r, "#cyFc") && [q(r, "#cyFc").dataset.w, [q(r, "#cyFc")]], cmp && ["Angka siklus", [q(r, ".cmpn")]], ["Kondisi pasar", [full(c[i]), ...g2.children], 1], hist && ["Riwayat fase", [hist, q(r, ":scope > .disclaimer")]]];
     } },
     brief: { root: "bfBody", wins: r => {
       const alt = q(r, ".alt-list"), g = qa(r, ":scope > .bf-grid");
