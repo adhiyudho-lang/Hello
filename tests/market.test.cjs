@@ -180,3 +180,7 @@ test("forecast: ordered ranges, 80% range calibrated, chances fall with the leve
   assert.ok(M.fcAbove(F, 200, 0.7) > M.fcAbove(F, 200, 1) && M.fcAbove(F, 200, 1) > M.fcAbove(F, 200, 1.6)); near(M.fcAbove(F, 200, M.fcAt(F, 200)[9]), 0.5);
   assert.equal(M.forecast(new Map([...px].slice(0, 1500))), null);
 });
+test("weekStart: latest Saturday 07:00 WIB", () => {
+  const S = Date.UTC(2027, 0, 9); // Saturday
+  assert.equal(new Date(S).getUTCDay(), 6); assert.equal(M.weekStart(S), S); assert.equal(M.weekStart(S - 1), S - 7 * D); assert.equal(M.weekStart(S + 6.9 * D), S);
+});

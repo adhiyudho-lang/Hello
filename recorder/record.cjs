@@ -1,7 +1,7 @@
 /* Background recorder (GitHub Actions). Read-only: it never places orders and needs no exchange keys.
    - every pollSec: Hyperliquid whale positions and events -> data/hl.json (recorder/hl.cjs)
    - every hour: market cycle data (market.cjs) and ETF flows (etf.cjs); every 3 hours: fundamentals (fundamental.cjs);
-     every 12 hours: unlock schedule (unlocks.cjs)
+     every Saturday 07:00 WIB: BTC forecast -> data/forecast.json (market.cjs); every 12 hours: unlock schedule (unlocks.cjs)
    - Telegram (optional secrets): whale events and changes of the BTC regime
    Data is committed when there are new whale events (at most every 5 minutes), otherwise every 20 minutes.
    Each push starts from the newest branch state, so briefs and wallets added meanwhile are never overwritten. */
@@ -71,7 +71,7 @@ async function push(why) {
   pushedEv = lastEv();
   while (!stop && Date.now() - start < RUN_MS) {
     const t = Date.now();
-    await Promise.all([HLR.tick(), every("market", 60, market), every("etf", 60, etf), every("fundamental", 180, fundamental), every("unlocks", 720, unlocks)]);
+    await Promise.all([HLR.tick(), every("market", require("./market.cjs").forecastDue() ? 5 : 60, market), every("etf", 60, etf), every("fundamental", 180, fundamental), every("unlocks", 720, unlocks)]);
     const age = Date.now() - pushedAt;
     if (age >= 20 * MIN || (lastEv() > pushedEv && age >= 5 * MIN)) await push(lastEv() > pushedEv ? "aktivitas whale baru" : "rutin");
     while (!stop && Date.now() - t < (HLR.C.pollSec || 90) * 1000 && Date.now() - start < RUN_MS) await sleep(1000);

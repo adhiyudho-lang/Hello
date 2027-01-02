@@ -6,6 +6,9 @@ const fs = require("fs");
 const path = require("path");
 const M = require("../market.js");
 const OUT = path.join(__dirname, "..", "data", "market.json");
+const FOUT = OUT.replace("market.json", "forecast.json");
+// the forecast is made once a week (Saturday 07:00 WIB); a missed or failed run is caught up later
+function forecastDue() { let at = 0; try { at = JSON.parse(fs.readFileSync(FOUT, "utf8")).at || 0; } catch {} return at < M.weekStart(Date.now()); }
 async function get(url) {
   for (let i = 0; i < 3; i++) {
     try { const r = await fetch(url, { signal: AbortSignal.timeout(30000) }); if (r.ok) return await r.json(); } catch {}
@@ -42,7 +45,8 @@ async function build() {
       const r = M.sameDate(px, [...px.keys()].sort().pop()); if (!r || r.old.length < 3) throw new Error("riwayat kurang");
       S.yearPairs = r.pairs; delete r.pairs;
       S.sameDate = Object.assign({ at: Date.now() }, r);
-      const f = M.forecast(px); if (f) fs.writeFileSync(OUT.replace("market.json", "forecast.json"), JSON.stringify(Object.assign({ at: Date.now() }, f))); else throw new Error("prediksi: riwayat kurang");
+      if (!forecastDue()) return;
+      const f = M.forecast(px); if (f) fs.writeFileSync(FOUT, JSON.stringify(Object.assign({ at: Date.now() }, f))); else throw new Error("prediksi: riwayat kurang");
     }),
     // open interest per BTC option expiry (Deribit), in USD
     step("options", async () => {
@@ -64,5 +68,5 @@ async function build() {
   fs.writeFileSync(OUT, JSON.stringify(S));
   return { S, errs };
 }
-module.exports = { build, btcDaily };
+module.exports = { build, btcDaily, forecastDue };
 if (require.main === module) build().then(({ S, errs }) => { console.log("market:", errs.length ? errs.join("; ") : "ok", S.regime && S.regime.state); });

@@ -212,8 +212,10 @@ function forecast(px, knots = [10, 30, 60, 90, 120, 180, 240, 300, 365], from = 
     q.push(QS.map((_, m) => r4(Math.exp(c + s * (a.q[m] + (b.q[m] - a.q[m]) * w)))));
   }
   const res = L.map((v, j) => v - T[0] - T[1] * X[j]).slice(WARM);
-  return { day: new Date((t0 + i) * D0).toISOString().slice(0, 10), from: days[0], qs: QS, off, q, rep, trend: { px: Math.round(Math.exp(T[0] + T[1] * X[i])), pct: r4(res.filter(v => v < res[res.length - 1]).length / res.length) } };
+  return { day: new Date((t0 + i) * D0).toISOString().slice(0, 10), px: px.get(days[days.length - 1]), from: days[0], qs: QS, off, q, rep, trend: { px: Math.round(Math.exp(T[0] + T[1] * X[i])), pct: r4(res.filter(v => v < res[res.length - 1]).length / res.length) } };
 }
+// the forecast is renewed once a week, Saturday 07:00 WIB = 00:00 UTC (1 Jan 1970 was a Thursday)
+const weekStart = now => (Math.floor((Math.floor(now / 864e5) - 2) / 7) * 7 + 2) * 864e5;
 // forecast factors on day h (between the 5-day points), and the chance that the price is above factor x on that day
 function fcAt(F, h) { const j = clamp(h / 5, 0, F.off.length - 1), a = Math.floor(j), w = j - a, A = F.q[a], B = F.q[Math.min(a + 1, F.q.length - 1)]; return A.map((v, m) => Math.exp(Math.log(v) * (1 - w) + Math.log(B[m]) * w)); }
 function fcAbove(F, h, x) {
@@ -332,7 +334,7 @@ function fundFlags(r, now) {
 }
 const fundVerdict = (r, flags) => (flags.some(f => f.reject) ? "TOLAK" : r.tot >= 7 ? "KANDIDAT KUAT" : r.tot >= 6 ? "PANTAU" : "LEWATI");
 
-const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, maSignals, MA_RULE, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, forecast, fcAt, fcAbove, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
+const api = { H, D, clamp, mean, ema, dayStart, dayVolume, range24, rangeDays, volRolling, volDays, maStreak, maSignals, MA_RULE, closedDays, returns, riskStats, rollingCorr, treemap, regime, cycles, sameDate, forecast, weekStart, fcAt, fcAbove, YEAR_ROLE, PORTO, eventKind, bigEvents, emaSet, elliott, waveNow, PHASES, phaseOf, phaseHistory, conditionScore, valueScore, mcapScore, fundTotal, fundFlags, fundVerdict };
 if (typeof module === "object" && module.exports) module.exports = api;
 else root.MARKET = api;
 })(typeof self !== "undefined" ? self : this);
